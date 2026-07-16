@@ -185,6 +185,18 @@ async def root():
     return {"service": "hcob-network", "ok": True}
 
 
+@api.get("/docs/admin-training")
+async def admin_training_manual(format: str = "pdf"):
+    from fastapi.responses import FileResponse
+    from config import ROOT_DIR
+    docs = ROOT_DIR.parent / "docs"
+    if format == "md":
+        return FileResponse(docs / "ADMIN_TRAINING.md",
+                            media_type="text/markdown", filename="ADMIN_TRAINING.md")
+    return FileResponse(docs / "ADMIN_TRAINING.pdf",
+                        media_type="application/pdf", filename="HCOB_Admin_Training_Manual.pdf")
+
+
 # ---- Auth ------------------------------------------------------------------
 # All /auth/* routes live in routes/auth.py — register, login, logout, me,
 # google session exchange, forgot/reset/change password.
