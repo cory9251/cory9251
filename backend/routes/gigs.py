@@ -345,12 +345,27 @@ def _compute_earnings(pay_rate: Optional[float], pay_type: Optional[str], hours:
     return round(float(pay_rate), 2)
 
 
+def _pay_label(gig: dict, compact: bool = False) -> str:
+    """Pay string that is safe for ALL gig templates — specialist projects can
+    have pay_mode='range' with pay_rate=None, which used to crash blasts."""
+    def fmt(v) -> str:
+        return f"{float(v):.0f}" if compact else f"{float(v):.2f}"
+    if (
+        gig.get("pay_mode") == "range"
+        and gig.get("pay_range_min") is not None
+        and gig.get("pay_range_max") is not None
+    ):
+        return f"${fmt(gig['pay_range_min'])}\u2013${fmt(gig['pay_range_max'])}"
+    rate = gig.get("pay_rate")
+    if rate is None:
+        return "Pay TBD"
+    if gig.get("pay_type") == "hourly":
+        return f"${fmt(rate)}/hr" + (" (est)" if gig.get("pay_mode") == "hourly_estimate" else "")
+    return f"${fmt(rate)}" + ("" if compact else " flat")
+
+
 def _format_gig_email(gig: dict, base_url: str = "") -> str:
-    pay = (
-        f"${gig['pay_rate']:.2f}/hr"
-        if gig["pay_type"] == "hourly"
-        else f"${gig['pay_rate']:.2f} flat"
-    )
+    pay = _pay_label(gig)
     base = (base_url or _resolve_public_base()).rstrip("/")
     cta_url = f"{base}/gigs/{gig['gig_id']}"
     cta_block = f"""
@@ -378,7 +393,7 @@ def _format_gig_email(gig: dict, base_url: str = "") -> str:
             <table cellpadding="6" style="margin-top:16px;font-size:14px;">
               <tr><td style="color:#4B5563;">Category</td><td><strong>{gig['category'].title()}</strong></td></tr>
               <tr><td style="color:#4B5563;">Location</td><td><strong>{gig['location']}</strong></td></tr>
-              <tr><td style="color:#4B5563;">When</td><td><strong>{gig['scheduled_date']}</strong></td></tr>
+              <tr><td style="color:#4B5563;">When</td><td><strong>{gig.get('scheduled_date') or 'Flexible'}</strong></td></tr>
               <tr><td style="color:#4B5563;">Pay</td><td><strong>{pay}</strong></td></tr>
               <tr><td style="color:#4B5563;">Slots</td><td><strong>{gig['slots']}</strong></td></tr>
             </table>
@@ -392,16 +407,12 @@ def _format_gig_email(gig: dict, base_url: str = "") -> str:
 
 
 def _format_gig_sms(gig: dict, base_url: str = "") -> str:
-    pay = (
-        f"${gig['pay_rate']:.0f}/hr"
-        if gig["pay_type"] == "hourly"
-        else f"${gig['pay_rate']:.0f}"
-    )
+    pay = _pay_label(gig, compact=True)
     base = (base_url or _resolve_public_base()).rstrip("/")
     link = f"{base}/gigs/{gig['gig_id']}"
     return (
         f"[HCOB Network] {gig['title']} — {gig['location']} — "
-        f"{gig['scheduled_date']} — {pay}. Tap to claim: {link}"
+        f"{gig.get('scheduled_date') or 'Flexible'} — {pay}. Tap to claim: {link}"
     )
 
 
@@ -455,7 +466,7 @@ async def _promote_first_backup(gig_id: str, *, reason: str = "auto") -> Optiona
         f"<p>A primary worker dropped out, so your backup slot just became real.</p>"
         f"<p><strong>When:</strong> {gig.get('scheduled_date') or 'See gig'}<br/>"
         f"<strong>Where:</strong> {gig.get('location') or 'TBD'}<br/>"
-        f"<strong>Pay:</strong> ${gig.get('pay_rate'):.2f}{'/hr' if gig.get('pay_type') == 'hourly' else ' flat'}</p>"
+        f"<strong>Pay:</strong> {_pay_label(gig)}</p>"
         f"<p>Open the app to see the full address and clock in when you arrive.</p>"
     )
     await _send_gig_event_email(
@@ -1445,7 +1456,7 @@ async def approve_request(
         f"<p>Great news — you're approved for <strong>{gig.get('title')}</strong>.</p>"
         f"<p><strong>When:</strong> {gig.get('scheduled_date') or 'See gig'}<br/>"
         f"<strong>Where:</strong> {gig.get('location') or 'TBD'}<br/>"
-        f"<strong>Pay:</strong> ${gig.get('pay_rate'):.2f}{'/hr' if gig.get('pay_type') == 'hourly' else ' flat'}</p>"
+        f"<strong>Pay:</strong> {_pay_label(gig)}</p>"
         f"<p>Open the app to see the full address and clock in when you arrive.</p>"
     )
     await _send_gig_event_email(
@@ -2013,8 +2024,7 @@ async def blast_gig(
     push_payload = {
         "title": gig["title"],
         "body": (
-            f"${gig['pay_rate']:.0f}"
-            + ("/hr" if gig.get("pay_type") == "hourly" else "")
+            _pay_label(gig, compact=True)
             + f" · {gig.get('location') or 'Baltimore, MD'} · {gig.get('scheduled_date') or 'Flexible'}"
         ),
         "tag": f"gig-{gig_id}",

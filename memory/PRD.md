@@ -2335,3 +2335,9 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - **UI**: VA portal `/va/recruiting` (share link, tier table, masked pipeline — privacy per FRD §5), Admin `/ops/va-program/recruiting` (audit table, pause, clawback), Register page `?recruit=CODE` prefill + recruiter code field.
 - **Tested**: testing agent iteration_81 — 10/10 backend (incl. intermediate no-accrual gates, no-double-bonus, pause blocks attribution, clawback idempotency) + full frontend flows. Test file: /app/backend/tests/test_iter81_vp_recruiting.py.
 - **Deferred (later pass)**: device-fingerprint heuristics, admin-configurable monthly payout cap, VP one-pager distribution material.
+
+## Bug Fix — 2026-06 (Blast crashed on specialist range-pay gigs)
+- **Report**: "Send blast" returned "Something went wrong" for new contractor specialized assignments.
+- **Root cause**: specialist_project gigs with `pay_mode='range'` store `pay_rate=None`; blast/email/SMS/push formatters did `f"${gig['pay_rate']:.0f}"` → TypeError → 500.
+- **Fix**: new None-safe `_pay_label(gig, compact)` helper in `/app/backend/routes/gigs.py` (handles range/hourly_estimate/flat/None → "$200–$400", "$25/hr", "Pay TBD"). Applied to `_format_gig_email`, `_format_gig_sms`, blast push payload, backup-promotion + approval emails (gigs.py) and `_format_project_email` (projects.py). Also None-safe `scheduled_date` → "Flexible".
+- **Verified**: created range-pay specialist gig (pay_rate=None) in preview and blasted → HTTP 200, 283 workers. Test data cleaned up. NOTE: user must redeploy to fix production.

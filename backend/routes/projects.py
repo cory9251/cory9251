@@ -61,14 +61,11 @@ def _apply_project_defaults_to_gig(gig_payload: dict, defaults: dict) -> dict:
 
 
 def _format_project_email(project: dict, gigs: list, base_url: str = "") -> str:
+    from routes.gigs import _pay_label
     base = (base_url or _resolve_public_base()).rstrip("/")
     rows = []
     for g in gigs:
-        pay = (
-            f"${g['pay_rate']:.0f}/hr"
-            if g.get("pay_type") == "hourly"
-            else f"${g['pay_rate']:.0f}"
-        )
+        pay = _pay_label(g, compact=True)
         slots_open = max(0, (g.get("slots") or 0) - (g.get("slots_filled") or 0))
         gig_url = f"{base}/gigs/{g.get('gig_id')}"
         rows.append(
