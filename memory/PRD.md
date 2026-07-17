@@ -2324,3 +2324,14 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - Verified via curl on preview: 401 without/with bad key, all 3 endpoints return correct data, date/email filters work, CORS preflight passes. Seeded preview test data: gig `gig_partner_test_1` ("♻️Recycling Plant shift") + 2 acceptances (one active, one completed 6h).
 - NOTE: production needs a redeploy to pick up the new endpoints + PARTNER_API_KEY.
 - Duplicate-gig "choose" follow-up: user said it's resolved, no work needed.
+
+## FRD Addendum C — VP Worker Recruitment Commission — 2026-06 — DONE (tested 10/10)
+- **Product**: One-time recruiting bounties for VPs (VA role): $1 (Tier 1 general labor) / $3 (Tier 2 verified specialist) / $5 (Tier 3 licensed trade) when recruit reaches ACTIVE, +90-day tier-upgrade delta, +5% of first payroll-cleared job (180-day window). Worker's own pay never touched.
+- **ACTIVE gate** (user-confirmed): admin-approved + ID verified + profile complete + W-9 verified + agreement (ICA) verified. NO commission event before ACTIVE.
+- **Engine**: `/app/backend/routes/vp_recruiting.py` — `attach_recruit_attribution` (locked at signup, first-touch, one VP per worker, self-referral + duplicate-phone blocked with audit records), `evaluate_recruit` (bounty + upgrade), `on_first_job_paid` (bonus). All exception-safe. Collection: `vp_recruits`.
+- **Hooks**: auth.py register (recruiter_code in RegisterIn), admin.py (verify-id/w9/agreement, _set_worker_status approved, admin profile PATCH), trades.py (verify claim), profile.py (PUT /profile), worker_payments.py (mark-paid).
+- **Ledger**: events land in `db.commissions` (kinds: recruit_bounty / recruit_tier_upgrade / recruit_first_job_bonus / recruit_clawback) with status pending_approval — ride existing PM→Owner→paid monthly cycle & show on VA Earnings.
+- **API**: GET /api/va/recruiting/overview (code + masked pipeline + totals), GET /api/recruit-codes/{code} (public), GET /api/admin/recruiting/report (per-VP stats + velocity flag: 10+ signups & <20% activation), GET /api/admin/recruiting/vps/{id}/recruits, POST .../pause, POST /api/admin/recruiting/recruits/{id}/clawback (paid→negative offset, unpaid→rejected).
+- **UI**: VA portal `/va/recruiting` (share link, tier table, masked pipeline — privacy per FRD §5), Admin `/ops/va-program/recruiting` (audit table, pause, clawback), Register page `?recruit=CODE` prefill + recruiter code field.
+- **Tested**: testing agent iteration_81 — 10/10 backend (incl. intermediate no-accrual gates, no-double-bonus, pause blocks attribution, clawback idempotency) + full frontend flows. Test file: /app/backend/tests/test_iter81_vp_recruiting.py.
+- **Deferred (later pass)**: device-fingerprint heuristics, admin-configurable monthly payout cap, VP one-pager distribution material.
