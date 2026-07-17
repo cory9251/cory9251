@@ -687,6 +687,8 @@ async def verify_worker_id(user_id: str, admin: dict = Depends(require_admin)):
     await db.users.update_one(
         {"user_id": user_id}, {"$set": {"id_verified": True}}
     )
+    from routes.vp_recruiting import evaluate_recruit
+    await evaluate_recruit(user_id)
     return {"ok": True}
 
 
@@ -700,6 +702,8 @@ async def verify_worker_w9(user_id: str, admin: dict = Depends(require_admin)):
             "w9_verified_by": admin.get("user_id"),
         }},
     )
+    from routes.vp_recruiting import evaluate_recruit
+    await evaluate_recruit(user_id)
     return {"ok": True}
 
 
@@ -713,6 +717,8 @@ async def verify_worker_agreement(user_id: str, admin: dict = Depends(require_ad
             "agreement_verified_by": admin.get("user_id"),
         }},
     )
+    from routes.vp_recruiting import evaluate_recruit
+    await evaluate_recruit(user_id)
     return {"ok": True}
 
 
@@ -880,6 +886,9 @@ async def _set_worker_status(
     if kill_sessions:
         await db.sessions.delete_many({"user_id": user_id})
     logger.info(f"Admin {admin['email']} set worker {user.get('email')} status -> {status}")
+    if status == "approved":
+        from routes.vp_recruiting import evaluate_recruit
+        await evaluate_recruit(user_id)
     return {"ok": True, "worker_status": status}
 
 

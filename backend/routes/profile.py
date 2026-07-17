@@ -110,6 +110,8 @@ async def update_profile(payload: ProfileUpdateIn, request: Request, user: dict 
 
     if updates:
         await db.users.update_one({"user_id": user["user_id"]}, {"$set": updates})
+        from routes.vp_recruiting import evaluate_recruit
+        await evaluate_recruit(user["user_id"])
     return await _get_user_by_id(user["user_id"])
 
 

@@ -71,12 +71,14 @@ export default function Register() {
   const [searchParams] = useSearchParams();
   const next = searchParams.get("next");
   const initialRole = searchParams.get("as") === "va" ? "va" : "worker";
+  const recruitParam = (searchParams.get("recruit") || "").trim();
   const [role, setRole] = useState(initialRole);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [workerPhone, setWorkerPhone] = useState("");
   const [smsOptIn, setSmsOptIn] = useState(false);
+  const [recruiterCode, setRecruiterCode] = useState(recruitParam);
   const [vaPhone, setVaPhone] = useState("");
   const [vaAddress, setVaAddress] = useState("");
   const [err, setErr] = useState("");
@@ -95,6 +97,7 @@ export default function Register() {
         // Worker signup — phone + SMS opt-in (Twilio A2P 10DLC)
         if (workerPhone) payload.phone = workerPhone;
         payload.sms_opt_in = !!(smsOptIn && workerPhone);
+        if (recruiterCode.trim()) payload.recruiter_code = recruiterCode.trim();
       }
       const u = await register(payload);
       if (role === "va") {
@@ -411,6 +414,31 @@ export default function Register() {
                         .
                       </span>
                     </label>
+
+                    <div>
+                      <Label htmlFor="recruiter_code" className="font-mono-label text-xs uppercase tracking-[0.2em]">
+                        Recruiter code <span className="normal-case tracking-normal text-[#1C1A17]/40">(optional — from the VP who invited you)</span>
+                      </Label>
+                      {recruitParam && (
+                        <div
+                          className="mt-2 border border-emerald-300 bg-emerald-50 p-2.5 text-xs text-emerald-800"
+                          data-testid="register-recruit-banner"
+                        >
+                          Invite link applied — your recruiter gets credit once you finish onboarding.
+                        </div>
+                      )}
+                      <Input
+                        data-testid="register-recruiter-code"
+                        id="recruiter_code"
+                        value={recruiterCode}
+                        onChange={(e) => setRecruiterCode(e.target.value)}
+                        placeholder="VP-XXXXXX"
+                        autoCapitalize="characters"
+                        autoCorrect="off"
+                        spellCheck="false"
+                        className="mt-2 h-12 rounded-none border-[#1C1A17]/30 bg-white font-mono focus-visible:ring-0"
+                      />
+                    </div>
                   </>
                 )}
 

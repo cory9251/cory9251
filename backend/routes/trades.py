@@ -542,6 +542,8 @@ async def admin_verify_claim(user_id: str, trade_id: str, admin: dict = Depends(
     if not res.matched_count:
         raise HTTPException(404, "Claim not found")
     await sync_user_skills(user_id)
+    from routes.vp_recruiting import evaluate_recruit
+    await evaluate_recruit(user_id)
     label = (tdef or {}).get("label") or trade_id
     await _notify(
         user_id,

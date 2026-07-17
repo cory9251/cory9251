@@ -1376,6 +1376,8 @@ from routes.vp_applications import router as vp_applications_router  # noqa: E40
 api.include_router(vp_applications_router)
 from routes.partner import router as partner_router  # noqa: E402
 api.include_router(partner_router)
+from routes.vp_recruiting import router as vp_recruiting_router  # noqa: E402
+api.include_router(vp_recruiting_router)
 app.include_router(api)
 
 # CORS — explicit allowlist from env (never "*" with credentials). Regex covers

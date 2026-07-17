@@ -106,6 +106,7 @@ export default function VAEarnings() {
               <option value="moveout">Move-out</option>
               <option value="specialty">Specialty</option>
               <option value="commercial">Commercial</option>
+              <option value="recruiting">Recruiting</option>
             </select>
             {(month || status || serviceType) && (
               <button

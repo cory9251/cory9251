@@ -35,6 +35,7 @@ import AdminVAPipeline from "@/pages/admin/AdminVAPipeline";
 import LeadDetail from "@/pages/LeadDetail";
 import AdminVACommissions from "@/pages/admin/AdminVACommissions";
 import AdminVAs from "@/pages/admin/AdminVAs";
+import AdminRecruiting from "@/pages/admin/AdminRecruiting";
 import AdminVADetail from "@/pages/admin/AdminVADetail";
 import AdminVPApplications from "@/pages/admin/AdminVPApplications";
 import AdminTemplates from "@/pages/admin/AdminTemplates";
@@ -53,6 +54,7 @@ import VAJobs from "@/pages/va/VAJobs";
 import VAMyTeam from "@/pages/va/VAMyTeam";
 import VAApprovedGuard from "@/components/va/VAApprovedGuard";
 import VADigitalServices from "@/pages/va/VADigitalServices";
+import VARecruiting from "@/pages/va/VARecruiting";
 import AdminVADigital from "@/pages/admin/AdminVADigital";
 import AdminVARates from "@/pages/admin/AdminVARates";
 import AdminVATeams from "@/pages/admin/AdminVATeams";
@@ -185,6 +187,7 @@ function RouterShell() {
         <Route path="va-program/vas" element={<AdminVAs />} />
         <Route path="va-program/vas/:vaUserId" element={<AdminVADetail />} />
         <Route path="va-program/applications" element={<AdminVPApplications />} />
+        <Route path="va-program/recruiting" element={<AdminRecruiting />} />
         <Route path="va-program/templates" element={<AdminTemplates />} />
         <Route path="va-program/commercial" element={<AdminCommercialAccounts />} />
         <Route path="payouts" element={<AdminOwnerPayouts />} />
@@ -240,6 +243,7 @@ function RouterShell() {
         <Route path="leads/:leadId" element={<VAApprovedGuard featureLabel="Lead detail"><LeadDetail scope="va" /></VAApprovedGuard>} />
         <Route path="digital" element={<VAApprovedGuard featureLabel="Digital Services"><VADigitalServices /></VAApprovedGuard>} />
         <Route path="earnings" element={<VAApprovedGuard featureLabel="Earnings"><VAEarnings /></VAApprovedGuard>} />
+        <Route path="recruiting" element={<VAApprovedGuard featureLabel="Recruiting"><VARecruiting /></VAApprovedGuard>} />
         <Route path="leaderboard" element={<VALeaderboard />} />
         <Route path="templates" element={<VATemplates />} />
         <Route path="training" element={<VATraining />} />

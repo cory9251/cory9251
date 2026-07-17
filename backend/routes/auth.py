@@ -124,6 +124,9 @@ async def register(payload: RegisterIn, response: Response):
         "auth_provider": "local",
     }
     await db.users.insert_one(doc)
+    if payload.recruiter_code:
+        from routes.vp_recruiting import attach_recruit_attribution
+        await attach_recruit_attribution(doc, payload.recruiter_code)
     await _issue_session(user_id, response)
     user = await _get_user_by_id(user_id)
     # Founder welcome email — fire-and-forget so the signup response stays

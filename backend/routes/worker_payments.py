@@ -166,5 +166,7 @@ async def mark_worker_payments_paid(
             "read": False,
             "created_at": now,
         })
+        from routes.vp_recruiting import on_first_job_paid
+        await on_first_job_paid(fresh, amt)
         paid.append({"acceptance_id": acceptance_id, "amount": amt})
     return {"ok": True, "paid": paid, "skipped": skipped}

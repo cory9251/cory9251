@@ -18,6 +18,7 @@ import {
   Tag,
   Briefcase,
   UsersThree,
+  UserPlus,
 } from "@phosphor-icons/react";
 import { AnnouncementsPopup } from "@/components/announcements/AnnouncementsPopup";
 import { useAuth } from "@/context/AuthContext";
@@ -32,6 +33,7 @@ const tabs = [
   { to: "/va/services", label: "Services", icon: Tag, end: false, requiresApproved: false },
   { to: "/va/jobs", label: "Jobs", icon: Briefcase, end: false, requiresApproved: true },
   { to: "/va/earnings", label: "Earnings", icon: CurrencyDollar, end: false, requiresApproved: true },
+  { to: "/va/recruiting", label: "Recruiting", icon: UserPlus, end: false, requiresApproved: true },
   { to: "/va/team", label: "My Team", icon: UsersThree, end: false, requiresApproved: true, requiresTeamLead: true },
   { to: "/va/leaderboard", label: "Leaderboard", icon: Trophy, end: false, requiresApproved: false },
   { to: "/va/templates", label: "Templates", icon: Lightbulb, end: false, requiresApproved: false },

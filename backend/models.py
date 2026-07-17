@@ -29,6 +29,8 @@ class RegisterIn(BaseModel):
     # VA-only optional fields captured at signup
     va_phone: Optional[str] = None
     va_address: Optional[str] = None  # registered home address — self-referral check
+    # FRD Addendum C — VP recruit attribution (worker signups only)
+    recruiter_code: Optional[str] = None
 
 
 class LoginIn(BaseModel):
