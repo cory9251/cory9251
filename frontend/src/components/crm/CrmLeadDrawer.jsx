@@ -1,11 +1,28 @@
 import React, { useEffect, useState } from "react";
 import { api, getErr } from "@/lib/api";
 import { toast } from "sonner";
-import { X, Clock } from "@phosphor-icons/react";
+import { X, Clock, Phone, ChatText, EnvelopeSimple, NotePencil, MapPin } from "@phosphor-icons/react";
 import {
   CRM_STAGES, STAGE_MAP, ADMIN_ONLY_STAGES, LOSS_REASONS,
   SERVICE_TYPES, serviceLabel, sourceLabel,
 } from "@/lib/crm";
+
+const ACTIVITY_TYPES = [
+  { key: "call", label: "Call", icon: Phone },
+  { key: "sms", label: "SMS", icon: ChatText },
+  { key: "email", label: "Email", icon: EnvelopeSimple },
+  { key: "note", label: "Note", icon: NotePencil },
+  { key: "site_visit", label: "Site visit", icon: MapPin },
+];
+
+function activityText(a) {
+  const d = a.detail || {};
+  if (d.text) return d.text;
+  if (d.from || d.to) return `${(d.from || "?").replace(/_/g, " ")} → ${(d.to || "?").replace(/_/g, " ")}${d.note ? ` — ${d.note}` : ""}`;
+  if (d.to_name) return `Assigned to ${d.to_name}`;
+  if (d.fields) return `Edited: ${d.fields.join(", ")}`;
+  return (a.kind || "").replace(/_/g, " ");
+}
 
 function StageBadge({ stage }) {
   const s = STAGE_MAP[stage] || STAGE_MAP.new;
