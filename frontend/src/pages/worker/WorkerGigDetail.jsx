@@ -32,6 +32,7 @@ import {
   HandWaving,
 } from "@phosphor-icons/react";
 import GigPhoto from "@/components/GigPhoto";
+import PhotoLightbox from "@/components/PhotoLightbox";
 import {
   isSpecialist,
   takesInterestOnly,
@@ -60,6 +61,7 @@ export default function WorkerGigDetail() {
   const nav = useNavigate();
   const { user } = useAuth();
   const [gig, setGig] = useState(null);
+  const [lightboxIdx, setLightboxIdx] = useState(null);
   const [busy, setBusy] = useState(false);
   const [elapsed, setElapsed] = useState("0:00:00");
 
@@ -334,13 +336,29 @@ export default function WorkerGigDetail() {
             {(gig.photos || []).length > 0 && (
               <div className="mt-4 flex gap-2 overflow-x-auto pb-1" data-testid="specialist-gallery">
                 {gig.photos.map((p, i) => (
-                  <GigPhoto
+                  <button
                     key={p}
-                    path={p}
-                    className={`h-36 ${i === 0 ? "w-56" : "w-36"} shrink-0 rounded-xl object-cover`}
-                  />
+                    type="button"
+                    onClick={() => setLightboxIdx(i)}
+                    aria-label={`View photo ${i + 1} full screen`}
+                    data-testid={`specialist-photo-btn-${i}`}
+                    className="shrink-0 cursor-zoom-in transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#0044FF]"
+                  >
+                    <GigPhoto
+                      path={p}
+                      className={`h-36 ${i === 0 ? "w-56" : "w-36"} rounded-xl object-cover`}
+                    />
+                  </button>
                 ))}
               </div>
+            )}
+            {lightboxIdx !== null && (
+              <PhotoLightbox
+                photos={gig.photos || []}
+                index={lightboxIdx}
+                onClose={() => setLightboxIdx(null)}
+                onIndexChange={setLightboxIdx}
+              />
             )}
             <div className="mt-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4" data-testid="specialist-scope-card">
               <div className="font-mono-label">Scope</div>

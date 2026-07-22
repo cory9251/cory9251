@@ -2341,3 +2341,7 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - **Root cause**: specialist_project gigs with `pay_mode='range'` store `pay_rate=None`; blast/email/SMS/push formatters did `f"${gig['pay_rate']:.0f}"` → TypeError → 500.
 - **Fix**: new None-safe `_pay_label(gig, compact)` helper in `/app/backend/routes/gigs.py` (handles range/hourly_estimate/flat/None → "$200–$400", "$25/hr", "Pay TBD"). Applied to `_format_gig_email`, `_format_gig_sms`, blast push payload, backup-promotion + approval emails (gigs.py) and `_format_project_email` (projects.py). Also None-safe `scheduled_date` → "Flexible".
 - **Verified**: created range-pay specialist gig (pay_rate=None) in preview and blasted → HTTP 200, 283 workers. Test data cleaned up. NOTE: user must redeploy to fix production.
+
+## Feature — 2026-06 (Expandable gig photos for contractors)
+- Worker gig detail (`WorkerGigDetail.jsx`): specialist project photos are now tappable buttons that open a new full-screen `PhotoLightbox` (`/app/frontend/src/components/PhotoLightbox.jsx`) — authenticated image loading via GigPhoto, prev/next arrows + keyboard, photo counter, Escape/backdrop/X close, body scroll lock.
+- Verified via mobile-viewport playwright: open → navigate 2/2 → 1/2 → close. Needs redeploy for production.
