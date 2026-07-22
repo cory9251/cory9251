@@ -1,0 +1,39 @@
+{
+  "summary": "Iter 83 — CRM Phase 2 backend passes 11/11 (activity log, tasks FR-17/18, SLA breach+return+warning+first_contact-skip, dormant flag+recycle, VA can move out of dormant, automation-endpoint 403 for VA). All 15 Phase 1 tests still pass (regression). Frontend admin /ops/crm renders unassigned cap correctly ('+158 more' — data-testid crm-unassigned-more visible, ~173 unassigned) and Overdue chip renders on overdue cards. CRITICAL FRONTEND BUG: opening ANY lead drawer (VA or Admin) throws a React runtime error 'ACTIVITY_TYPES is not defined' inside CrmLeadDrawer at line ~295 — the constant is referenced but never imported/defined in the file. This completely blocks: (1) activity logging UI (pill/detail/submit selectors unreachable), (2) SLA/Overdue chips inside the drawer, (3) stage moves from the drawer, (4) any task-row click (which opens drawer). All drawer-scoped Phase 2 UI selectors (crm-drawer-sla-chip, crm-drawer-overdue-chip, crm-activity-type-call, crm-activity-detail, crm-activity-submit, crm-activity-timeline) could NOT be validated in the browser because the drawer crashes before rendering them. Backend behind them works — verified via API tests.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CrmLeadDrawer", "issue": "ReferenceError: ACTIVITY_TYPES is not defined — used at CrmLeadDrawer.jsx:295 in the activity-type pills .map() but not imported from @/lib/crm and not declared locally. Drawer crashes immediately on open for both VA and admin. Blocks the entire Phase 2 drawer UI (activity log + SLA chips + stage moves + tasks-click).", "selector": "any [data-testid^='crm-card-'] click, [data-testid^='va-crm-task-'] click, [data-testid='va-crm-missing-next-action'] > button", "priority": "CRITICAL"}
+    ],
+    "integration_issues": [
+      {"flow": "VA activity logging via UI", "issue": "Cannot reach crm-activity-type-call / crm-activity-detail / crm-activity-submit / crm-activity-timeline because drawer crashes on open (see ACTIVITY_TYPES bug).", "affected_selectors": ["crm-activity-type-call", "crm-activity-type-sms", "crm-activity-type-email", "crm-activity-type-note", "crm-activity-type-site_visit", "crm-activity-detail", "crm-activity-submit", "crm-activity-timeline", "crm-drawer-sla-chip", "crm-drawer-overdue-chip"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter83_crm_phase2.py",
+    "/app/test_reports/pytest/iter83_crm_phase2.xml"
+  ],
+  "action_items": [
+    "URGENT: Fix ACTIVITY_TYPES ReferenceError in /app/frontend/src/components/crm/CrmLeadDrawer.jsx — either add `export const ACTIVITY_TYPES = ['call','sms','email','note','site_visit'];` to /app/frontend/src/lib/crm.js and import it, or declare it at the top of CrmLeadDrawer.jsx. Backend enforces the same list (crm.py line 62).",
+    "After fix, re-verify: opening drawer shows crm-drawer-sla-chip + crm-drawer-overdue-chip; activity pill+detail+submit posts and crm-activity-timeline updates; task-row click opens the drawer without runtime error.",
+    "Also consider adding a data-testid attribute to task rows themselves (currently only fallback selector `[data-testid='va-crm-tasks'] button` works; direct `va-crm-task-{id}` selectors expected by the review request were not found)."
+  ],
+  "critical_code_review_comments": [
+    "CrmLeadDrawer.jsx references ACTIVITY_TYPES without importing it — undefined-variable bug that would have been caught by ESLint. Recommend running `mcp_lint_javascript` on /app/frontend/src/components/crm/ pre-commit.",
+    "Test files in /app/backend/tests are stored alongside legacy iter files with inconsistent naming; ok for now.",
+    "The 5-min crm_automation_loop churns the shared preview DB when dormant is enabled with short windows — during my test run I found settings had been left at {dormant_enabled:true, flag=10, recycle=25, sla=2h} from a PREVIOUS session (not mine — mine reset properly). I reset them to defaults at end. Consider adding a fail-safe: reject sla_hours < 1 or dormant_flag_days < 3 in preview/staging.",
+    "Backend crm.py _sla_sweep: on second breach it sets `sla_breach_count: 0` when returning to pool — arguably should keep the historical count (e.g., set to 2) and use a separate `sla_returned_at`/flag for state. Not a defect, just design nit.",
+    "GET /api/crm/tasks admin without `va` filter returns leads for ALL VAs — response can be large (500+ scan cap). Consider pagination once volume grows."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter83_crm_phase2.py (new — 11 tests, all pass)"
+  ],
+  "success_rate": {"backend": "100% (11/11 Phase 2 + 15/15 Phase 1 regression)", "frontend": "40% — admin board / unassigned cap / overdue card chip / VA tasks panel + overdue badge / missing-next-action strip all render; drawer + all activity-log UI blocked by ACTIVITY_TYPES ReferenceError"},
+  "test_credentials": "admin@hcobcleaners.com / HcobAdmin2026!; va.demo@hcobcleaners.com / VaDemo2026!",
+  "seed_data_creation": "Created TEST_P2_* leads (activity, tasks, SLA, dormant) via pytest fixtures. All cleaned up at session end. One extra TEST_P2_UI_OVER_* lead was created from the browser to force the VA tasks panel to render — cleaned up manually via Mongo after run. CRM settings were found in a bad state (dormant_enabled=true, flag=10, recycle=25, sla=2h) at end (likely from a previous session, NOT from my tests) and were RESET to defaults {dormant_enabled:false, 14/30d, sla=4h}.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend Phase 2 fully verified. The ONLY blocker is the CrmLeadDrawer ACTIVITY_TYPES ReferenceError — once fixed, retest drawer selectors (crm-drawer-sla-chip, crm-drawer-overdue-chip, crm-activity-type-{call|sms|email|note|site_visit}, crm-activity-detail, crm-activity-submit, crm-activity-timeline). VA /va/crm requires at least one OPEN-stage lead assigned to the VA for the tasks panel to render (it's conditionally hidden when empty) — va.demo currently has 11 leads all in won/lost. Seed one open lead with a past next_action_date to see the panel. Admin unassigned pool currently has ~158 legacy leads (from the earlier dormant-recycle incident) which correctly triggers the +N cap UI.",
+  "rca of the issue": "CrmLeadDrawer.jsx uses ACTIVITY_TYPES.map at line 295 to render activity-type pills, but never imports the constant from @/lib/crm nor declares it locally. Cause: developer added Phase 2 activity UI but forgot to export/import the constant that already exists on the backend (crm.py line 62). Fix: add `export const ACTIVITY_TYPES = ['call','sms','email','note','site_visit'];` to /app/frontend/src/lib/crm.js and add it to the import block at CrmLeadDrawer.jsx line 5-8. Reproduction: log in as VA or admin, open /va/crm or /ops/crm, click any lead card → error overlay 'ACTIVITY_TYPES is not defined at CrmLeadDrawer'."
+}

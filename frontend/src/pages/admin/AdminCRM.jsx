@@ -22,6 +22,17 @@ function LeadCard({ lead, onOpen, draggable }) {
       </div>
       <div className="mt-1 text-[#6B7280]">{serviceLabel(lead.service_type)}</div>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        {lead.overdue && (
+          <span className="bg-red-600 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-white" data-testid={`crm-overdue-${lead.lead_id}`}>
+            Overdue
+          </span>
+        )}
+        {lead.sla_state === "breached" && (
+          <span className="bg-red-700 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-white">SLA!</span>
+        )}
+        {lead.sla_state === "warning" && (
+          <span className="bg-amber-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-white">SLA ⚠</span>
+        )}
         <span className="bg-[#F3F4F6] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-[#4B5563]">
           {sourceLabel(lead.source)}
         </span>
@@ -156,7 +167,7 @@ export default function AdminCRM() {
             <Tray size={14} /> Unassigned queue — {board.unassigned.length} lead{board.unassigned.length === 1 ? "" : "s"} waiting
           </div>
           <div className="flex flex-wrap gap-2">
-            {board.unassigned.map((l) => (
+            {board.unassigned.slice(0, 15).map((l) => (
               <div key={l.lead_id} className="flex items-center gap-2 border border-amber-300 bg-white p-2 text-xs" data-testid={`crm-unassigned-${l.lead_id}`}>
                 <button onClick={() => setOpenLead(l.lead_id)} className="font-semibold underline">{l.prospect_name}</button>
                 <span className="text-[#6B7280]">{sourceLabel(l.source)}</span>
@@ -174,6 +185,11 @@ export default function AdminCRM() {
                 </select>
               </div>
             ))}
+            {board.unassigned.length > 15 && (
+              <div className="flex items-center px-2 text-xs text-amber-800" data-testid="crm-unassigned-more">
+                +{board.unassigned.length - 15} more — use List view to see all
+              </div>
+            )}
           </div>
         </div>
       )}

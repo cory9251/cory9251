@@ -27,6 +27,8 @@ export default function CrmLeadDrawer({ leadId, role, isOwner, vas = [], onClose
   const [nextAction, setNextAction] = useState("");
   const [edit, setEdit] = useState({});
   const [busy, setBusy] = useState(false);
+  const [actType, setActType] = useState("call");
+  const [actDetail, setActDetail] = useState("");
 
   const load = async () => {
     try {
@@ -96,6 +98,18 @@ export default function CrmLeadDrawer({ leadId, role, isOwner, vas = [], onClose
     } catch (e) { toast.error(getErr(e)); }
   };
 
+  const logActivity = async () => {
+    if (!actDetail.trim()) { toast.error("Describe the activity first"); return; }
+    setBusy(true);
+    try {
+      await api.post(`/crm/leads/${leadId}/activity`, { type: actType, detail: actDetail.trim() });
+      toast.success("Activity logged");
+      setActDetail("");
+      await load();
+      onChanged?.();
+    } catch (e) { toast.error(getErr(e)); } finally { setBusy(false); }
+  };
+
   const stageTargets = CRM_STAGES.filter((s) => {
     if (!lead || s.key === lead.crm_stage) return false;
     if (!isAdmin && ADMIN_ONLY_STAGES.includes(s.key)) return false;
@@ -117,6 +131,26 @@ export default function CrmLeadDrawer({ leadId, role, isOwner, vas = [], onClose
               {lead && (
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#4B5563]">
                   {sourceLabel(lead.source)}
+                </span>
+              )}
+              {lead?.overdue && (
+                <span className="bg-red-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white" data-testid="crm-drawer-overdue-chip">
+                  Overdue
+                </span>
+              )}
+              {lead?.sla_state === "breached" && (
+                <span className="bg-red-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white" data-testid="crm-drawer-sla-chip">
+                  SLA Breached
+                </span>
+              )}
+              {lead?.sla_state === "warning" && (
+                <span className="bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white" data-testid="crm-drawer-sla-chip">
+                  SLA Warning
+                </span>
+              )}
+              {lead?.sla_state === "running" && (
+                <span className="border border-[#0044FF] px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#0044FF]" data-testid="crm-drawer-sla-chip">
+                  First contact due
                 </span>
               )}
             </div>
@@ -252,6 +286,43 @@ export default function CrmLeadDrawer({ leadId, role, isOwner, vas = [], onClose
                   </button>
                 </div>
               )}
+            </div>
+
+            {/* Activity log (FR-16) */}
+            <div className="border border-[#E5E7EB] p-3">
+              <div className="font-mono-label mb-2">Log activity</div>
+              <div className="flex flex-wrap gap-1.5">
+                {ACTIVITY_TYPES.map((t) => (
+                  <button key={t.key} data-testid={`crm-activity-type-${t.key}`}
+                    onClick={() => setActType(t.key)}
+                    className={`inline-flex items-center gap-1 border px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest ${
+                      actType === t.key ? "border-[#030712] bg-[#030712] text-white" : "border-[#D1D5DB] text-[#4B5563]"
+                    }`}>
+                    <t.icon size={12} /> {t.label}
+                  </button>
+                ))}
+              </div>
+              <textarea data-testid="crm-activity-detail" value={actDetail} onChange={(e) => setActDetail(e.target.value)}
+                placeholder="What happened? (logging any outreach stops the first-contact SLA clock)"
+                rows={2} className="mt-2 w-full border border-[#030712] p-2 text-sm" />
+              <button onClick={logActivity} disabled={busy} data-testid="crm-activity-submit"
+                className="mt-1 h-9 bg-[#030712] px-4 text-xs font-semibold text-white hover:bg-[#1F2937]">
+                Log activity
+              </button>
+              <div className="mt-3 space-y-2 border-t border-[#F3F4F6] pt-2" data-testid="crm-activity-timeline">
+                {(detail.activity || []).slice(0, 30).map((a) => (
+                  <div key={a.activity_id} className="text-xs">
+                    <div className="text-[#9CA3AF]">
+                      <span className="font-bold uppercase tracking-widest text-[9px] text-[#4B5563]">{a.kind.replace("activity_", "").replace(/_/g, " ")}</span>
+                      {" · "}{(a.created_at || "").slice(0, 16).replace("T", " ")} · {a.actor_name || a.actor_user_id}
+                    </div>
+                    <div className="text-[#030712]">{activityText(a)}</div>
+                  </div>
+                ))}
+                {(detail.activity || []).length === 0 && (
+                  <div className="text-xs text-[#9CA3AF]">No activity yet — log your first outreach.</div>
+                )}
+              </div>
             </div>
 
             {/* Stage history */}
