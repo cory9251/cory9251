@@ -46,6 +46,8 @@ export default function CrmLeadDrawer({ leadId, role, isOwner, vas = [], onClose
   const [busy, setBusy] = useState(false);
   const [actType, setActType] = useState("call");
   const [actDetail, setActDetail] = useState("");
+  const [quoteAmount, setQuoteAmount] = useState("");
+  const [quoteDesc, setQuoteDesc] = useState("");
 
   const load = async () => {
     try {
@@ -124,6 +126,33 @@ export default function CrmLeadDrawer({ leadId, role, isOwner, vas = [], onClose
       setActDetail("");
       await load();
       onChanged?.();
+    } catch (e) { toast.error(getErr(e)); } finally { setBusy(false); }
+  };
+
+  const createQuote = async () => {
+    if (!quoteAmount || Number(quoteAmount) <= 0) { toast.error("Enter the quote amount"); return; }
+    setBusy(true);
+    try {
+      await api.post(`/crm/leads/${leadId}/quotes`, {
+        amount: Number(quoteAmount), description: quoteDesc.trim() || null,
+      });
+      toast.success("Quote recorded — lead moved to Quote Sent");
+      setQuoteAmount(""); setQuoteDesc("");
+      await load(); onChanged?.();
+    } catch (e) { toast.error(getErr(e)); } finally { setBusy(false); }
+  };
+
+  const setQuoteStatus = async (quoteId, status) => {
+    if (status === "accepted" && !window.confirm("Accept this quote? The lead becomes WON, a commission accrues, and a Project shell is created.")) return;
+    setBusy(true);
+    try {
+      const { data } = await api.post(`/crm/quotes/${quoteId}/status`, { status });
+      if (status === "accepted") {
+        toast.success(data.project_id ? "Quote accepted — lead WON, project created" : "Quote accepted — lead WON");
+      } else {
+        toast.success("Quote marked declined");
+      }
+      await load(); onChanged?.();
     } catch (e) { toast.error(getErr(e)); } finally { setBusy(false); }
   };
 
@@ -257,6 +286,62 @@ export default function CrmLeadDrawer({ leadId, role, isOwner, vas = [], onClose
                 )}
               </div>
             )}
+
+            {/* Quotes (Phase 3 — hard gates for Quote Sent / Won) */}
+            <div className="border border-[#E5E7EB] p-3" data-testid="crm-quotes-section">
+              <div className="font-mono-label mb-2">Quotes</div>
+              {(detail.quotes || []).length > 0 && (
+                <div className="mb-3 space-y-2">
+                  {detail.quotes.map((q) => (
+                    <div key={q.quote_id} className="flex items-center justify-between gap-2 border border-[#F3F4F6] bg-[#F9FAFB] p-2 text-xs" data-testid={`crm-quote-${q.quote_id}`}>
+                      <div>
+                        <span className="font-mono font-bold">${Number(q.amount).toFixed(2)}</span>
+                        <span className={`ml-2 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-white ${
+                          q.status === "accepted" ? "bg-emerald-700" : q.status === "declined" ? "bg-red-600" : "bg-[#D97706]"
+                        }`}>{q.status}</span>
+                        <div className="text-[10px] text-[#6B7280]">{(q.sent_at || "").slice(0, 10)} · {q.created_by_name}{q.description ? ` — ${q.description}` : ""}</div>
+                      </div>
+                      {q.status === "sent" && (
+                        <div className="flex gap-1">
+                          {isAdmin && (
+                            <button onClick={() => setQuoteStatus(q.quote_id, "accepted")} disabled={busy}
+                              data-testid={`crm-quote-accept-${q.quote_id}`}
+                              className="border border-emerald-700 px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-emerald-700 hover:bg-emerald-50">
+                              Accept
+                            </button>
+                          )}
+                          <button onClick={() => setQuoteStatus(q.quote_id, "declined")} disabled={busy}
+                            data-testid={`crm-quote-decline-${q.quote_id}`}
+                            className="border border-red-600 px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-red-600 hover:bg-red-50">
+                            Decline
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {lead.project_id && (
+                <a href={`/ops/projects/${lead.project_id}`} data-testid="crm-project-link"
+                  className="mb-2 block border border-[#0044FF] bg-blue-50 p-2 text-xs font-semibold text-[#0044FF]">
+                  Linked project → {lead.project_id} (open)
+                </a>
+              )}
+              <div className="grid grid-cols-3 gap-2">
+                <input type="number" min="1" data-testid="crm-quote-amount" value={quoteAmount}
+                  onChange={(e) => setQuoteAmount(e.target.value)} placeholder="Amount $"
+                  className="h-9 border border-[#030712] px-2 text-sm" />
+                <input data-testid="crm-quote-desc" value={quoteDesc} onChange={(e) => setQuoteDesc(e.target.value)}
+                  placeholder="Scope note (optional)" className="col-span-2 h-9 border border-[#030712] px-2 text-sm" />
+              </div>
+              <button onClick={createQuote} disabled={busy} data-testid="crm-quote-submit"
+                className="mt-2 h-9 bg-[#D97706] px-4 text-xs font-bold uppercase tracking-widest text-white hover:bg-[#B45309]">
+                Record quote sent
+              </button>
+              <div className="mt-1 text-[10px] text-[#6B7280]">
+                Quote Sent requires a recorded quote · Won requires an accepted quote{isAdmin ? " (accepting auto-wins + creates the project)" : " (Ops accepts)"}
+              </div>
+            </div>
 
             {/* Stage actions */}
             <div className="border border-[#E5E7EB] p-3">

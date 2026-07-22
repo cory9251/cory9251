@@ -1,0 +1,44 @@
+{
+  "summary": "Iter 84 CRM Phase 3 tested (both). Backend: all 17 tests PASS (quote creation w/ auto-advance, address-guard, hard gates on quote_sent & won, admin accept -> auto-won + project shell + commission calculating + VA WON notification, double-accept 400, VA cannot accept but can decline, dashboard shape+clamp+RBAC, CSV export owner-only w/ quote columns, digest run w/ owner in-app notif, regression: activity + tasks). Frontend: found compile-blocking syntax error in AdminCRM.jsx (garbage tail after final `}`) and a MISSING `crm-view-dashboard` toggle button — the entire owner dashboard is unreachable from the UI (CSV button too). Fixed syntax error; dashboard toggle needs main agent to add.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AdminCRM.jsx", "issue": "Missing Dashboard toggle button (data-testid=\"crm-view-dashboard\"). Header only shows Board + List. `view === 'dashboard'` branch is rendered at line 200 but no button ever sets that state — owner dashboard, CSV export button, funnel/conversion/leaderboard/aging/source report are all UNREACHABLE from UI.", "selector": "[data-testid=\"crm-view-dashboard\"]", "priority": "HIGH"},
+      {"component": "AdminCRM.jsx", "issue": "Syntax error: duplicate garbage tail after component's final closing `}` (lines 303-313 pre-fix) — 's-save-btn\"...' caused webpack Unterminated string constant, blocking ENTIRE frontend build. FIXED by removing duplicate block.", "selector": "n/a", "priority": "CRITICAL (was blocking whole app)"}
+    ],
+    "integration_issues": [
+      {"flow": "Quote lifecycle UI (admin)", "issue": "Not verifiable end-to-end via UI because dashboard toggle missing prevents reaching CSV; drawer quote flow could not be exercised in this run (board 'Loading…' persisted at time of screenshot). Backend endpoints are fully functional (see test_iter84_crm_phase3.py). Once main agent adds `crm-view-dashboard` button and clears the initial 'Loading…' state, drawer Quotes section should work — testids `crm-quotes-section`, `crm-quote-amount`, `crm-quote-submit`, `crm-quote-accept-{id}`, `crm-quote-decline-{id}`, `crm-project-link` are all present in CrmLeadDrawer.jsx.", "affected_selectors": ["crm-view-dashboard", "crm-export-csv-btn"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter84_crm_phase3.py",
+    "/app/test_reports/pytest/iter84_results.xml"
+  ],
+  "action_items": [
+    "MUST: Add third toggle button `<button data-testid=\"crm-view-dashboard\" onClick={()=>setView('dashboard')}>Dashboard</button>` inside the flex border group at AdminCRM.jsx ~line 129-138, so the owner dashboard + CSV export are reachable.",
+    "Consider gating Dashboard button (or the whole toggle position) with `user?.is_owner` if only owners should see it, but non-owner admins already get 403 on /api/crm/dashboard so at minimum owners must see it.",
+    "Re-run frontend UI smoke of the Phase-3 acceptance test (drawer quote submit -> Accept -> confirm dialog -> toast + project link + Won badge) once the toggle is added."
+  ],
+  "critical_code_review_comments": [
+    "AdminCRM.jsx had a webpack-breaking syntax tail (leftover from a prior partial edit) — implies main agent's last save didn't run a build check. Recommend adding a pre-commit lint/build gate.",
+    "crm_quote_status endpoint re-invokes crm_move_stage(..., 'won') which itself calls _get_lead_guarded write=True twice — small perf redundancy, not blocking.",
+    "Owner-only guard on /crm/export.csv correctly uses require_owner; digest and dashboard use require_program_manager_or_owner. Confirmed VA gets 403.",
+    "Project shell creation happens *after* stage move to won inside crm_quote_status — if crm_move_stage raises (should not now since we enforced accepted quote), project would not be created. Consider try/finally or single transaction. Not a bug today.",
+    "_max_reached_order derives from crm_stage_history entries — verify old legacy leads without history are counted only by current stage (they are, via best init)."
+  ],
+  "updated_files": [
+    "/app/frontend/src/pages/admin/AdminCRM.jsx (removed 11 lines of duplicate garbage tail that broke the webpack build)",
+    "/app/backend/tests/test_iter84_crm_phase3.py (new — 17 tests, all pass)"
+  ],
+  "success_rate": {"backend": "100% (17/17)", "frontend": "partial — UI reachability gap on dashboard/CSV; drawer flow not exercised"},
+  "test_credentials": "admin@hcobcleaners.com / HcobAdmin2026! (owner), va.demo@hcobcleaners.com / VaDemo2026! (VA)",
+  "seed_data_creation": "TEST_P3_* leads/quotes/commissions/projects created and cleaned up automatically by pytest session teardown. Preview DB is clean.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend Phase 3 fully verified via /app/backend/tests/test_iter84_crm_phase3.py — safe to skip re-running unless code changed. Focus next round on: (1) confirm main agent added `crm-view-dashboard` button, (2) UI e2e: switch to Dashboard view, verify crm-conversion-tiles / crm-funnel / crm-leaderboard / crm-source-report / crm-aging / crm-dashboard-days reload, (3) CSV download click, (4) open a fresh lead drawer, submit quote (crm-quote-amount + crm-quote-submit), Accept with confirm dialog, verify toast + crm-project-link + Won badge, (5) VA side: no Accept button, only Decline on sent quotes, and recording quote moves card to Quote Sent column.",
+  "rca of the issue": "Frontend was completely broken by an accidental duplicate/orphan code fragment appended after the AdminCRM component's closing `}` — Babel raised 'Unterminated string constant' at `s-save-btn\"`, halting the webpack build. Fix: delete lines 303-313 (already applied). Separately, the requested `crm-view-dashboard` toggle was never wired: the render branch exists (view === 'dashboard') but no button triggers it — likely an incomplete Phase-3 UI edit."
+}

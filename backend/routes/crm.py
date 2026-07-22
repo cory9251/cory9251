@@ -9,6 +9,8 @@ truth; `va_user_id` remains the locked first-touch commission attribution;
 attribution unless the Owner overrides with a logged reason).
 """
 import asyncio
+import csv
+import io
 import re
 import uuid
 from datetime import date, datetime, timedelta, timezone
@@ -16,6 +18,7 @@ from typing import Optional, get_args
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from config import db, logger
@@ -369,6 +372,9 @@ async def crm_lead_detail(lead_id: str, user: dict = Depends(_crm_user)):
     activity = []
     async for a in db.va_lead_activity.find({"lead_id": lead_id}).sort("created_at", -1).limit(100):
         activity.append({k: v for k, v in a.items() if k != "_id"})
+    quotes = []
+    async for qd in db.crm_quotes.find({"lead_id": lead_id}, {"_id": 0}).sort("created_at", -1):
+        quotes.append(qd)
     card = _card(lead)
     if user["role"] != "admin":
         card.pop("va_user_id", None)
@@ -376,6 +382,7 @@ async def crm_lead_detail(lead_id: str, user: dict = Depends(_crm_user)):
         "lead": card,
         "crm_history": list(reversed(lead.get("crm_stage_history") or [])),
         "activity": activity,
+        "quotes": quotes,
     }
 
 
@@ -587,6 +594,16 @@ async def crm_move_stage(lead_id: str, payload: CrmStageIn, user: dict = Depends
             missing.append("next-action date")
     if missing:
         raise HTTPException(400, f"Cannot move to {STAGE_LABELS[target]} yet — missing: " + ", ".join(missing) + ".")
+    # Phase 3 hard gates — quote linkage
+    if target == "quote_sent":
+        q_count = await db.crm_quotes.count_documents(
+            {"lead_id": lead_id, "status": {"$in": ["sent", "accepted"]}})
+        if q_count == 0:
+            raise HTTPException(400, "Quote Sent requires a linked quote — add one in the Quotes section first.")
+    if target == "won":
+        acc = await db.crm_quotes.count_documents({"lead_id": lead_id, "status": "accepted"})
+        if acc == 0:
+            raise HTTPException(400, "Won requires an accepted quote — accept the client's quote first.")
     if target == "lost":
         if payload.loss_reason not in LOSS_REASONS:
             raise HTTPException(400, "Loss reason required: " + ", ".join(LOSS_REASONS))
@@ -976,3 +993,359 @@ async def crm_automation_loop() -> None:
         except Exception:
             logger.exception("CRM automation loop iteration failed")
         await asyncio.sleep(300)
+
+
+# ---------------------------------------------------------------------------
+# Phase 3 — Quotes: lead→quote link, hard gates, auto-Won + Project shell
+# ---------------------------------------------------------------------------
+class QuoteIn(BaseModel):
+    amount: float = Field(gt=0, le=10_000_000)
+    description: Optional[str] = Field(default=None, max_length=1000)
+
+
+class QuoteStatusIn(BaseModel):
+    status: str  # accepted | declined
+
+
+@router.post("/crm/leads/{lead_id}/quotes")
+async def crm_create_quote(lead_id: str, payload: QuoteIn, user: dict = Depends(_crm_user)):
+    lead = await _get_lead_guarded(lead_id, user, write=True)
+    if not lead.get("service_type") or lead.get("service_type") == "unknown" \
+            or not (lead.get("prospect_address") or "").strip():
+        raise HTTPException(400, "Set the service type and property address before quoting.")
+    now = _now_iso()
+    quote = {
+        "quote_id": f"cq_{uuid.uuid4().hex[:12]}",
+        "lead_id": lead_id,
+        "amount": round(float(payload.amount), 2),
+        "description": (payload.description or "").strip() or None,
+        "status": "sent",
+        "sent_at": now,
+        "accepted_at": None,
+        "declined_at": None,
+        "created_by": user["user_id"],
+        "created_by_name": user.get("name"),
+        "created_at": now,
+        "updated_at": now,
+    }
+    await db.crm_quotes.insert_one({**quote})
+    await db.va_leads.update_one({"lead_id": lead_id}, {"$set": {
+        "est_value": quote["amount"], "last_activity_at": now, "updated_at": now,
+    }})
+    await _log_lead_activity(lead_id=lead_id, kind="quote_sent", actor=user,
+                             detail={"quote_id": quote["quote_id"], "amount": quote["amount"], "crm": True})
+    # Auto-advance to Quote Sent when coming from an earlier stage.
+    fresh = await db.va_leads.find_one({"lead_id": lead_id})
+    if _crm_stage_of(fresh) in ("new", "contacted", "qualified"):
+        try:
+            await crm_move_stage(lead_id, CrmStageIn(
+                stage="quote_sent", note=f"Quote sent — ${quote['amount']:,.2f}"), user)
+        except HTTPException as e:
+            logger.info(f"CRM quote auto-advance blocked for {lead_id}: {e.detail}")
+    return quote
+
+
+@router.post("/crm/quotes/{quote_id}/status")
+async def crm_quote_status(quote_id: str, payload: QuoteStatusIn, user: dict = Depends(_crm_user)):
+    if payload.status not in ("accepted", "declined"):
+        raise HTTPException(400, "Status must be accepted or declined")
+    quote = await db.crm_quotes.find_one({"quote_id": quote_id})
+    if not quote:
+        raise HTTPException(404, "Quote not found")
+    lead = await _get_lead_guarded(quote["lead_id"], user, write=True)
+    if quote.get("status") != "sent":
+        raise HTTPException(400, f"Quote is already {quote.get('status')}")
+    is_admin = user["role"] == "admin"
+    if payload.status == "accepted" and not is_admin:
+        raise HTTPException(403, "Only Ops/Owner can accept a quote (it marks the lead Won).")
+    now = _now_iso()
+    sets = {"status": payload.status, "updated_at": now,
+            f"{payload.status}_at": now,
+            f"{payload.status}_by": user["user_id"]}
+    await db.crm_quotes.update_one({"quote_id": quote_id}, {"$set": sets})
+    await _log_lead_activity(lead_id=lead["lead_id"], kind=f"quote_{payload.status}", actor=user,
+                             detail={"quote_id": quote_id, "amount": quote.get("amount"), "crm": True})
+    if payload.status == "declined":
+        fresh = await db.va_leads.find_one({"lead_id": lead["lead_id"]})
+        return {"quote": {k: v for k, v in {**quote, **sets}.items() if k != "_id"},
+                "lead": _card(fresh), "project_id": None}
+
+    # --- Accepted: job value → auto-Won → Project shell (FR-20/21/22) -------
+    await db.va_leads.update_one({"lead_id": lead["lead_id"]}, {"$set": {
+        "job_value": quote.get("amount"), "est_value": quote.get("amount"), "updated_at": now,
+    }})
+    await crm_move_stage(lead["lead_id"], CrmStageIn(
+        stage="won", note=f"Quote accepted — ${float(quote.get('amount') or 0):,.2f}"), user)
+
+    fresh = await db.va_leads.find_one({"lead_id": lead["lead_id"]})
+    project_id = fresh.get("project_id")
+    if not project_id:
+        project_id = f"proj_{uuid.uuid4().hex[:12]}"
+        service = (fresh.get("service_type") or "job").replace("_", " ").title()
+        await db.projects.insert_one({
+            "project_id": project_id,
+            "title": f"{fresh.get('prospect_name')} — {service}",
+            "description": (quote.get("description") or fresh.get("notes") or ""),
+            "client_name": fresh.get("prospect_name"),
+            "defaults": {
+                "location": fresh.get("prospect_address") or None,
+                "contact_phone": fresh.get("prospect_phone") or None,
+            },
+            "notes": [],
+            "archived": False,
+            "crm_lead_id": fresh["lead_id"],
+            "created_at": now,
+            "created_by": user["user_id"],
+        })
+        await db.va_leads.update_one({"lead_id": fresh["lead_id"]},
+                                     {"$set": {"project_id": project_id, "updated_at": now}})
+        await _log_lead_activity(lead_id=fresh["lead_id"], kind="project_created", actor=user,
+                                 detail={"project_id": project_id, "crm": True})
+    owner_va = fresh.get("assigned_va_user_id") or fresh.get("va_user_id")
+    if owner_va:
+        await _notify_user(owner_va, f"WON: {fresh.get('prospect_name')} 🎉",
+                           f"Quote accepted (${float(quote.get('amount') or 0):,.2f}) — the job is booked and your commission is in the pipeline.",
+                           url="/va/crm")
+    fresh = await db.va_leads.find_one({"lead_id": fresh["lead_id"]})
+    return {"quote": {k: v for k, v in {**quote, **sets}.items() if k != "_id"},
+            "lead": _card(fresh), "project_id": project_id}
+
+
+# ---------------------------------------------------------------------------
+# Phase 3 — Owner dashboard (FR-29): funnel, conversion, aging, leaderboard
+# ---------------------------------------------------------------------------
+_STAGE_ORDER = {"new": 0, "contacted": 1, "qualified": 2, "quote_sent": 3, "negotiation": 4, "won": 5}
+
+
+def _max_reached_order(lead: dict) -> int:
+    best = _STAGE_ORDER.get(_crm_stage_of(lead), -1)
+    for h in lead.get("crm_stage_history") or []:
+        best = max(best, _STAGE_ORDER.get(h.get("to"), -1))
+    return best
+
+
+@router.get("/crm/dashboard")
+async def crm_dashboard(days: int = 30, admin: dict = Depends(require_program_manager_or_owner)):
+    days = max(1, min(days, 365))
+    now = datetime.now(timezone.utc)
+    since = (now - timedelta(days=days)).isoformat()
+    leads = await db.va_leads.find(
+        {"deleted_at": {"$in": [None, ""]}, "created_at": {"$gte": since}}
+    ).to_list(5000)
+
+    funnel = {s: {"count": 0, "value": 0.0} for s in CRM_STAGES}
+    reached = {"contacted": 0, "quote_sent": 0, "won": 0}
+    won_value = 0.0
+    lost = 0
+    by_va: dict = {}
+    by_source: dict = {}
+    aging = {s: {"count": 0, "days_total": 0.0, "stuck_7d": 0} for s in OPEN_CRM_STAGES}
+
+    for lead in leads:
+        st = _crm_stage_of(lead)
+        val = _lead_value(lead)
+        if st in funnel:
+            funnel[st]["count"] += 1
+            funnel[st]["value"] += val
+        order = _max_reached_order(lead)
+        if order >= _STAGE_ORDER["contacted"]:
+            reached["contacted"] += 1
+        if order >= _STAGE_ORDER["quote_sent"]:
+            reached["quote_sent"] += 1
+        won = st == "won"
+        if won:
+            reached["won"] += 1
+            won_value += val
+        if st == "lost":
+            lost += 1
+        if st in aging:
+            hist = lead.get("crm_stage_history") or []
+            entered = (hist[-1].get("at") if hist else None) or lead.get("created_at")
+            try:
+                d = datetime.fromisoformat(entered)
+                if not d.tzinfo:
+                    d = d.replace(tzinfo=timezone.utc)
+                age_days = (now - d).total_seconds() / 86400
+            except Exception:
+                age_days = 0
+            aging[st]["count"] += 1
+            aging[st]["days_total"] += age_days
+            if age_days > 7:
+                aging[st]["stuck_7d"] += 1
+        va_id = lead.get("va_user_id")
+        if va_id:
+            row = by_va.setdefault(va_id, {"va_user_id": va_id, "va_name": lead.get("va_name"),
+                                           "leads": 0, "won": 0, "lost": 0, "value_won": 0.0})
+            row["leads"] += 1
+            if won:
+                row["won"] += 1
+                row["value_won"] += val
+            if st == "lost":
+                row["lost"] += 1
+        src = lead.get("source") or "other"
+        srow = by_source.setdefault(src, {"source": src, "leads": 0, "won": 0, "lost": 0, "value_won": 0.0})
+        srow["leads"] += 1
+        if won:
+            srow["won"] += 1
+            srow["value_won"] += val
+        if st == "lost":
+            srow["lost"] += 1
+
+    total = len(leads)
+
+    def _rate(a, b):
+        return round(a / b, 3) if b else 0.0
+
+    leaderboard = sorted(by_va.values(), key=lambda r: (r["won"], r["value_won"]), reverse=True)[:10]
+    for r in leaderboard:
+        r["win_rate"] = _rate(r["won"], r["won"] + r["lost"])
+        r["value_won"] = round(r["value_won"], 2)
+    sources = sorted(by_source.values(), key=lambda r: r["leads"], reverse=True)
+    for r in sources:
+        r["win_rate"] = _rate(r["won"], r["won"] + r["lost"])
+        r["value_won"] = round(r["value_won"], 2)
+
+    return {
+        "days": days,
+        "total_leads": total,
+        "funnel": [{"stage": s, "label": STAGE_LABELS[s],
+                    "count": funnel[s]["count"], "value": round(funnel[s]["value"], 2)}
+                   for s in CRM_STAGES],
+        "conversion": {
+            "contact_rate": _rate(reached["contacted"], total),
+            "quote_rate": _rate(reached["quote_sent"], total),
+            "win_rate": _rate(reached["won"], reached["won"] + lost),
+            "won": reached["won"],
+            "lost": lost,
+            "value_won": round(won_value, 2),
+        },
+        "aging": [{"stage": s, "label": STAGE_LABELS[s], "count": aging[s]["count"],
+                   "avg_days": round(aging[s]["days_total"] / aging[s]["count"], 1) if aging[s]["count"] else 0,
+                   "stuck_7d": aging[s]["stuck_7d"]}
+                  for s in OPEN_CRM_STAGES],
+        "leaderboard": leaderboard,
+        "sources": sources,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Phase 3 — CSV export (Owner only, FR-31)
+# ---------------------------------------------------------------------------
+@router.get("/crm/export.csv")
+async def crm_export_csv(owner: dict = Depends(require_owner)):
+    leads = await db.va_leads.find({"deleted_at": {"$in": [None, ""]}}).sort("created_at", -1).to_list(10000)
+    latest_quote: dict = {}
+    async for qd in db.crm_quotes.find({}, {"_id": 0}).sort("created_at", 1):
+        latest_quote[qd["lead_id"]] = qd
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["lead_id", "created_at", "prospect_name", "phone", "email", "address",
+                "service_type", "source", "crm_stage", "est_value", "attribution_va",
+                "assigned_va", "next_action_date", "first_contact_at", "loss_reason",
+                "quote_amount", "quote_status", "project_id"])
+    for lead in leads:
+        qd = latest_quote.get(lead["lead_id"], {})
+        w.writerow([
+            lead.get("lead_id"), lead.get("created_at"), lead.get("prospect_name"),
+            lead.get("prospect_phone"), lead.get("prospect_email"), lead.get("prospect_address"),
+            lead.get("service_type"), lead.get("source"), _crm_stage_of(lead),
+            _lead_value(lead), lead.get("va_name"), lead.get("assigned_va_name"),
+            lead.get("next_action_date"), lead.get("first_contact_at"), lead.get("loss_reason"),
+            qd.get("amount"), qd.get("status"), lead.get("project_id"),
+        ])
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="crm_leads_{date.today().isoformat()}.csv"'},
+    )
+
+
+# ---------------------------------------------------------------------------
+# Phase 3 — Owner daily digest (FR-30)
+# ---------------------------------------------------------------------------
+async def _build_digest(hours: int = 24) -> dict:
+    now = datetime.now(timezone.utc)
+    since = (now - timedelta(hours=hours)).isoformat()
+    new_leads = await db.va_leads.count_documents(
+        {"deleted_at": {"$in": [None, ""]}, "created_at": {"$gte": since}})
+    kinds: dict = {}
+    async for a in db.va_lead_activity.find({"created_at": {"$gte": since}}, {"kind": 1, "detail": 1}):
+        kinds.setdefault(a.get("kind"), []).append(a)
+    won_moves = [a for a in kinds.get("stage_changed", []) if (a.get("detail") or {}).get("to") == "won"]
+    lost_moves = [a for a in kinds.get("stage_changed", []) if (a.get("detail") or {}).get("to") == "lost"]
+    open_q = {"deleted_at": {"$in": [None, ""]}, "crm_stage": {"$in": list(OPEN_CRM_STAGES)}}
+    overdue_now = await db.va_leads.count_documents(
+        {**open_q, "assigned_va_user_id": {"$nin": [None, ""]},
+         "next_action_date": {"$nin": [None, ""], "$lt": date.today().isoformat()}})
+    unassigned_now = await db.va_leads.count_documents(
+        {**open_q, "assigned_va_user_id": {"$in": [None, ""]}})
+    return {
+        "new_leads": new_leads,
+        "quotes_sent": len(kinds.get("quote_sent", [])),
+        "quotes_accepted": len(kinds.get("quote_accepted", [])),
+        "won": len(won_moves),
+        "lost": len(lost_moves),
+        "sla_breaches": len(kinds.get("sla_breach", [])),
+        "sla_returns": len(kinds.get("sla_auto_return", [])),
+        "dormant_flagged": len(kinds.get("dormant_flagged", [])),
+        "overdue_now": overdue_now,
+        "unassigned_now": unassigned_now,
+    }
+
+
+async def send_owner_digest() -> dict:
+    d = await _build_digest(24)
+    lines = [
+        f"New leads: {d['new_leads']}",
+        f"Quotes sent: {d['quotes_sent']} · accepted: {d['quotes_accepted']}",
+        f"Won: {d['won']} · Lost: {d['lost']}",
+        f"SLA breaches: {d['sla_breaches']} · auto-returned: {d['sla_returns']}",
+        f"Dormant flagged: {d['dormant_flagged']}",
+        f"Right now — overdue follow-ups: {d['overdue_now']} · unassigned queue: {d['unassigned_now']}",
+    ]
+    body_txt = "\n".join(lines)
+    owners = await db.users.find({"role": "admin", "is_owner": True}).to_list(10)
+    for o in owners:
+        await _notify_user(o["user_id"], "CRM daily digest", body_txt, url="/ops/crm")
+    try:
+        from notifications import _resolve_email_creds, _send_email_sync, _email_layout
+        creds = await _resolve_email_creds()
+        if creds.get("api_key") and creds.get("sender"):
+            html = _email_layout(
+                "CRM daily digest",
+                "".join(f"<p style='margin:6px 0'>{ln}</p>" for ln in lines),
+                cta_label="Open the CRM",
+                cta_url="https://hcobnetwork.com/ops/crm",
+            )
+            for o in owners:
+                if o.get("email"):
+                    await asyncio.to_thread(_send_email_sync, creds["api_key"], creds["sender"],
+                                            o["email"], "HCOB CRM — daily digest", html)
+    except Exception:
+        logger.exception("Owner digest email failed (non-fatal)")
+    await db.app_settings.update_one(
+        {"_id": "crm"},
+        {"$set": {"last_digest_date": datetime.now(ET).date().isoformat()}},
+        upsert=True,
+    )
+    return d
+
+
+@router.post("/crm/digest/run")
+async def crm_digest_run(admin: dict = Depends(require_program_manager_or_owner)):
+    """Manual digest trigger (also used by tests). Auto-sends daily at 7am ET."""
+    return await send_owner_digest()
+
+
+async def crm_digest_loop() -> None:
+    while True:
+        try:
+            local = datetime.now(ET)
+            if local.hour >= 7:
+                doc = await db.app_settings.find_one({"_id": "crm"}) or {}
+                if doc.get("last_digest_date") != local.date().isoformat():
+                    await send_owner_digest()
+                    logger.info("CRM owner daily digest sent")
+        except Exception:
+            logger.exception("CRM digest loop iteration failed")
+        await asyncio.sleep(600)

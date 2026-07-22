@@ -1438,9 +1438,10 @@ async def on_startup():
     n = await backfill_paid_commission_payroll()
     if n:
         logger.info(f"Backfilled {n} payroll ledger entries for paid commissions")
-    from routes.crm import backfill_crm_leads, crm_automation_loop
+    from routes.crm import backfill_crm_leads, crm_automation_loop, crm_digest_loop
     await backfill_crm_leads()
     _asyncio.create_task(crm_automation_loop())
+    _asyncio.create_task(crm_digest_loop())
     init_storage()
     start_background_tasks()
 

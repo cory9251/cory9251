@@ -2,9 +2,10 @@ import React, { useEffect, useState } from "react";
 import { api, getErr } from "@/lib/api";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
-import { Plus, Gear, MagnifyingGlass, Kanban as KanbanIcon, ListBullets, Tray } from "@phosphor-icons/react";
+import { Plus, Gear, MagnifyingGlass, Kanban as KanbanIcon, ListBullets, Tray, ChartBar } from "@phosphor-icons/react";
 import CrmLeadDrawer from "@/components/crm/CrmLeadDrawer";
 import NewLeadDialog from "@/components/crm/NewLeadDialog";
+import CrmDashboard from "@/components/crm/CrmDashboard";
 import { CRM_STAGES, STAGE_MAP, CRM_SOURCES, fmtMoney, serviceLabel, sourceLabel } from "@/lib/crm";
 
 function LeadCard({ lead, onOpen, draggable }) {
@@ -196,6 +197,8 @@ export default function AdminCRM() {
 
       {!board ? (
         <div className="font-mono-label">Loading…</div>
+      ) : view === "dashboard" ? (
+        <CrmDashboard isOwner={!!user?.is_owner} />
       ) : view === "kanban" ? (
         <div className="flex gap-3 overflow-x-auto pb-3" data-testid="crm-kanban">
           {board.stages.map((col) => (
