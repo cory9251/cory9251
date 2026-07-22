@@ -1,0 +1,283 @@
+import React, { useEffect, useState } from "react";
+import { api, getErr } from "@/lib/api";
+import { toast } from "sonner";
+import { X, Clock } from "@phosphor-icons/react";
+import {
+  CRM_STAGES, STAGE_MAP, ADMIN_ONLY_STAGES, LOSS_REASONS,
+  SERVICE_TYPES, serviceLabel, sourceLabel,
+} from "@/lib/crm";
+
+function StageBadge({ stage }) {
+  const s = STAGE_MAP[stage] || STAGE_MAP.new;
+  return (
+    <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white" style={{ backgroundColor: s.color }}>
+      {s.label}
+    </span>
+  );
+}
+
+// Slide-over lead workspace shared by Admin (/ops/crm) and VA (/va/crm).
+export default function CrmLeadDrawer({ leadId, role, isOwner, vas = [], onClose, onChanged }) {
+  const [detail, setDetail] = useState(null);
+  const [err, setErr] = useState("");
+  const [pendingStage, setPendingStage] = useState(null);
+  const [note, setNote] = useState("");
+  const [lossReason, setLossReason] = useState("price");
+  const [lossNote, setLossNote] = useState("");
+  const [nextAction, setNextAction] = useState("");
+  const [edit, setEdit] = useState({});
+  const [busy, setBusy] = useState(false);
+
+  const load = async () => {
+    try {
+      const { data } = await api.get(`/crm/leads/${leadId}`);
+      setDetail(data);
+      setNextAction(data.lead.next_action_date || "");
+      setEdit({
+        est_value: data.lead.est_value ?? "",
+        prospect_address: data.lead.prospect_address || "",
+        service_type: data.lead.service_type || "unknown",
+      });
+    } catch (e) {
+      setErr(getErr(e));
+    }
+  };
+  useEffect(() => { load(); /* eslint-disable-next-line */ }, [leadId]);
+
+  const lead = detail?.lead;
+  const isAdmin = role === "admin";
+
+  const saveFields = async () => {
+    setBusy(true);
+    try {
+      await api.patch(`/crm/leads/${leadId}`, {
+        est_value: edit.est_value === "" ? null : Number(edit.est_value),
+        prospect_address: edit.prospect_address,
+        service_type: edit.service_type,
+        next_action_date: nextAction || null,
+      });
+      toast.success("Lead updated");
+      await load();
+      onChanged?.();
+    } catch (e) { toast.error(getErr(e)); } finally { setBusy(false); }
+  };
+
+  const moveStage = async (stage) => {
+    setBusy(true);
+    try {
+      const body = { stage, note: note.trim() || null };
+      if (stage === "lost") { body.loss_reason = lossReason; body.loss_note = lossNote.trim() || null; }
+      if (nextAction) body.next_action_date = nextAction;
+      await api.post(`/crm/leads/${leadId}/stage`, body);
+      toast.success(`Moved to ${STAGE_MAP[stage].label}`);
+      setPendingStage(null); setNote(""); setLossNote("");
+      await load();
+      onChanged?.();
+    } catch (e) { toast.error(getErr(e)); } finally { setBusy(false); }
+  };
+
+  const assign = async (vaUserId) => {
+    if (!vaUserId) return;
+    try {
+      await api.post(`/crm/leads/${leadId}/assign`, { va_user_id: vaUserId });
+      toast.success("Lead assigned");
+      await load(); onChanged?.();
+    } catch (e) { toast.error(getErr(e)); }
+  };
+
+  const overrideAttribution = async (vaUserId) => {
+    if (!vaUserId) return;
+    const reason = window.prompt("Owner attribution override — enter the reason (audit-logged):");
+    if (!reason || !reason.trim()) return;
+    try {
+      await api.post(`/crm/leads/${leadId}/attribution-override`, { va_user_id: vaUserId, reason: reason.trim() });
+      toast.success("Attribution overridden (logged)");
+      await load(); onChanged?.();
+    } catch (e) { toast.error(getErr(e)); }
+  };
+
+  const stageTargets = CRM_STAGES.filter((s) => {
+    if (!lead || s.key === lead.crm_stage) return false;
+    if (!isAdmin && ADMIN_ONLY_STAGES.includes(s.key)) return false;
+    return true;
+  });
+
+  return (
+    <div className="fixed inset-0 z-[90] flex justify-end bg-black/40" onClick={onClose} data-testid="crm-lead-drawer">
+      <div
+        className="flex h-full w-full max-w-lg flex-col overflow-y-auto bg-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[#E5E7EB] bg-white p-4">
+          <div>
+            <div className="font-mono-label">Lead</div>
+            <div className="font-display text-xl font-black">{lead?.prospect_name || "…"}</div>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              {lead && <StageBadge stage={lead.crm_stage} />}
+              {lead && (
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#4B5563]">
+                  {sourceLabel(lead.source)}
+                </span>
+              )}
+            </div>
+          </div>
+          <button onClick={onClose} data-testid="crm-drawer-close" className="p-2 hover:bg-[#F3F4F6]">
+            <X size={18} />
+          </button>
+        </div>
+
+        {err && <div className="m-4 border border-red-200 bg-red-50 p-3 text-sm text-red-700">{err}</div>}
+        {!lead ? (
+          <div className="p-6 font-mono-label">Loading…</div>
+        ) : (
+          <div className="space-y-5 p-4">
+            {/* Contact + fields */}
+            <div className="border border-[#E5E7EB] p-3 text-sm">
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div><span className="text-[#6B7280]">Phone</span><div className="font-semibold">{lead.prospect_phone || "—"}</div></div>
+                <div><span className="text-[#6B7280]">Email</span><div className="font-semibold break-all">{lead.prospect_email || "—"}</div></div>
+                <div><span className="text-[#6B7280]">Attribution (commission)</span><div className="font-semibold">{lead.va_name || "Unassigned"}</div></div>
+                <div><span className="text-[#6B7280]">Working owner</span><div className="font-semibold">{lead.assigned_va_name || "Unassigned"}</div></div>
+                <div><span className="text-[#6B7280]">Created</span><div className="font-semibold">{(lead.created_at || "").slice(0, 10)}</div></div>
+                <div><span className="text-[#6B7280]">Service (raw)</span><div className="font-semibold">{lead.service_type_raw || serviceLabel(lead.service_type)}</div></div>
+              </div>
+              {lead.notes && <div className="mt-2 border-t border-[#F3F4F6] pt-2 text-xs text-[#4B5563]">{lead.notes}</div>}
+            </div>
+
+            {/* Editable */}
+            <div className="border border-[#E5E7EB] p-3">
+              <div className="font-mono-label mb-2">Details</div>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="text-xs">
+                  <span className="text-[#6B7280]">Est. value ($)</span>
+                  <input type="number" min="0" data-testid="crm-edit-value" value={edit.est_value}
+                    onChange={(e) => setEdit({ ...edit, est_value: e.target.value })}
+                    className="mt-1 h-9 w-full border border-[#030712] px-2 text-sm" />
+                </label>
+                <label className="text-xs">
+                  <span className="text-[#6B7280]">Next action</span>
+                  <input type="date" data-testid="crm-edit-next-action" value={nextAction}
+                    onChange={(e) => setNextAction(e.target.value)}
+                    className="mt-1 h-9 w-full border border-[#030712] px-2 text-sm" />
+                </label>
+                <label className="col-span-2 text-xs">
+                  <span className="text-[#6B7280]">Property address</span>
+                  <input data-testid="crm-edit-address" value={edit.prospect_address}
+                    onChange={(e) => setEdit({ ...edit, prospect_address: e.target.value })}
+                    className="mt-1 h-9 w-full border border-[#030712] px-2 text-sm" />
+                </label>
+                <label className="col-span-2 text-xs">
+                  <span className="text-[#6B7280]">Service type</span>
+                  <select data-testid="crm-edit-service" value={edit.service_type}
+                    onChange={(e) => setEdit({ ...edit, service_type: e.target.value })}
+                    className="mt-1 h-9 w-full border border-[#030712] bg-white px-2 text-sm">
+                    {SERVICE_TYPES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+                  </select>
+                </label>
+              </div>
+              <button onClick={saveFields} disabled={busy} data-testid="crm-save-fields-btn"
+                className="mt-3 h-9 bg-[#030712] px-4 text-xs font-semibold text-white hover:bg-[#1F2937]">
+                Save details
+              </button>
+            </div>
+
+            {/* Assignment (admin) */}
+            {isAdmin && (
+              <div className="border border-[#E5E7EB] p-3">
+                <div className="font-mono-label mb-2">Assignment</div>
+                <select data-testid="crm-assign-select" defaultValue=""
+                  onChange={(e) => assign(e.target.value)}
+                  className="h-9 w-full border border-[#030712] bg-white px-2 text-sm">
+                  <option value="" disabled>{lead.assigned_va_name ? `Reassign (now: ${lead.assigned_va_name})` : "Assign to VA…"}</option>
+                  {vas.map((v) => <option key={v.user_id} value={v.user_id}>{v.name}</option>)}
+                </select>
+                <div className="mt-1 text-[10px] text-[#6B7280]">
+                  Reassignment keeps first-touch commission attribution ({lead.va_name || "none yet"}).
+                </div>
+                {isOwner && (
+                  <div className="mt-2 border-t border-[#F3F4F6] pt-2">
+                    <select data-testid="crm-attribution-override-select" defaultValue=""
+                      onChange={(e) => overrideAttribution(e.target.value)}
+                      className="h-9 w-full border border-red-600 bg-white px-2 text-xs text-red-700">
+                      <option value="" disabled>Owner: override attribution (audit-logged)…</option>
+                      {vas.map((v) => <option key={v.user_id} value={v.user_id}>{v.name}</option>)}
+                    </select>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Stage actions */}
+            <div className="border border-[#E5E7EB] p-3">
+              <div className="font-mono-label mb-2">Move stage</div>
+              <div className="flex flex-wrap gap-2">
+                {stageTargets.map((s) => (
+                  <button key={s.key} data-testid={`crm-stage-btn-${s.key}`}
+                    onClick={() => setPendingStage(s.key)}
+                    className={`border px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest hover:opacity-80 ${
+                      pendingStage === s.key ? "text-white" : ""
+                    }`}
+                    style={pendingStage === s.key
+                      ? { backgroundColor: s.color, borderColor: s.color }
+                      : { borderColor: s.color, color: s.color }}>
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+              {pendingStage && (
+                <div className="mt-3 space-y-2 border-t border-[#F3F4F6] pt-3">
+                  {pendingStage === "lost" && (
+                    <>
+                      <select data-testid="crm-loss-reason" value={lossReason} onChange={(e) => setLossReason(e.target.value)}
+                        className="h-9 w-full border border-[#030712] bg-white px-2 text-sm">
+                        {LOSS_REASONS.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
+                      </select>
+                      <input data-testid="crm-loss-note" value={lossNote} onChange={(e) => setLossNote(e.target.value)}
+                        placeholder="Loss note (required for Other)"
+                        className="h-9 w-full border border-[#030712] px-2 text-sm" />
+                    </>
+                  )}
+                  <textarea data-testid="crm-stage-note" value={note} onChange={(e) => setNote(e.target.value)}
+                    placeholder={pendingStage === "contacted"
+                      ? "Required: describe your first outreach (call / SMS / email)…"
+                      : "Note (optional)"}
+                    rows={2} className="w-full border border-[#030712] p-2 text-sm" />
+                  {pendingStage === "negotiation" && !nextAction && (
+                    <div className="text-[11px] text-amber-700">Negotiation requires a next-action date — set it in Details above.</div>
+                  )}
+                  <button onClick={() => moveStage(pendingStage)} disabled={busy} data-testid="crm-stage-confirm-btn"
+                    className="h-9 w-full text-xs font-bold uppercase tracking-widest text-white"
+                    style={{ backgroundColor: STAGE_MAP[pendingStage].color }}>
+                    Confirm → {STAGE_MAP[pendingStage].label}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Stage history */}
+            <div className="border border-[#E5E7EB] p-3" data-testid="crm-stage-history">
+              <div className="font-mono-label mb-2 flex items-center gap-1"><Clock size={12} /> Stage history</div>
+              <div className="space-y-2">
+                {(detail.crm_history || []).map((h, i) => (
+                  <div key={i} className="flex items-start gap-2 text-xs">
+                    <StageBadge stage={h.to} />
+                    <div>
+                      <div className="text-[#4B5563]">
+                        {(h.at || "").slice(0, 16).replace("T", " ")} · {h.by_name || h.by}
+                        {h.from ? ` (from ${STAGE_MAP[h.from]?.label || h.from})` : ""}
+                      </div>
+                      {h.note && <div className="text-[#030712]">{h.note}</div>}
+                    </div>
+                  </div>
+                ))}
+                {(detail.crm_history || []).length === 0 && (
+                  <div className="text-xs text-[#9CA3AF]">No stage moves yet.</div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -877,6 +877,13 @@ async def create_quote_request(payload: QuoteRequestIn, request: Request):
     }
     await db.quote_requests.insert_one(doc)
 
+    # CRM mirror (VA CRM FRD FR-1/FR-5): web-form request → unassigned CRM lead.
+    try:
+        from routes.crm import create_lead_from_quote_request
+        await create_lead_from_quote_request(doc)
+    except Exception:
+        logger.exception("CRM mirror lead creation failed (non-fatal)")
+
     # In-app bell notification for admins
     await notify_admins(
         f"New quote request: {name}",
@@ -1378,6 +1385,8 @@ from routes.partner import router as partner_router  # noqa: E402
 api.include_router(partner_router)
 from routes.vp_recruiting import router as vp_recruiting_router  # noqa: E402
 api.include_router(vp_recruiting_router)
+from routes.crm import router as crm_router  # noqa: E402
+api.include_router(crm_router)
 app.include_router(api)
 
 # CORS — explicit allowlist from env (never "*" with credentials). Regex covers
@@ -1429,6 +1438,8 @@ async def on_startup():
     n = await backfill_paid_commission_payroll()
     if n:
         logger.info(f"Backfilled {n} payroll ledger entries for paid commissions")
+    from routes.crm import backfill_crm_leads
+    await backfill_crm_leads()
     init_storage()
     start_background_tasks()
 

@@ -1,0 +1,31 @@
+{
+  "summary": "Iter 82 — VA CRM Phase 1 (FRD acceptance) fully verified. 15/15 backend pytest cases pass covering board shape (8 stages + rollups + unassigned + vas), VA scoping (unassigned/vas keys stripped), cross-VA read/write/stage isolation (403/404), web-form mirror (creates unassigned CRM lead with source=web_form + crm_stage=new; dedup on duplicate phone), manual assign (locks va_user_id + ownership_locked_at on first touch), reassignment (assigned_va_user_id changes, va_user_id attribution stays), owner-only attribution override (non-owner PM 403, owner 200), all stage gates (contacted needs note, qualified/quote_sent/won need address, negotiation needs next_action_date, va cannot move to won, lost needs loss_reason), commission engine sync (won → legacy stage=booked + db.commissions doc created; lost → commission flipped to rejected — verified via Mongo), settings defaults + persistence + VA denied (403) + recycle<=flag validation, and duplicate-phone 409. Frontend admin /ops/crm renders 8 columns, list view (345 rows), settings dialog, new-lead button, drawer with stage buttons + history. VA /va/crm renders 9 pills, drawer stage buttons correctly EXCLUDE won and dormant (only contacted/qualified/quote_sent/negotiation/lost).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "VA CRM lead drawer", "issues": ["Uses browser's native <input type=date> picker for 'Next action' instead of shadcn calendar — consistency nit; low priority"]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter82_crm.py",
+    "/app/test_reports/pytest/iter82_crm.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "crm.py _find_duplicate_lead is invoked with (phone, email, user_id) for VA/admin create but with (phone, email, 'web_form') for the web-form mirror — verify _find_duplicate_lead signature semantics accept both a scope string and a user_id (behavior looks correct in practice: dedup test passes).",
+    "crm_move_stage 'lost' branch runs commissions.update_many even when no commission exists — harmless no-op but consider skipping the write when lead has no va_user_id.",
+    "Consider adding shadcn calendar/date picker for consistency across VA + Admin CRM drawer next-action inputs (currently native date input)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter82_crm.py (new)"
+  ],
+  "success_rate": {"backend": "100% (15/15)", "frontend": "100% (all critical selectors verified)"},
+  "test_credentials": "Owner: admin@hcobcleaners.com / HcobAdmin2026!; VA: va.demo@hcobcleaners.com / VaDemo2026!; PM (non-owner): mechiebadlong77@gmail.com / Mechie2026! — used for owner-only gate check.",
+  "seed_data_creation": "Created ~6 TEST_ leads (TEST_WEB_*, TEST_GATE_*, TEST_COMM_*) in va_leads for CRM flow verification. Commission doc comm_49991401a87a exists in rejected state (post lost). Recommend main agent's cleanup script handles TEST_ prefix — not deleted here to preserve audit trail for this iteration.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "CRM board endpoint /api/crm/board is fast (~200ms) with 345 approved VAs. Public quote-request endpoint /api/public/quote-requests rate-limits 5/hr/IP — reuse one submission for multiple tests. Legacy /api/pm/leads/{id}/stage still creates commissions independently (not regressed). Owner override endpoint hard-blocks non-owner admins including Program Managers (require_owner dep). No mocked APIs.",
+  "rca of the issue": "N/A — no defects found."
+}

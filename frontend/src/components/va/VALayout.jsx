@@ -29,6 +29,7 @@ const tabs = [
   { to: "/va", label: "Dashboard", icon: Gauge, end: true, requiresApproved: false },
   { to: "/va/submit", label: "Submit Lead", icon: PlusCircle, end: false, requiresApproved: true },
   { to: "/va/leads", label: "My Leads", icon: Kanban, end: false, requiresApproved: true },
+  { to: "/va/crm", label: "CRM Pipeline", icon: Kanban, end: false, requiresApproved: true },
   { to: "/va/digital", label: "Digital Services", icon: Monitor, end: false, requiresApproved: true },
   { to: "/va/services", label: "Services", icon: Tag, end: false, requiresApproved: false },
   { to: "/va/jobs", label: "Jobs", icon: Briefcase, end: false, requiresApproved: true },

@@ -54,6 +54,7 @@ const groups = [
     icon: Briefcase,
     items: [
       { to: "/ops/requests", label: "Requests", icon: ClockCounterClockwise, end: false, badge: "pending" },
+      { to: "/ops/crm", label: "CRM", icon: Kanban, end: false },
       { to: "/ops/quotes", label: "Quotes", icon: EnvelopeOpen, end: false, badge: "quotes" },
       { to: "/ops/assignments", label: "Assignments", icon: Briefcase, end: false },
       { to: "/ops/ai-assignment", label: "AI Assignment", icon: Sparkle, end: false },

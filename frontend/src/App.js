@@ -36,6 +36,7 @@ import LeadDetail from "@/pages/LeadDetail";
 import AdminVACommissions from "@/pages/admin/AdminVACommissions";
 import AdminVAs from "@/pages/admin/AdminVAs";
 import AdminRecruiting from "@/pages/admin/AdminRecruiting";
+import AdminCRM from "@/pages/admin/AdminCRM";
 import AdminVADetail from "@/pages/admin/AdminVADetail";
 import AdminVPApplications from "@/pages/admin/AdminVPApplications";
 import AdminTemplates from "@/pages/admin/AdminTemplates";
@@ -55,6 +56,7 @@ import VAMyTeam from "@/pages/va/VAMyTeam";
 import VAApprovedGuard from "@/components/va/VAApprovedGuard";
 import VADigitalServices from "@/pages/va/VADigitalServices";
 import VARecruiting from "@/pages/va/VARecruiting";
+import VACRM from "@/pages/va/VACRM";
 import AdminVADigital from "@/pages/admin/AdminVADigital";
 import AdminVARates from "@/pages/admin/AdminVARates";
 import AdminVATeams from "@/pages/admin/AdminVATeams";
@@ -150,6 +152,7 @@ function RouterShell() {
         <Route index element={<AdminDashboard />} />
         <Route path="calendar" element={<AdminCalendar />} />
         <Route path="requests" element={<AdminRequests />} />
+        <Route path="crm" element={<AdminCRM />} />
         <Route path="assignments" element={<AdminGigs />} />
         <Route path="assignments/:gigId" element={<GigDetail />} />
         {/* Legacy aliases — bookmarks/emails sent before the rename */}
@@ -241,6 +244,7 @@ function RouterShell() {
         <Route path="submit" element={<VAApprovedGuard featureLabel="Submit Lead"><VASubmitLead /></VAApprovedGuard>} />
         <Route path="leads" element={<VAApprovedGuard featureLabel="My Leads"><VAMyLeads /></VAApprovedGuard>} />
         <Route path="leads/:leadId" element={<VAApprovedGuard featureLabel="Lead detail"><LeadDetail scope="va" /></VAApprovedGuard>} />
+        <Route path="crm" element={<VAApprovedGuard featureLabel="CRM Pipeline"><VACRM /></VAApprovedGuard>} />
         <Route path="digital" element={<VAApprovedGuard featureLabel="Digital Services"><VADigitalServices /></VAApprovedGuard>} />
         <Route path="earnings" element={<VAApprovedGuard featureLabel="Earnings"><VAEarnings /></VAApprovedGuard>} />
         <Route path="recruiting" element={<VAApprovedGuard featureLabel="Recruiting"><VARecruiting /></VAApprovedGuard>} />
