@@ -61,7 +61,8 @@ export default function AdminQuotes() {
       </h1>
       <p className="mt-2 max-w-2xl text-sm text-[#4B5563]">
         Customer leads from the <code>/customers</code> page. New leads are
-        emailed to the HCOB owner (configurable in Settings).
+        emailed to the HCOB owner, and the customer automatically gets a
+        confirmation text (plus email when provided).
       </p>
 
       <div className="mt-6 flex flex-wrap gap-2">
@@ -123,21 +124,56 @@ export default function AdminQuotes() {
                       {q.name}
                     </div>
                     <StatusPill status={q.status} />
-                    {q.notify_sent || q.sms_sent ? (
+                    {q.notify_sent ? (
                       <span
                         title="HCOB owner was notified by email"
                         className="inline-flex items-center gap-1 bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#22C55E]"
                       >
-                        <CheckCircle size={10} weight="fill" /> Email sent
+                        <CheckCircle size={10} weight="fill" /> Owner emailed
                       </span>
                     ) : (
                       <span
-                        title={q.notify_error || q.sms_error || "Email not sent"}
+                        title={q.notify_error || "Owner email not sent"}
                         className="inline-flex items-center gap-1 bg-[#FEF2F2] px-2 py-0.5 text-[10px] font-bold text-[#EF4444]"
                       >
-                        Email · not sent
+                        Owner email · not sent
                       </span>
                     )}
+                    {q.customer_sms_sent !== undefined &&
+                      (q.customer_sms_sent ? (
+                        <span
+                          data-testid={`quote-customer-sms-badge-${q.quote_id}`}
+                          title="Automated confirmation text sent to the customer"
+                          className="inline-flex items-center gap-1 bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#22C55E]"
+                        >
+                          <CheckCircle size={10} weight="fill" /> Customer texted
+                        </span>
+                      ) : (
+                        <span
+                          title={q.customer_sms_error || "Customer text not sent"}
+                          className="inline-flex items-center gap-1 bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-bold text-[#D97706]"
+                        >
+                          Customer text · not sent
+                        </span>
+                      ))}
+                    {q.customer_email_sent !== undefined &&
+                      q.email &&
+                      (q.customer_email_sent ? (
+                        <span
+                          data-testid={`quote-customer-email-badge-${q.quote_id}`}
+                          title="Automated confirmation email sent to the customer"
+                          className="inline-flex items-center gap-1 bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#22C55E]"
+                        >
+                          <CheckCircle size={10} weight="fill" /> Customer emailed
+                        </span>
+                      ) : (
+                        <span
+                          title={q.customer_email_error || "Customer email not sent"}
+                          className="inline-flex items-center gap-1 bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-bold text-[#D97706]"
+                        >
+                          Customer email · not sent
+                        </span>
+                      ))}
                   </div>
                   <div className="mt-2 flex flex-wrap gap-4 text-xs text-[#030712]">
                     <a

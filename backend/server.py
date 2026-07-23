@@ -58,6 +58,7 @@ from notifications import (
     _send_gig_event_email,
     _log_blast,
     notify_admins,
+    send_lead_autoresponse,
 )
 from routes.messages import router as messages_router, _message_digest_runner
 from routes.bookkeeping import router as bookkeeping_router
@@ -917,9 +918,21 @@ async def create_quote_request(payload: QuoteRequestIn, request: Request):
     else:
         notify_err = "no_email_creds"
 
+    # Automated confirmation to the CUSTOMER — text always, email when given.
+    ack = await send_lead_autoresponse(
+        name=name, phone=phone, email=doc.get("email"), service=doc.get("service"),
+    )
+
     await db.quote_requests.update_one(
         {"quote_id": quote_id},
-        {"$set": {"notify_sent": notify_sent, "notify_error": notify_err}},
+        {"$set": {
+            "notify_sent": notify_sent,
+            "notify_error": notify_err,
+            "customer_sms_sent": ack["sms_sent"],
+            "customer_sms_error": ack["sms_error"],
+            "customer_email_sent": ack["email_sent"],
+            "customer_email_error": ack["email_error"],
+        }},
     )
 
     return {

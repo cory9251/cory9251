@@ -10,6 +10,7 @@ Synchronous SDK calls (resend.Emails.send, TwilioClient.messages.create) MUST
 be wrapped with `asyncio.to_thread` by callers — the helpers here are sync.
 """
 import os
+import re
 import uuid
 import asyncio
 from datetime import datetime, timezone
@@ -192,6 +193,91 @@ def _send_sms_sync(sid: str, token: str, from_: str, to: str, body: str) -> dict
     c = TwilioClient(sid, token)
     m = c.messages.create(body=_with_stop_footer(body), from_=from_, to=to)
     return {"sid": m.sid}
+
+
+def _to_e164(phone: Optional[str]) -> Optional[str]:
+    """Best-effort US E.164 normalization for Twilio."""
+    digits = re.sub(r"\D", "", phone or "")
+    if len(digits) == 10:
+        return f"+1{digits}"
+    if len(digits) == 11 and digits.startswith("1"):
+        return f"+{digits}"
+    if len(digits) > 11 and (phone or "").strip().startswith("+"):
+        return f"+{digits}"
+    return None
+
+
+async def send_lead_autoresponse(
+    *,
+    name: Optional[str],
+    phone: Optional[str],
+    email: Optional[str] = None,
+    service: Optional[str] = None,
+) -> dict:
+    """Automated 'we got your request' text + email to a NEW customer lead.
+    Fires on every intake path (landing page form, VP/VA-created CRM leads).
+    Best-effort — logs failures, never raises."""
+    first = ((name or "").strip().split(" ") or ["there"])[0] or "there"
+    svc = (service or "").strip()
+    result = {"sms_sent": False, "sms_error": None, "email_sent": False, "email_error": None}
+
+    to_number = _to_e164(phone)
+    if to_number:
+        creds = await _resolve_sms_creds()
+        if creds["sid"] and creds["token"] and creds["from_"]:
+            body = (
+                f"Hi {first}, thanks for reaching out to HCOB Network!"
+                + (f" We received your request for {svc}" if svc else " We received your request")
+                + " and a team member will call or text you shortly."
+                " Need us sooner? Call (410) 870-9347."
+            )
+            try:
+                r = await asyncio.to_thread(
+                    _send_sms_sync, creds["sid"], creds["token"], creds["from_"], to_number, body
+                )
+                if r.get("sid"):
+                    result["sms_sent"] = True
+                else:
+                    result["sms_error"] = r.get("skipped") or "unknown"
+            except Exception as e:
+                result["sms_error"] = str(e)[:200]
+                logger.error(f"lead autoresponse SMS failed for {to_number}: {e}")
+        else:
+            result["sms_error"] = "no_twilio_creds"
+            logger.warning("lead autoresponse SMS skipped — Twilio not configured")
+    elif (phone or "").strip():
+        result["sms_error"] = "invalid_phone"
+
+    em = (email or "").strip()
+    if em:
+        creds = await _resolve_email_creds()
+        if creds["api_key"] and creds["sender"]:
+            body_html = (
+                f"<p style='margin:0 0 14px'>Hi {first},</p>"
+                f"<p style='margin:0 0 14px'>Thanks for reaching out to <strong>HCOB Network</strong>! "
+                + (f"We received your request for <strong>{svc}</strong> " if svc else "We received your request ")
+                + "and a member of our team will call or text you shortly to get you scheduled.</p>"
+                "<p style='margin:0'>Need us sooner? Call or text "
+                "<a href='tel:+14108709347' style='color:#0044FF;font-weight:700;text-decoration:none'>(410) 870-9347</a>.</p>"
+            )
+            try:
+                html = _email_layout(
+                    "We got your request ✔",
+                    body_html,
+                    cta_label="Visit HCOB Network",
+                    cta_url=_public_base(),
+                )
+                await asyncio.to_thread(
+                    _send_email_sync, creds["api_key"], creds["sender"], em,
+                    "We received your request — HCOB Network", html,
+                )
+                result["email_sent"] = True
+            except Exception as e:
+                result["email_error"] = str(e)[:200]
+                logger.error(f"lead autoresponse email failed for {em}: {e}")
+        else:
+            result["email_error"] = "no_email_creds"
+    return result
 
 
 # ---- Email layout + high-level helpers --------------------------------------

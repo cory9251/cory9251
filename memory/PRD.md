@@ -2364,3 +2364,10 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - **Fixed during testing**: CrmLeadDrawer ACTIVITY_TYPES ReferenceError (import edit had not persisted) — re-applied, UI re-verified (activity logged via browser, timeline updates).
 - **Incident note**: iteration_82 left dormant settings enabled → startup sweep legitimately recycled 167 stale preview test leads to the pool (per-spec). Settings reset to defaults (dormant DISABLED until user opts in). Unassigned queue UI capped at 15 + "+N more".
 - Tests: /app/backend/tests/test_iter83_crm_phase2.py, report iteration_83.json.
+
+## Lead Auto-Response (SMS + Email to customers) — 2026-07-23 — DONE (curl-tested both paths + badge screenshot)
+- **User ask**: "text + email to new leads when they come in — from VPs or the landing page. All leads receive an automated text." Also clarified confusion: the old "Email sent" badge = OWNER notification email, customers were never messaged before.
+- **Backend** `notifications.py`: `send_lead_autoresponse(name, phone, email, service)` — Twilio SMS (with `_to_e164` US normalizer + STOP footer) always when phone present; Resend email when email present. Returns {sms_sent, sms_error, email_sent, email_error}. Never raises.
+- **Hooks**: `server.py create_quote_request` (landing page) → stores customer_sms_sent/error + customer_email_sent/error on quote_requests doc. `routes/crm.py crm_create_lead` (VP/VA/admin-created) → stores `customer_ack` on va_leads doc. Web-form CRM mirror does NOT double-send.
+- **Frontend** `AdminQuotes.jsx`: badge split — "Owner emailed" (green/red) + "Customer texted" + "Customer emailed" (green/amber w/ error tooltip). Old records without fields show only owner badge.
+- **Preview limits**: preview Resend key invalid + no Twilio creds → statuses correctly show errors here; production has working keys. NEEDS PRODUCTION DEPLOY to go live.

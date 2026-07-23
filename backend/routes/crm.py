@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 
 from config import db, logger
 from auth_deps import get_current_user
-from notifications import notify_admins
+from notifications import notify_admins, send_lead_autoresponse
 from va_commission import (
     LeadServiceType,
     require_program_manager_or_owner,
@@ -492,6 +492,18 @@ async def crm_create_lead(payload: CrmLeadIn, user: dict = Depends(_crm_user)):
         "updated_at": now,
     }
     await db.va_leads.insert_one(doc)
+    # Automated confirmation to the prospect — text always, email when given.
+    try:
+        ack = await send_lead_autoresponse(
+            name=doc["prospect_name"],
+            phone=doc["prospect_phone"],
+            email=doc["prospect_email"],
+            service=payload.service_type.replace("_", " "),
+        )
+        await db.va_leads.update_one({"lead_id": lead_id}, {"$set": {"customer_ack": ack}})
+        doc["customer_ack"] = ack
+    except Exception:
+        logger.exception("lead autoresponse failed (non-fatal)")
     if not is_admin:
         await notify_admins(
             f"New CRM lead: {doc['prospect_name']}",

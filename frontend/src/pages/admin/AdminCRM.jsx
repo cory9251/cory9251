@@ -135,6 +135,10 @@ export default function AdminCRM() {
               className={`inline-flex h-9 items-center gap-1 px-3 text-xs font-semibold ${view === "list" ? "bg-[#030712] text-white" : ""}`}>
               <ListBullets size={14} /> List
             </button>
+            <button onClick={() => setView("dashboard")} data-testid="crm-view-dashboard"
+              className={`inline-flex h-9 items-center gap-1 px-3 text-xs font-semibold ${view === "dashboard" ? "bg-[#030712] text-white" : ""}`}>
+              <ChartBar size={14} /> Dashboard
+            </button>
           </div>
         </div>
       </div>
