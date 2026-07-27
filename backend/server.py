@@ -1393,6 +1393,8 @@ api.include_router(trades_router)
 from routes.gig_interest import router as gig_interest_router  # noqa: E402
 api.include_router(gig_interest_router)
 from routes.vp_applications import router as vp_applications_router  # noqa: E402
+from routes.buildday import router as buildday_router  # noqa: E402
+api.include_router(buildday_router)
 api.include_router(vp_applications_router)
 from routes.partner import router as partner_router  # noqa: E402
 api.include_router(partner_router)

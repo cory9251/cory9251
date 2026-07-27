@@ -1,0 +1,40 @@
+{
+  "summary": "Full e2e test of the Community Build Day feature (public static /buildday page, /api/buildday/* backend, /ops/buildday admin UI) plus quote-request regression. 24/24 pytest backend tests passed (/app/backend/tests/test_iter85_buildday.py). Public page verified both raw (curl, no-JS) and hydrated (Playwright): all SEO meta tags, canonical, og/twitter tags, 5 station cards, 4 sponsor tiers, 6 FAQ details, zero emoji, 301 /buildday -> /buildday/, og.png 200. RSVP form submit succeeded end-to-end with success message. Sponsor hydration verified: presenting sponsor sorts first, hero subline became 'Presented by HCOB Network & TEST Presenting Co', logo wall rendered 2 tiles. Admin UI verified: Growth > Build Day nav, 5 stat cards, settings save (toast 'Saved.'), sponsor add via UI, registrations table, Export CSV button present. LP-13 one-time announcement flag and LP-14 CSV export both behave per spec. All test data cleaned; DB left in launch state (venue '', location_email_sent_at null, bags 0, default FAQs, no sponsors, no onepager, buildday_events cleared, only the pre-existing bd.test@example.com registration remains).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/buildday/admin/settings", "issue": "faqs[].q/a and dropoff_locations[].name have min_length=1, so saving right after clicking 'Add FAQ' / 'Add location' in the admin UI (which inserts a blank row) returns 422 and the whole save is rejected with a raw pydantic message in the toast. Suggest allowing empty rows and filtering them server-side, or blocking save client-side."},
+      {"endpoint": "POST /api/buildday/admin/onepager", "issue": "Validation only base64-decodes the first 100 chars and never checks the %PDF magic bytes, so any non-PDF file can be stored and later served as application/pdf."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter85_buildday.py",
+    "/app/backend/tests/_iter85_reset_venue.py",
+    "/app/test_reports/pytest/iter85_buildday.xml"
+  ],
+  "action_items": [
+    "OPTIONAL (minor UX): make blank FAQ/drop-off rows tolerated on save (or disable Save / validate client-side in AdminBuildDay.jsx) instead of returning a raw 422 pydantic error toast.",
+    "OPTIONAL (hardening): validate the uploaded one-pager actually starts with %PDF in POST /api/buildday/admin/onepager."
+  ],
+  "critical_code_review_comments": [
+    "routes/buildday.py is clean: all Mongo reads project out _id, all writes are async, admin routes gated by require_admin (401 verified for all 6 admin endpoints), honeypot + per-IP rate limit present, LP-13 announcement is idempotent via location_email_sent_at.",
+    "Public static page correctly uses same-origin relative /api paths (required for a non-React static file) and escapes all hydrated strings via esc() before innerHTML - no XSS vector found.",
+    "AdminBuildDay.jsx (277 lines) always PUTs the whole settings object including venue_name; if an admin blanks the venue after the announcement was sent, the announcement will not re-fire (correct per LP-13, just noting the intended behaviour)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter85_buildday.py (new)",
+    "/app/backend/tests/_iter85_reset_venue.py (new cleanup helper)"
+  ],
+  "success_rate": {"backend": "100% (24/24)", "frontend": "100% (public page + admin UI flows)"},
+  "seed_data_creation": "All test data was removed after testing: TEST_ registrations, TEST sponsors (presenting/banner/community), TEST quote_request, TEST one-pager, and all buildday_events rows. Settings reset to launch defaults. Pre-existing bd.test@example.com registration left untouched.",
+  "should_call_test_agent_after_fix": false,
+  "should_main_agent_self_test": true,
+  "test_credentials": "admin@hcobcleaners.com / HcobAdmin2026! (session_token cookie; no bearer token returned in login body - tests use a cookie-bearing requests.Session)",
+  "context_for_next_testing_agent": "Build Day backend suite lives at /app/backend/tests/test_iter85_buildday.py (24 tests, all green). It mutates buildday settings (bags=137, TEST dropoff/faq, venue 'TEST Pavilion Two', TEST one-pager) and does NOT fully reset them - run 'python /app/backend/tests/_iter85_reset_venue.py full' afterwards to restore launch state. Login returns only an httpOnly session_token cookie, so keep a requests.Session. Resend key is invalid in preview: 'buildday confirmation email failed ... API key is invalid' in backend logs is EXPECTED.",
+  "rca_of_the_issue": "No defects found in the feature under test. The two minor items are input-validation strictness (blank FAQ/drop-off rows rejected with 422) and missing %PDF magic-byte validation on one-pager upload; neither blocks the launch flow."
+}

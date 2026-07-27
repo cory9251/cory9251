@@ -29,6 +29,7 @@ import WorkerReferrals from "@/pages/worker/WorkerReferrals";
 import AdminProjects from "@/pages/admin/AdminProjects";
 import AdminProjectDetail from "@/pages/admin/AdminProjectDetail";
 import AdminQuotes from "@/pages/admin/AdminQuotes";
+import AdminBuildDay from "@/pages/admin/AdminBuildDay";
 import AdminVAOverview from "@/pages/admin/AdminVAOverview";
 import AdminVAAnalytics from "@/pages/admin/AdminVAAnalytics";
 import AdminVAPipeline from "@/pages/admin/AdminVAPipeline";
@@ -163,6 +164,7 @@ function RouterShell() {
         <Route path="projects" element={<AdminProjects />} />
         <Route path="projects/:projectId" element={<AdminProjectDetail />} />
         <Route path="quotes" element={<AdminQuotes />} />
+        <Route path="buildday" element={<AdminBuildDay />} />
         <Route path="reports" element={<AdminReports />} />
         <Route path="email-blast" element={<AdminEmailBlast />} />
         <Route path="sms-consent" element={<AdminSMSConsent />} />

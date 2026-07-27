@@ -1,1 +1,354 @@
-<!DOCTYPE html><html><head><title>BD TEST</title></head><body>BD OK</body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Community Build Day — Free Kids Trade-Skills Event | HCOB Network Baltimore</title>
+  <meta name="description" content="Free hands-on trade-skills event for kids, Sat Aug 15 in Baltimore — build a birdhouse with real pros, plus a back-to-school backpack giveaway for 100+ students." />
+  <link rel="canonical" href="https://hcobnetwork.com/buildday" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Community Build Day — Aug 15, Baltimore" />
+  <meta property="og:description" content="Free kids trade-skills event + backpack giveaway for 100+ students. Presented by HCOB Network." />
+  <meta property="og:image" content="https://hcobnetwork.com/buildday/og.png" />
+  <meta property="og:url" content="https://hcobnetwork.com/buildday" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Community Build Day — Aug 15, Baltimore" />
+  <meta name="twitter:description" content="Free kids trade-skills event + backpack giveaway for 100+ students. Presented by HCOB Network." />
+  <meta name="twitter:image" content="https://hcobnetwork.com/buildday/og.png" />
+  <style>
+    :root { --navy:#0A1F3C; --navy2:#0E2A50; --orange:#F26A1B; --orange2:#D95A0F; --ink:#111827; --mut:#5B6B80; --line:#E3E8F0; --paper:#F7F8FA; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Arial,Helvetica,sans-serif; color:var(--ink); background:#fff; line-height:1.55; }
+    .wrap { max-width:960px; margin:0 auto; padding:0 20px; }
+    .kicker { font-size:11px; letter-spacing:3px; text-transform:uppercase; font-weight:bold; color:var(--orange); }
+    h2 { font-size:26px; font-weight:900; letter-spacing:-0.01em; margin:8px 0 12px; color:var(--navy); }
+    .btn { display:inline-block; background:var(--orange); color:#fff; font-weight:bold; font-size:15px; text-decoration:none; padding:15px 30px; border:none; cursor:pointer; letter-spacing:0.04em; }
+    .btn:hover { background:var(--orange2); }
+    .btn-dark { background:var(--navy); }
+    .btn-dark:hover { background:var(--navy2); }
+    .btn-ghost { background:transparent; border:2px solid var(--navy); color:var(--navy); padding:13px 28px; }
+    .btn-ghost:hover { background:var(--navy); color:#fff; }
+    section { padding:56px 0; }
+    /* Hero */
+    .hero { background:var(--navy); color:#fff; padding:64px 0 72px; }
+    .hero .kicker { color:var(--orange); }
+    .hero h1 { font-size:42px; line-height:1.05; font-weight:900; letter-spacing:-0.02em; margin:14px 0 6px; }
+    .hero .tag { font-size:20px; font-weight:bold; color:var(--orange); margin:0 0 18px; }
+    .hero p.pitch { font-size:17px; color:#C9D4E4; max-width:560px; margin:0 0 22px; }
+    .hero .when { font-size:15px; font-weight:bold; color:#fff; background:var(--navy2); border-left:4px solid var(--orange); padding:14px 18px; margin:0 0 28px; max-width:640px; }
+    .hero .presented { margin-top:22px; font-size:12px; letter-spacing:1px; text-transform:uppercase; color:#8FA3C0; }
+    /* Stations */
+    .stations { background:#fff; }
+    .cards { display:grid; grid-template-columns:1fr; gap:14px; margin-top:22px; }
+    .card { border:1px solid var(--line); border-top:4px solid var(--orange); padding:20px; background:#fff; }
+    .card h3 { margin:0 0 6px; font-size:16px; font-weight:900; color:var(--navy); }
+    .card p { margin:0; font-size:14px; color:var(--mut); }
+    /* Giveaway */
+    .giveaway { background:var(--paper); }
+    .counter { display:inline-block; background:var(--navy); color:#fff; padding:16px 26px; margin:16px 0; }
+    .counter strong { color:var(--orange); font-size:30px; margin-right:10px; vertical-align:middle; }
+    .counter span { font-size:13px; letter-spacing:1px; text-transform:uppercase; }
+    /* Sponsors */
+    .tiers { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:20px 0; }
+    .tier { border:1px solid var(--line); padding:14px; text-align:center; }
+    .tier b { display:block; color:var(--navy); font-size:15px; }
+    .tier span { font-size:20px; font-weight:900; color:var(--orange); }
+    .logo-wall { display:flex; flex-wrap:wrap; gap:14px; margin:22px 0; align-items:center; }
+    .logo-wall .sp { border:1px solid var(--line); padding:12px 16px; text-align:center; background:#fff; }
+    .logo-wall img { max-height:56px; max-width:150px; display:block; margin:0 auto 6px; }
+    .logo-wall .sp b { font-size:12px; color:var(--navy); }
+    .logo-wall .sp small { display:block; font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--orange); font-weight:bold; }
+    .zelle { background:var(--paper); border-left:4px solid var(--navy); padding:14px 18px; font-size:14px; margin-top:18px; }
+    .disclaimer { font-size:12px; color:var(--mut); margin-top:10px; }
+    /* Volunteer */
+    .volunteer { background:var(--navy); color:#fff; }
+    .volunteer h2 { color:#fff; }
+    .volunteer p { color:#C9D4E4; max-width:600px; }
+    /* Donate */
+    .donate ul { padding-left:22px; }
+    .donate li { margin-bottom:6px; }
+    /* FAQ */
+    .faq details { border:1px solid var(--line); margin-bottom:10px; }
+    .faq summary { cursor:pointer; font-weight:bold; padding:14px 18px; color:var(--navy); font-size:15px; }
+    .faq .a { padding:0 18px 14px; font-size:14px; color:var(--mut); }
+    /* Register form */
+    .register { background:var(--paper); }
+    form { max-width:560px; }
+    label { display:block; font-size:13px; font-weight:bold; color:var(--navy); margin:16px 0 5px; }
+    input[type=text], input[type=email], input[type=tel], input[type=number], select { width:100%; padding:12px; border:1px solid #C6CEDB; font-size:15px; font-family:inherit; background:#fff; }
+    .ages { display:flex; flex-wrap:wrap; gap:8px; }
+    .ages label { display:inline-flex; align-items:center; gap:6px; margin:0; border:1px solid #C6CEDB; padding:10px 14px; background:#fff; font-weight:normal; cursor:pointer; font-size:14px; }
+    .consent { display:flex; gap:10px; align-items:flex-start; margin-top:16px; font-size:13px; color:var(--mut); }
+    .consent input { margin-top:3px; }
+    .form-msg { margin-top:14px; font-size:14px; font-weight:bold; }
+    .form-msg.ok { color:#15803D; }
+    .form-msg.err { color:#B91C1C; }
+    /* Footer */
+    footer { background:var(--navy); color:#8FA3C0; padding:36px 0; font-size:13px; }
+    footer b { color:#fff; }
+    footer a { color:var(--orange); text-decoration:none; }
+    @media (min-width:720px) {
+      .hero h1 { font-size:62px; }
+      .cards { grid-template-columns:repeat(2,1fr); }
+      .tiers { grid-template-columns:repeat(4,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="kicker">HCOB Network Presents</div>
+      <h1>COMMUNITY BUILD DAY</h1>
+      <p class="tag">Real tools. Real trades. Real fun.</p>
+      <p class="pitch">A free, hands-on trade-skills event for kids &mdash; plus a back-to-school giveaway stocking backpacks for 100+ students.</p>
+      <p class="when" data-testid="bd-when">
+        <span data-bd-time>Saturday, August 15 | 10 AM &ndash; 1 PM</span><br>
+        <span data-bd-venue>Location announced soon &mdash; register and we&rsquo;ll email you the moment it&rsquo;s locked.</span>
+      </p>
+      <a class="btn" href="#register" data-testid="bd-hero-register">REGISTER FREE</a>
+      <div class="presented" id="presented-line">Presented by HCOB Network</div>
+    </div>
+  </header>
+
+  <section class="stations">
+    <div class="wrap">
+      <div class="kicker">What Kids Will Do</div>
+      <h2>Every station is run by a real HCOB Network trade professional.</h2>
+      <div class="cards">
+        <div class="card"><h3>Birdhouse &amp; Planter Build</h3><p>Build it, paint it, take it home. Real carpentry, kid-safe tools.</p></div>
+        <div class="card"><h3>Tool Safety Table</h3><p>Screwdrivers, tape measures, and hammers &mdash; learn them the right way.</p></div>
+        <div class="card"><h3>Circuit Corner</h3><p>Light up a real LED circuit with a licensed electrician. Battery power only.</p></div>
+        <div class="card"><h3>Pipe Kazoo Station</h3><p>Turn real plumbing pipe into a working kazoo.</p></div>
+        <div class="card"><h3>Chalk Art + The Big Reveal</h3><p>Chalk up the pavement, then watch a pro pressure-wash it clean.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="giveaway">
+    <div class="wrap">
+      <div class="kicker">The Giveaway</div>
+      <h2>100+ backpacks. Fully stocked. Free.</h2>
+      <p>Every bag is loaded with school supplies, deodorant, body wash, and laundry detergent &mdash; funded by local business sponsors and community donations.</p>
+      <div class="counter" data-testid="bd-bags-counter"><strong data-bd-bags>0</strong><span>Bags stocked so far</span></div>
+      <p><b>Pre-registered kids get bag priority.</b> While supplies last for walk-ups.</p>
+      <a class="btn" href="#register" data-testid="bd-giveaway-register">REGISTER FREE</a>
+    </div>
+  </section>
+
+  <section class="sponsors" id="sponsors">
+    <div class="wrap">
+      <div class="kicker">Sponsors</div>
+      <h2>Local businesses make this happen.</h2>
+      <p>Sponsorship tiers run $100 to $1,000+ &mdash; every tier puts your business in front of Baltimore families on the event banner, flyers, and social media all August. <b>Print deadline: August 8.</b></p>
+      <div class="tiers">
+        <div class="tier"><b>Community</b><span>$100</span></div>
+        <div class="tier"><b>Banner</b><span>$250</span></div>
+        <div class="tier"><b>Station</b><span>$500</span></div>
+        <div class="tier"><b>Presenting</b><span>$1,000+</span></div>
+      </div>
+      <div class="logo-wall" id="sponsor-wall"></div>
+      <p style="margin-top:20px">
+        <a class="btn btn-ghost js-sponsor-cta" href="/api/buildday/onepager.pdf" data-testid="bd-onepager-btn" style="margin-right:10px">DOWNLOAD THE SPONSOR ONE-PAGER</a>
+        <a class="btn js-sponsor-cta" data-bd-sponsor-mailto href="mailto:Cory@hcobnetwork.com?subject=Build%20Day%20Sponsorship" data-testid="bd-sponsor-btn">BECOME A SPONSOR</a>
+      </p>
+      <div class="zelle"><b>Sponsor by Zelle:</b> 410-701-0570 &mdash; memo BUILD DAY &mdash; or contact us for an invoice.</div>
+      <p class="disclaimer">Sponsorships support community programming by HCOB Network and are not tax-deductible charitable contributions.</p>
+    </div>
+  </section>
+
+  <section class="volunteer" id="volunteer">
+    <div class="wrap">
+      <div class="kicker">Volunteer</div>
+      <h2>Trade pros: this is your day to show off.</h2>
+      <p>HCOB Network contractors &mdash; claim a volunteer station in the app. Slots are limited and first-come.</p>
+      <p style="margin-top:20px"><a class="btn js-volunteer-cta" data-bd-volunteer-link href="/login" data-testid="bd-volunteer-btn">CLAIM A STATION IN THE APP</a></p>
+      <p>Not in the network yet? Email us at <a data-bd-contact-mail href="mailto:Cory@hcobnetwork.com" style="color:var(--orange);font-weight:bold">Cory@hcobnetwork.com</a> &mdash; and ask about joining HCOB.</p>
+    </div>
+  </section>
+
+  <section class="donate" id="donate">
+    <div class="wrap">
+      <div class="kicker">Donate Items</div>
+      <h2>Can&rsquo;t sponsor? Stock a bag.</h2>
+      <p>We&rsquo;re collecting:</p>
+      <ul>
+        <li>Backpacks</li>
+        <li>Notebooks and school supplies</li>
+        <li>Deodorant</li>
+        <li>Body wash</li>
+        <li>Detergent pods</li>
+      </ul>
+      <p><b>Drop-off locations:</b></p>
+      <ul id="dropoff-list" data-testid="bd-dropoffs"><li>Drop-off locations announced soon &mdash; check back or email <a data-bd-contact-mail href="mailto:Cory@hcobnetwork.com">Cory@hcobnetwork.com</a>.</li></ul>
+    </div>
+  </section>
+
+  <section class="register" id="register">
+    <div class="wrap">
+      <div class="kicker">Register</div>
+      <h2>Register free &mdash; takes 30 seconds.</h2>
+      <p>Registration is encouraged, not required for attendance. Pre-registered children get bag priority, and you&rsquo;ll get the location announcement by email.</p>
+      <form id="rsvp-form" data-testid="bd-rsvp-form">
+        <label for="f-name">Parent / guardian full name *</label>
+        <input type="text" id="f-name" name="parent_name" required maxlength="120" data-testid="bd-rsvp-name" />
+        <label for="f-email">Email *</label>
+        <input type="email" id="f-email" name="email" required maxlength="160" data-testid="bd-rsvp-email" />
+        <label for="f-phone">Phone (optional)</label>
+        <input type="tel" id="f-phone" name="phone" maxlength="40" data-testid="bd-rsvp-phone" />
+        <label for="f-kids">Number of children attending *</label>
+        <input type="number" id="f-kids" name="num_children" min="1" max="10" value="1" required data-testid="bd-rsvp-kids" />
+        <label>Age ranges attending</label>
+        <div class="ages">
+          <label><input type="checkbox" name="age_ranges" value="4-6" /> 4&ndash;6</label>
+          <label><input type="checkbox" name="age_ranges" value="7-9" /> 7&ndash;9</label>
+          <label><input type="checkbox" name="age_ranges" value="10-12" /> 10&ndash;12</label>
+          <label><input type="checkbox" name="age_ranges" value="13+" /> 13+</label>
+        </div>
+        <label for="f-heard">How did you hear about us? (optional)</label>
+        <select id="f-heard" name="heard_about" data-testid="bd-rsvp-heard">
+          <option value="">Select one</option>
+          <option value="facebook">Facebook</option>
+          <option value="flyer">Flyer</option>
+          <option value="sponsor_business">Sponsor business</option>
+          <option value="word_of_mouth">Word of mouth</option>
+          <option value="other">Other</option>
+        </select>
+        <div class="consent">
+          <input type="checkbox" id="f-consent" name="photo_consent" data-testid="bd-rsvp-consent" />
+          <label for="f-consent" style="margin:0;font-weight:normal;color:var(--mut)">I give permission for photos of my child(ren) taken at Community Build Day to be used in HCOB Network&rsquo;s marketing, including social media and website. (Optional &mdash; kids without consent will not be published.)</label>
+        </div>
+        <input type="text" name="website" value="" style="display:none" tabindex="-1" autocomplete="off" />
+        <p style="margin-top:22px"><button type="submit" class="btn" id="rsvp-submit" data-testid="bd-rsvp-submit">REGISTER FREE</button></p>
+        <div class="form-msg" id="rsvp-msg" data-testid="bd-rsvp-msg"></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="wrap">
+      <div class="kicker">FAQ</div>
+      <h2>Good questions, straight answers.</h2>
+      <div id="faq-list">
+        <details><summary>Is it really free?</summary><div class="a">Yes. Free entry, free stations, free backpacks while supplies last.</div></details>
+        <details><summary>What ages?</summary><div class="a">Best for ages 5&ndash;12. All ages welcome with a parent or guardian.</div></details>
+        <details><summary>Do I have to register?</summary><div class="a">No, but pre-registered kids get bag priority and you&rsquo;ll get the location announcement by email.</div></details>
+        <details><summary>Do parents stay?</summary><div class="a">Yes. A parent or guardian stays on site with their kids.</div></details>
+        <details><summary>Are the tools safe?</summary><div class="a">Kid-safe hand tools only, run by trade professionals. The pressure washer is pros-only &mdash; kids watch the reveal.</div></details>
+        <details><summary>Where is it?</summary><div class="a">Baltimore area &mdash; venue announcement coming. Register and we&rsquo;ll email you the moment it&rsquo;s locked.</div></details>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <b>HCOB Network</b> &middot; 410-701-0570 &middot; <a href="https://hcobnetwork.com">hcobnetwork.com</a>
+      <p style="margin-top:10px">Sponsorships support community programming by HCOB Network and are not tax-deductible charitable contributions.</p>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    function esc(s) { var d = document.createElement("div"); d.textContent = s || ""; return d.innerHTML; }
+    function track(ev) {
+      try {
+        fetch("/api/buildday/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event: ev }), keepalive: true });
+      } catch (e) {}
+    }
+
+    // Hydrate admin-editable content
+    fetch("/api/buildday/content").then(function (r) { return r.json(); }).then(function (c) {
+      if (c.event_time_label) {
+        document.querySelectorAll("[data-bd-time]").forEach(function (el) { el.textContent = c.event_time_label; });
+      }
+      if (c.venue_name) {
+        var v = c.venue_name + (c.venue_address ? ", " + c.venue_address : "");
+        document.querySelectorAll("[data-bd-venue]").forEach(function (el) { el.textContent = v; });
+      }
+      document.querySelectorAll("[data-bd-bags]").forEach(function (el) { el.textContent = c.bags_stocked || 0; });
+      if (c.presenting_name) {
+        document.getElementById("presented-line").textContent = "Presented by HCOB Network & " + c.presenting_name;
+      }
+      if (c.sponsors && c.sponsors.length) {
+        document.getElementById("sponsor-wall").innerHTML = c.sponsors.map(function (s) {
+          return '<div class="sp">' + (s.logo ? '<img src="' + s.logo + '" alt="' + esc(s.name) + '" />' : "") +
+            "<b>" + esc(s.name) + "</b><small>" + esc(s.tier_label) + " Sponsor</small></div>";
+        }).join("");
+      }
+      if (c.dropoff_locations && c.dropoff_locations.length) {
+        document.getElementById("dropoff-list").innerHTML = c.dropoff_locations.map(function (d) {
+          return "<li><b>" + esc(d.name) + "</b>" + (d.address ? " &mdash; " + esc(d.address) : "") + "</li>";
+        }).join("");
+      }
+      if (c.faqs && c.faqs.length) {
+        document.getElementById("faq-list").innerHTML = c.faqs.map(function (f) {
+          return "<details><summary>" + esc(f.q) + '</summary><div class="a">' + esc(f.a) + "</div></details>";
+        }).join("");
+      }
+      if (c.volunteer_link) {
+        document.querySelectorAll("[data-bd-volunteer-link]").forEach(function (el) { el.href = c.volunteer_link; });
+      }
+      if (c.contact_email) {
+        document.querySelectorAll("[data-bd-contact-mail]").forEach(function (el) {
+          el.href = "mailto:" + c.contact_email; el.textContent = c.contact_email;
+        });
+        var sp = document.querySelector("[data-bd-sponsor-mailto]");
+        if (sp) sp.href = "mailto:" + c.contact_email + "?subject=Build%20Day%20Sponsorship";
+      }
+    }).catch(function () {});
+
+    // CTA analytics (LP-05)
+    document.querySelectorAll(".js-sponsor-cta").forEach(function (el) { el.addEventListener("click", function () { track("sponsor_click"); }); });
+    document.querySelectorAll(".js-volunteer-cta").forEach(function (el) { el.addEventListener("click", function () { track("volunteer_click"); }); });
+    var donateSeen = false;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting && !donateSeen) { donateSeen = true; track("donate_view"); obs.disconnect(); }
+        });
+      }, { threshold: 0.3 }).observe(document.getElementById("donate"));
+    }
+
+    // RSVP submit
+    var form = document.getElementById("rsvp-form");
+    var msg = document.getElementById("rsvp-msg");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var btn = document.getElementById("rsvp-submit");
+      btn.disabled = true; btn.textContent = "SUBMITTING...";
+      msg.className = "form-msg"; msg.textContent = "";
+      var ages = [];
+      form.querySelectorAll('input[name="age_ranges"]:checked').forEach(function (cb) { ages.push(cb.value); });
+      var payload = {
+        parent_name: form.parent_name.value.trim(),
+        email: form.email.value.trim(),
+        phone: form.phone.value.trim() || null,
+        num_children: parseInt(form.num_children.value, 10) || 1,
+        age_ranges: ages,
+        photo_consent: form.photo_consent.checked,
+        heard_about: form.heard_about.value || null,
+        website: form.website.value
+      };
+      fetch("/api/buildday/register", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          if (res.ok) {
+            msg.className = "form-msg ok";
+            msg.textContent = res.d.message || "You're registered! Check your email for confirmation.";
+            form.reset();
+          } else {
+            msg.className = "form-msg err";
+            msg.textContent = (res.d && (res.d.detail || res.d.message)) || "Something went wrong — please try again or call 410-701-0570.";
+          }
+        })
+        .catch(function () {
+          msg.className = "form-msg err";
+          msg.textContent = "Something went wrong — please try again or call 410-701-0570.";
+        })
+        .finally(function () { btn.disabled = false; btn.textContent = "REGISTER FREE"; });
+    });
+  })();
+  </script>
+</body>
+</html>
