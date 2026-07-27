@@ -245,13 +245,13 @@ async def buildday_admin_overview(admin: dict = Depends(require_admin)):
 
 
 class DropoffIn(BaseModel):
-    name: str = Field(min_length=1, max_length=160)
+    name: str = Field(default="", max_length=160)
     address: str = Field(default="", max_length=300)
 
 
 class FaqIn(BaseModel):
-    q: str = Field(min_length=1, max_length=300)
-    a: str = Field(min_length=1, max_length=1000)
+    q: str = Field(default="", max_length=300)
+    a: str = Field(default="", max_length=1000)
 
 
 class SettingsIn(BaseModel):
@@ -310,9 +310,15 @@ async def buildday_admin_settings(payload: SettingsIn, admin: dict = Depends(req
         if v is not None:
             updates[k] = v.strip() if isinstance(v, str) else v
     if payload.dropoff_locations is not None:
-        updates["dropoff_locations"] = [{"name": d.name.strip(), "address": d.address.strip()} for d in payload.dropoff_locations]
+        updates["dropoff_locations"] = [
+            {"name": d.name.strip(), "address": d.address.strip()}
+            for d in payload.dropoff_locations if d.name.strip()
+        ]
     if payload.faqs is not None:
-        updates["faqs"] = [{"q": f.q.strip(), "a": f.a.strip()} for f in payload.faqs]
+        updates["faqs"] = [
+            {"q": f.q.strip(), "a": f.a.strip()}
+            for f in payload.faqs if f.q.strip() and f.a.strip()
+        ]
     if not updates:
         return {"settings": before, "announcement_queued": False}
     updates["updated_at"] = _now_iso()
@@ -371,9 +377,11 @@ class OnepagerIn(BaseModel):
 async def buildday_upload_onepager(payload: OnepagerIn, admin: dict = Depends(require_admin)):
     b64 = payload.pdf_b64.split(",", 1)[-1]
     try:
-        base64.b64decode(b64[:100])
+        head = base64.b64decode(b64[:100])
     except Exception:
         raise HTTPException(400, "Invalid PDF data")
+    if not head.startswith(b"%PDF"):
+        raise HTTPException(400, "File is not a PDF")
     await db.buildday_settings.update_one(
         {"_id": "buildday"},
         {"$set": {"onepager_b64": b64, "onepager_filename": payload.filename.strip(), "updated_at": _now_iso()}},
