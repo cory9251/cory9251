@@ -27,18 +27,21 @@ export default function AdminBuildDay() {
   const [data, setData] = useState(null);
   const [s, setS] = useState({});
   const [regs, setRegs] = useState([]);
+  const [inquiries, setInquiries] = useState([]);
   const [saving, setSaving] = useState(false);
   const [sponsor, setSponsor] = useState({ name: "", tier: "community", logo_b64: null });
 
   const load = async () => {
     try {
-      const [{ data: ov }, { data: rg }] = await Promise.all([
+      const [{ data: ov }, { data: rg }, { data: inq }] = await Promise.all([
         api.get("/buildday/admin/overview"),
         api.get("/buildday/admin/registrations"),
+        api.get("/buildday/admin/sponsor-inquiries"),
       ]);
       setData(ov);
       setS(ov.settings);
       setRegs(rg.items || []);
+      setInquiries(inq.items || []);
     } catch (e) {
       toast.error(getErr(e));
     }
@@ -139,9 +142,10 @@ export default function AdminBuildDay() {
         instantly from here — no deploy needed. Setting the venue for the first time emails the announcement to every registrant.
       </p>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-6">
         {[
           ["Registrations", data.registrations_count],
+          ["Sponsor inquiries", inquiries.length],
           ["RSVP submits", an.register_submit || 0],
           ["Sponsor clicks", an.sponsor_click || 0],
           ["Volunteer clicks", an.volunteer_click || 0],
@@ -238,6 +242,56 @@ export default function AdminBuildDay() {
           <Button data-testid="bd-add-faq" variant="outline" size="sm" onClick={() => setS({ ...s, faqs: [...(s.faqs || []), { q: "", a: "" }] })}><Plus size={14} /> Add FAQ</Button>
           <div className="mt-2 text-[11px] text-[#4B5563]">Remember to hit "Save settings" after editing.</div>
         </Card>
+      </div>
+
+      <div className="mt-6">
+        <div className="flex items-center justify-between">
+          <div className="font-display text-lg font-black">Sponsor inquiries ({inquiries.length})</div>
+          <a className="text-xs font-bold text-[#0044FF]" href="/buildday/sponsor" target="_blank" rel="noreferrer">View sponsor page</a>
+        </div>
+        <div className="mt-3 overflow-x-auto border border-[#E5E7EB] bg-white">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-[#E5E7EB] text-[11px] uppercase tracking-wider text-[#4B5563]">
+                <th className="p-3">Business</th><th className="p-3">Contact</th><th className="p-3">Phone</th>
+                <th className="p-3">Email</th><th className="p-3">Tier</th><th className="p-3">Message</th>
+                <th className="p-3">Received</th><th className="p-3">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {inquiries.map((q) => (
+                <tr key={q.inquiry_id} className="border-b border-[#F3F4F6]" data-testid={`bd-inquiry-row-${q.inquiry_id}`}>
+                  <td className="p-3 font-bold">{q.business_name}</td>
+                  <td className="p-3">{q.contact_name}</td>
+                  <td className="p-3"><a className="font-bold text-[#0044FF]" href={`tel:${q.phone}`}>{q.phone}</a></td>
+                  <td className="p-3"><a className="text-[#0044FF]" href={`mailto:${q.email}`}>{q.email}</a></td>
+                  <td className="p-3 font-bold uppercase text-[#EA580C]">{q.tier?.replace("_", " ")}</td>
+                  <td className="p-3 max-w-[220px] text-xs text-[#4B5563]">{q.message || "—"}</td>
+                  <td className="p-3 text-xs text-[#4B5563]">{q.created_at ? new Date(q.created_at).toLocaleDateString() : "—"}</td>
+                  <td className="p-3">
+                    <select
+                      data-testid={`bd-inquiry-status-${q.inquiry_id}`}
+                      className="border border-[#E5E7EB] bg-white px-2 py-1 text-xs font-bold"
+                      value={q.status || "new"}
+                      onChange={async (e) => {
+                        try {
+                          await api.patch(`/buildday/admin/sponsor-inquiries/${q.inquiry_id}`, { status: e.target.value });
+                          load();
+                        } catch (err) { toast.error(getErr(err)); }
+                      }}
+                    >
+                      <option value="new">New</option>
+                      <option value="contacted">Contacted</option>
+                      <option value="confirmed">Confirmed</option>
+                      <option value="closed">Closed</option>
+                    </select>
+                  </td>
+                </tr>
+              ))}
+              {!inquiries.length && <tr><td colSpan={8} className="p-6 text-center text-xs text-[#4B5563]">No sponsor inquiries yet — the form is live at /buildday/sponsor.</td></tr>}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div className="mt-6">

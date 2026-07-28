@@ -15,13 +15,13 @@ import uuid
 from datetime import datetime, timezone, timedelta
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 from config import db, logger
 from auth_deps import require_admin
-from notifications import _resolve_email_creds, _send_email_sync, _email_layout
+from notifications import _resolve_email_creds, _send_email_sync, _email_layout, email_admins, notify_admins
 
 router = APIRouter(prefix="/buildday", tags=["buildday"])
 
@@ -202,6 +202,140 @@ async def buildday_track(payload: TrackIn, request: Request):
         "at": _now_iso(),
         "ip": (request.client.host if request.client else "") or "unknown",
     })
+    return {"ok": True}
+
+
+SPONSOR_TIERS = {"community", "banner", "station", "presenting", "not_sure"}
+SPONSOR_TIER_LABELS = {
+    "community": "Community — $100", "banner": "Banner — $250",
+    "station": "Station — $500", "presenting": "Presenting — $1,000+",
+    "not_sure": "Not sure yet — contact me",
+}
+
+_SPONSOR_THANKS_HTML = (
+    "<!DOCTYPE html><html><head><title>Thank you — Community Build Day</title>"
+    "<meta name='viewport' content='width=device-width, initial-scale=1'></head>"
+    "<body style='font-family:Arial,Helvetica,sans-serif;background:#182848;color:#fff;margin:0;"
+    "display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px'>"
+    "<div><div style='font-size:12px;letter-spacing:3px;color:#EE7623;font-weight:bold'>COMMUNITY BUILD DAY</div>"
+    "<h1 style='font-family:Georgia,serif;font-size:30px;margin:14px 0'>Thank you</h1>"
+    "<p style='color:#C7D0E2;max-width:440px;margin:0 auto 22px'>We&rsquo;ll reach out within one business day "
+    "to confirm your sponsorship and payment details. Need us sooner? Call "
+    "<a href='tel:4107010570' style='color:#EE7623;font-weight:bold;text-decoration:none'>410-701-0570</a>.</p>"
+    "<a href='/buildday/sponsor' style='display:inline-block;background:#EE7623;color:#fff;font-weight:bold;"
+    "text-decoration:none;padding:14px 26px'>Back to the sponsor page</a></div></body></html>"
+)
+
+
+@router.post("/sponsor-inquiry")
+async def buildday_sponsor_inquiry(
+    request: Request,
+    business_name: str = Form(...),
+    contact_name: str = Form(...),
+    email: str = Form(...),
+    phone: str = Form(...),
+    tier: str = Form("not_sure"),
+    message: str = Form(""),
+    website: str = Form(""),  # honeypot
+):
+    """Sponsor form — accepts plain form POSTs so the page works without JS.
+    Returns JSON to fetch() callers (X-Requested-With) and an HTML thank-you
+    page to no-JS browser submissions."""
+    is_fetch = (request.headers.get("x-requested-with") or "").lower() == "fetch"
+
+    def _reply_ok():
+        if is_fetch:
+            return {"ok": True}
+        return HTMLResponse(_SPONSOR_THANKS_HTML)
+
+    if (website or "").strip():
+        return _reply_ok()
+
+    business_name = business_name.strip()
+    contact_name = contact_name.strip()
+    email = email.strip().lower()
+    phone = phone.strip()
+    if not (business_name and contact_name and phone):
+        raise HTTPException(400, "Business name, contact name, and phone are required.")
+    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        raise HTTPException(400, "Please enter a valid email address.")
+    if tier not in SPONSOR_TIERS:
+        tier = "not_sure"
+
+    ip = (request.client.host if request.client else "") or "unknown"
+    hour_ago = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    recent = await db.buildday_sponsor_inquiries.count_documents({"ip": ip, "created_at": {"$gte": hour_ago}})
+    if recent >= 5:
+        raise HTTPException(429, "Too many requests. Please call 410-701-0570 directly.")
+
+    now = _now_iso()
+    doc = {
+        "inquiry_id": f"bsi_{uuid.uuid4().hex[:12]}",
+        "business_name": business_name,
+        "contact_name": contact_name,
+        "email": email,
+        "phone": phone,
+        "tier": tier,
+        "message": (message or "").strip()[:2000] or None,
+        "status": "new",
+        "ip": ip,
+        "created_at": now,
+    }
+    await db.buildday_sponsor_inquiries.insert_one(doc)
+    await db.buildday_events.insert_one({"event": "sponsor_click", "at": now, "ip": ip})
+
+    await notify_admins(
+        f"Build Day sponsor inquiry: {business_name}",
+        f"{SPONSOR_TIER_LABELS[tier]} · {contact_name} · {phone}",
+        url="/ops/buildday",
+    )
+
+    # Email the owner lead inbox + the Build Day contact email.
+    body_html = (
+        f"<p style='margin:0 0 10px'><strong>{business_name}</strong> wants to sponsor Community Build Day.</p>"
+        f"<p style='margin:0 0 10px'>Tier: <strong>{SPONSOR_TIER_LABELS[tier]}</strong><br>"
+        f"Contact: {contact_name}<br>Phone: <a href='tel:{phone}'>{phone}</a><br>"
+        f"Email: <a href='mailto:{email}'>{email}</a></p>"
+        + (f"<div style='background:#F8F6F2;border-left:3px solid #EE7623;padding:12px;font-size:14px'>{doc['message']}</div>" if doc["message"] else "")
+        + "<p style='margin:14px 0 0;font-size:13px;color:#5C6470'>Reach out within one business day to confirm payment (ACH, Zelle, Apple Pay, or card).</p>"
+    )
+    subject = f"[Build Day Sponsor] {business_name} — {SPONSOR_TIER_LABELS[tier]}"
+    try:
+        await email_admins(subject, "New sponsor inquiry", body_html,
+                           cta_label="Open Build Day admin", cta_url="https://hcobnetwork.com/ops/buildday")
+        s = await _settings()
+        contact = (s.get("contact_email") or "").strip()
+        if contact:
+            creds = await _resolve_email_creds()
+            if creds.get("api_key") and creds.get("sender"):
+                html = _email_layout("New sponsor inquiry", body_html,
+                                     cta_label="Open Build Day admin", cta_url="https://hcobnetwork.com/ops/buildday")
+                await asyncio.to_thread(_send_email_sync, creds["api_key"], creds["sender"], contact, subject, html)
+    except Exception as e:
+        logger.error(f"sponsor inquiry email failed: {e}")
+
+    return _reply_ok()
+
+
+@router.get("/admin/sponsor-inquiries")
+async def buildday_sponsor_inquiries(admin: dict = Depends(require_admin)):
+    rows = await db.buildday_sponsor_inquiries.find({}, {"_id": 0, "ip": 0}).sort("created_at", -1).to_list(2000)
+    return {"items": rows, "count": len(rows)}
+
+
+class InquiryPatch(BaseModel):
+    status: str
+
+
+@router.patch("/admin/sponsor-inquiries/{inquiry_id}")
+async def buildday_patch_inquiry(inquiry_id: str, payload: InquiryPatch, admin: dict = Depends(require_admin)):
+    if payload.status not in ("new", "contacted", "confirmed", "closed"):
+        raise HTTPException(400, "Invalid status")
+    r = await db.buildday_sponsor_inquiries.update_one(
+        {"inquiry_id": inquiry_id}, {"$set": {"status": payload.status, "updated_at": _now_iso()}}
+    )
+    if r.matched_count == 0:
+        raise HTTPException(404, "Inquiry not found")
     return {"ok": True}
 
 

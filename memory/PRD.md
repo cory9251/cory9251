@@ -2380,3 +2380,13 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - **Collections**: buildday_settings (singleton _id="buildday"), buildday_sponsors, buildday_registrations, buildday_events.
 - **Phase 2 (post-event, target Aug 22)**: recap mode — results hero, metrics block, consent-filtered photo gallery, "Sponsor the next one" CTA. NOT built yet.
 - NEEDS PRODUCTION DEPLOY. Assets still owed by user: real og:image, sponsor one-pager PDF, sponsor logos.
+
+## Build Day Sponsor Conversion Page (Sponsor FRD v1.0) — 2026-07-28 — DONE (self-tested: curl no-JS + fetch + browser form + admin UI + 390px mobile)
+- **User choices**: tiers Community $100 / Banner $250 / Station $500 / Presenting $1,000+ with agent-written PLACEHOLDER benefits (user to refine from one-pager); Papillons Cocoon partnership CONFIRMED (named in hero + "Hosted in partnership with" line); inquiries stored in admin + emailed to Cory@hcobnetwork.com and lead inbox.
+- **Static page** `frontend/public/buildday/sponsor/index.html` at /buildday/sponsor: full FRD copy verbatim (4 stats w/ sources, delivers cols, funds section, tiers, About HCOB + Cory pull-quote, host partner line), orange #EE7623 / navy #182848, Georgia serif headlines, mono eyebrows, blueprint grid + corner-mark motifs, tap-to-call everywhere, OG/Twitter meta raw, no emoji, no horizontal scroll @390px.
+- **Form works WITHOUT JS**: plain POST to /api/buildday/sponsor-inquiry (Form-encoded) returns styled HTML thank-you page; JS fetch path (X-Requested-With: fetch) returns JSON + inline confirmation. Honeypot + 5/hr/IP limit. Logs sponsor_click event, bell-notifies admins, emails owner inbox + contact_email.
+- **Backend** additions in routes/buildday.py: POST /sponsor-inquiry, GET /admin/sponsor-inquiries, PATCH /admin/sponsor-inquiries/{id} (new/contacted/confirmed/closed). Collection: buildday_sponsor_inquiries.
+- **Main /buildday page**: BECOME A SPONSOR button now links to /buildday/sponsor (mailto removed).
+- **Admin UI**: /ops/buildday now shows Sponsor inquiries stat card + table with status dropdown.
+- **GOTCHA recurrence**: a search_replace on AdminBuildDay.jsx load() reported success but did NOT persist (2nd occurrence of this tool issue — also hit CrmLeadDrawer in iter83). Always grep-verify critical frontend edits after batch writes.
+- NEEDS PRODUCTION DEPLOY. Venue on main /buildday page intentionally left TBD — user will set it in production admin (fires one-time announcement email).

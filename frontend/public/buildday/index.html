@@ -150,7 +150,7 @@
       <div class="logo-wall" id="sponsor-wall"></div>
       <p style="margin-top:20px">
         <a class="btn btn-ghost js-sponsor-cta" href="/api/buildday/onepager.pdf" data-testid="bd-onepager-btn" style="margin-right:10px">DOWNLOAD THE SPONSOR ONE-PAGER</a>
-        <a class="btn js-sponsor-cta" data-bd-sponsor-mailto href="mailto:Cory@hcobnetwork.com?subject=Build%20Day%20Sponsorship" data-testid="bd-sponsor-btn">BECOME A SPONSOR</a>
+        <a class="btn js-sponsor-cta" href="/buildday/sponsor" data-testid="bd-sponsor-btn">BECOME A SPONSOR</a>
       </p>
       <div class="zelle"><b>Sponsor by Zelle:</b> 410-701-0570 &mdash; memo BUILD DAY &mdash; or contact us for an invoice.</div>
       <p class="disclaimer">Sponsorships support community programming by HCOB Network and are not tax-deductible charitable contributions.</p>
@@ -292,8 +292,6 @@
         document.querySelectorAll("[data-bd-contact-mail]").forEach(function (el) {
           el.href = "mailto:" + c.contact_email; el.textContent = c.contact_email;
         });
-        var sp = document.querySelector("[data-bd-sponsor-mailto]");
-        if (sp) sp.href = "mailto:" + c.contact_email + "?subject=Build%20Day%20Sponsorship";
       }
     }).catch(function () {});
 
