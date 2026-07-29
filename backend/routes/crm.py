@@ -796,7 +796,31 @@ async def crm_log_activity(lead_id: str, payload: ActivityIn, user: dict = Depen
     sets = {"last_activity_at": now, "updated_at": now}
     if not lead.get("first_contact_at"):
         sets["first_contact_at"] = now  # stops the first-contact SLA clock
-    await db.va_leads.update_one({"lead_id": lead_id}, {"$set": sets})
+    # Outreach (call / SMS / email) on a NEW lead auto-advances it to Contacted.
+    push: dict = {}
+    auto_contacted = payload.type in ("call", "sms", "email") and _crm_stage_of(lead) == "new"
+    if auto_contacted:
+        sets["crm_stage"] = "contacted"
+        push["crm_stage_history"] = {
+            "from": "new", "to": "contacted", "at": now,
+            "by": user["user_id"], "by_name": user.get("name"),
+            "note": f"Auto-advanced — {payload.type} logged: {payload.detail.strip()[:140]}",
+        }
+        legacy_target = CRM_TO_LEGACY.get("contacted")
+        prev_legacy = lead.get("stage")
+        if legacy_target and legacy_target != prev_legacy and prev_legacy not in ("completed", "paid"):
+            sets["stage"] = legacy_target
+            sets["stage_changed_at"] = now
+            push["stage_history"] = {"stage": legacy_target, "at": now, "by": user["user_id"],
+                                     "note": "CRM: Contacted (auto — outreach logged)"}
+    update: dict = {"$set": sets}
+    if push:
+        update["$push"] = push
+    await db.va_leads.update_one({"lead_id": lead_id}, update)
+    if auto_contacted:
+        await _log_lead_activity(lead_id=lead_id, kind="stage_changed", actor=user,
+                                 detail={"from": "new", "to": "contacted",
+                                         "note": f"Auto-advanced: {payload.type} logged", "crm": True})
     fresh = await db.va_leads.find_one({"lead_id": lead_id})
     return _card(fresh)
 

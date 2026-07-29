@@ -2390,3 +2390,7 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - **Admin UI**: /ops/buildday now shows Sponsor inquiries stat card + table with status dropdown.
 - **GOTCHA recurrence**: a search_replace on AdminBuildDay.jsx load() reported success but did NOT persist (2nd occurrence of this tool issue — also hit CrmLeadDrawer in iter83). Always grep-verify critical frontend edits after batch writes.
 - NEEDS PRODUCTION DEPLOY. Venue on main /buildday page intentionally left TBD — user will set it in production admin (fires one-time announcement email).
+
+## CRM: outreach activity auto-advances New → Contacted — 2026-07-29 — DONE (curl-tested all cases)
+- User report: logging a call/SMS/email on a NEW lead didn't move it to Contacted.
+- Fix in `routes/crm.py crm_log_activity`: activity type call/sms/email on a lead in crm_stage "new" now auto-moves it to "contacted" with full stage-move mechanics (crm_stage_history entry noting "Auto-advanced — {type} logged", legacy stage sync to "contacted" for commission engine, stage_changed activity row). "note"/"site_visit" types do NOT flip. No-op on leads already past new. Needs production redeploy.
