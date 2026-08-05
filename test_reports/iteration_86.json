@@ -1,0 +1,52 @@
+{
+  "summary": "Full backend + frontend test of the Cleaning Sales Funnel (/cleaning). 32 pytest cases all pass (static page SEO/JSON-LD, pricing math, min-job floor, out-of-area/invalid input, save-quote email, tracking, callback, booking E2E + CRM mirror + SMS-suppression compliance, admin overview/config/reviews/insured toggle/mark-complete/followups, and public quote-request + /buildday regression). Browser tested the calculator (live price updates, deep 3BR/2F/1H+fridge = $368), SEE MY EXACT PRICE, save-quote, full booking -> thank-you + cross-sell, commercial/6+/out-of-area callback routes, ?quote= restore, home-page 'Cleaning' header tab, admin /ops/cleaning-funnel (5 stat cards, pricing form, reviews editor, quotes table + Mark completed) and /ops/quotes regression. No blocking defects found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "run_cleaning_followups (POST /api/cleaning/admin/followups/run)", "issue": "followups.<key> flag is written even when _send_client_email() returns False (send failure). The `ok` return value is captured but never used, so a failed h1/h24/d3 email is permanently marked as sent and never retried. Verified: with an invalid Resend key the run returned {h1:1} and set followups.h1 on the quote although no email left the system."},
+      {"endpoint": "POST /api/cleaning/quote/{id}/email", "issue": "Only stores the email — no immediate email is sent, but the UI says 'Saved — your quote link is in your inbox shortly.' The link only goes out via the 1-hour abandoned-quote sweep, so the copy over-promises."},
+      {"endpoint": "POST /api/cleaning/quote", "issue": "No rate limiting / IP throttle (unlike /book which caps 5 quote_requests per IP per hour), so cleaning_quotes can be flooded by an anonymous client."},
+      {"endpoint": "POST /api/cleaning/book", "issue": "Anti-abuse counts ALL quote_requests from the same IP in the last hour (>=5 -> 429). Behind carrier/office NAT this can block legitimate bookings; consider scoping to source=cleaning_funnel."},
+      {"endpoint": "PUT /api/cleaning/admin/config", "issue": "addons and recurring_discounts values are cast to float with no bounds check (negative add-on prices or >100% discounts accepted), whereas scalar fields use ge/le validation."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Lead inbox display of funnel leads", "issue": "/ops/quotes renders CLEANING FUNNEL leads with an amber 'Customer text · not sent' badge (derived from customer_sms_error='funnel_email_only'), which reads like a delivery failure even though SMS suppression is intentional A2P compliance. Suggest rendering 'Email only (funnel)' for source=cleaning_funnel. Page subtitle also still claims 'the customer automatically gets a confirmation text'.", "affected_selectors": ["/ops/quotes lead cards"]}
+    ],
+    "design_issues": [
+      {"screen": "/cleaning (desktop 1920)", "issues": ["Single 880px column is fine on mobile but leaves very wide empty gutters on desktop; hero/calculator could use a 2-col layout above ~1200px (cosmetic only)"]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter86_cleaning_funnel.py",
+    "/app/backend/tests/_iter86_followup_check.py",
+    "/app/backend/tests/_iter86_cleanup.py",
+    "/app/test_reports/pytest/iter86_cleaning.xml"
+  ],
+  "action_items": [
+    "Only set followups.<key> when _send_client_email() returns True (or store a failure counter) so failed emails are retried.",
+    "Either send the saved-quote email immediately from POST /api/cleaning/quote/{id}/email or soften the 'in your inbox shortly' copy.",
+    "Relabel the SMS badge for source=cleaning_funnel leads in /ops/quotes (and fix the 'confirmation text' subtitle) so email-only compliance isn't read as an error.",
+    "Optional hardening: rate-limit /api/cleaning/quote, scope the /book IP throttle to funnel leads, and bound addons/recurring_discounts in admin config."
+  ],
+  "critical_code_review_comments": [
+    "routes/cleaning.py:458 — `ok = await _send_client_email(...)` result discarded; flag write should be conditional on send success.",
+    "Pricing math verified against FRD: routine 3/2/1+fridge biweekly = 245 subtotal / 220.50 (10%); targeted 4 add-ons + 2F + 1H = 270.00; deep 2BR/1F = 232; min-job floor = 125; deposit 25%; card fee 3.5% + $0.30. Frontend livePrice() duplicates this formula in JS — any future pricing rule change must be applied in both places (drift risk).",
+    "Booking payload correctly never attempts SMS (customer_sms_sent=false, customer_sms_error='funnel_email_only') for both /book and /callback — compliance requirement holds."
+  ],
+  "updated_files": [
+    "/app/frontend/public/cleaning/index.html (added missing data-testid to bedroom/bath/frequency pills: cl-bed-*, cl-fbath-*, cl-hbath-*, cl-freq-*, cl-bed-6plus, and cl-live-price on the sticky-bar price)",
+    "/app/backend/tests/test_iter86_cleaning_funnel.py (new)",
+    "/app/backend/tests/_iter86_followup_check.py (new helper)",
+    "/app/backend/tests/_iter86_cleanup.py (new cleanup helper)"
+  ],
+  "success_rate": {"backend": "100% (32/32 pytest)", "frontend": "100% of tested flows (calculator, price, save, booking, callbacks, quote restore, home tab, admin UI, /ops/quotes)"},
+  "seed_data_creation": "All test data removed. Deleted 12 TEST_* quote_requests, 2 mirrored va_leads, 24 cleaning_quotes and all cleaning_events created during the run. The two pre-existing quotes clq_59d38c8ca851 and clq_15e0c0e7e97a were preserved. NOTE: cleaning_events was emptied (analytics counters now 0) since events carry no test marker. Config restored/verified: base_price=125, show_insured=false, reviews=[].",
+  "should_call_test_agent_after_fix": false,
+  "should_main_agent_self_test": true,
+  "test_credentials": "admin@hcobcleaners.com / HcobAdmin2026! (session_token cookie via POST /api/auth/login) — worked as documented",
+  "context_for_next_testing_agent": "Regression suite for the cleaning funnel is /app/backend/tests/test_iter86_cleaning_funnel.py (uses /api/admin/quote-requests and /api/crm/board for verification; it does NOT auto-delete created docs — run /app/backend/tests/_iter86_cleanup.py afterwards, it deletes TEST_* quote_requests/va_leads and cleaning_quotes/events created after its START timestamp, so update START before reuse). Static page /cleaning redirects to /cleaning/ and preserves ?quote=. Pills now expose data-testid cl-bed-1..5/cl-bed-6plus, cl-fbath-N, cl-hbath-N, cl-freq-<freq>; sticky price is cl-live-price. Resend key is invalid in preview -> email failures in backend logs are expected.",
+  "rca_of_the_issue": "Followup flag bug: run_cleaning_followups assigns the send result to `ok` but the subsequent `if sent_key:` block unconditionally $sets followups.<key>, so a transient/permanent email failure silently consumes the sequence step. Reproduced with tests/_iter86_followup_check.py (quote created_at backdated 2h, admin followups/run returned {'h1': 1} and followups.h1 timestamp was written while Resend rejected the send)."
+}

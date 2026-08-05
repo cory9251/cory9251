@@ -196,6 +196,13 @@ export default function CustomersPage() {
 
           <nav className="hidden items-center gap-8 md:flex">
             <a
+              href="/cleaning"
+              data-testid="header-cleaning-tab"
+              className="text-[13px] font-semibold text-[#1C1A17]/70 hover:text-[#1C1A17]"
+            >
+              Cleaning
+            </a>
+            <a
               href="#how-it-works"
               className="text-[13px] font-semibold text-[#1C1A17]/70 hover:text-[#1C1A17]"
             >
