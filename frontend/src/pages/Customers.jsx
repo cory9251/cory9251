@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import QuoteRequestForm from "@/components/QuoteRequestForm";
 import {
@@ -894,6 +895,36 @@ export default function CustomersPage() {
               Ask us in the quote form →
             </a>
           </div>
+        </div>
+      </section>
+
+      {/* ── Digital services strip ─────────────────────────────────────── */}
+      <section
+        data-testid="customers-digital-strip"
+        className="border-b border-[#F5F4F0]/10"
+        style={{ backgroundColor: FOREST, color: BONE }}
+      >
+        <div className="mx-auto flex max-w-[1400px] flex-col gap-5 px-5 py-10 md:flex-row md:items-center md:justify-between md:px-10">
+          <div className="max-w-2xl">
+            <div className="font-mono-label text-[10px] tracking-[0.28em]" style={{ color: TERRA }}>
+              NEW · HCOB DIGITAL SERVICES
+            </div>
+            <div className="font-display mt-2 text-2xl font-black leading-tight tracking-tight">
+              One team. Every business function. Fully managed.
+            </div>
+            <p className="mt-2 text-[13px] leading-relaxed text-[#F5F4F0]/75">
+              Websites, lead generation, appointment setting, bookkeeping, social media, and executive
+              virtual assistance — a coordinated digital team under one clear plan.
+            </p>
+          </div>
+          <Link
+            to="/digital"
+            data-testid="customers-digital-cta"
+            className="inline-flex h-12 shrink-0 items-center gap-2 rounded-sm px-6 text-[13px] font-black text-white transition-opacity hover:opacity-90"
+            style={{ backgroundColor: TERRA }}
+          >
+            Explore Digital Services <ArrowRight size={15} />
+          </Link>
         </div>
       </section>
 

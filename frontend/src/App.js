@@ -6,6 +6,7 @@ import { ProtectedRoute, PublicOnly } from "@/components/ProtectedRoute";
 import Landing from "@/pages/Landing";
 import CustomersPage from "@/pages/Customers";
 import VAsLanding from "@/pages/VAsLanding";
+import DigitalServices from "@/pages/DigitalServices";
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
 import Login from "@/pages/Login";
@@ -126,6 +127,7 @@ function RouterShell() {
       <Route path="/customers" element={<Navigate to="/" replace />} />
       <Route path="/services" element={<Navigate to="/" replace />} />
       <Route path="/vas" element={<VAsLanding />} />
+      <Route path="/digital" element={<DigitalServices />} />
       <Route path="/earn" element={<VAsLanding />} />
       <Route path="/work-with-us" element={<VAsLanding />} />
       <Route path="/virtual-professionals" element={<VAsLanding />} />

@@ -2394,3 +2394,10 @@ Terminal off-ramps: `void`, `self_fulfilled`
 ## CRM: outreach activity auto-advances New → Contacted — 2026-07-29 — DONE (curl-tested all cases)
 - User report: logging a call/SMS/email on a NEW lead didn't move it to Contacted.
 - Fix in `routes/crm.py crm_log_activity`: activity type call/sms/email on a lead in crm_stage "new" now auto-moves it to "contacted" with full stage-move mechanics (crm_stage_history entry noting "Auto-advanced — {type} logged", legacy stage sync to "contacted" for commission engine, stage_changed activity row). "note"/"site_visit" types do NOT flip. No-op on leads already past new. Needs production redeploy.
+
+## Digital Services Landing Page — 2026-08-05 — DONE (self-tested: page render, form e2e, home strip, CRM mirror)
+- Source: user PDF "HCOB Digital Services Landing Page-Copy Suggestion" — copy implemented verbatim.
+- **New React page** `/digital` (`pages/DigitalServices.jsx`): hero "One team. Every business function. Fully managed." + 4 pillars, "Built from real operations", 7 numbered solutions grid + "Need a combination?" card (Build My Digital Team CTA), Why HCOB (4 benefits), How It Works (Discover/Plan/Build/Manage), Our Professionals, final CTA + strategy-call form, trust line + contact bar footer. Same bone/charcoal/forest/terracotta palette + motion patterns as home page.
+- **Strategy form** posts to existing POST /api/public/quote-requests with service="Digital Services — {interests}", timeline="Free strategy call", message includes business name → lands in Quotes inbox + CRM mirror lead + customer auto text/email + owner notification (all reused).
+- **Home page light integration**: forest-colored strip on Customers.jsx after services section ("NEW · HCOB Digital Services" + Explore Digital Services button → /digital).
+- Route added in App.js (/digital). NEEDS PRODUCTION DEPLOY.
