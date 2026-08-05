@@ -133,12 +133,15 @@ async def cleaning_quote(payload: QuoteIn, request: Request):
     if not _md_zip(payload.zip):
         return {"ok": False, "route": "callback", "reason": "out_of_area"}
     cfg = await _config()
+    ip = (request.client.host if request.client else "") or "unknown"
+    hour_ago_iso = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    if await db.cleaning_quotes.count_documents({"ip": ip, "created_at": {"$gte": hour_ago_iso}}) >= 20:
+        raise HTTPException(429, "Too many quotes. Please call 410-701-0570 directly.")
     addons = [a for a in payload.addons if a in cfg["addons"]]
     calc = compute_price(cfg, service_type=payload.service_type, bedrooms=payload.bedrooms,
                          full_baths=payload.full_baths, half_baths=payload.half_baths,
                          addons=addons, frequency=payload.frequency)
     now = _now_iso()
-    ip = (request.client.host if request.client else "") or "unknown"
     quote_id = f"clq_{uuid.uuid4().hex[:12]}"
     await db.cleaning_quotes.insert_one({
         "quote_id": quote_id,
@@ -179,10 +182,25 @@ async def cleaning_save_email(quote_id: str, payload: SaveEmailIn):
     email = payload.email.strip().lower()
     if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
         raise HTTPException(400, "Please enter a valid email address.")
-    r = await db.cleaning_quotes.update_one({"quote_id": quote_id}, {"$set": {"email": email}})
-    if r.matched_count == 0:
+    q = await db.cleaning_quotes.find_one({"quote_id": quote_id})
+    if not q:
         raise HTTPException(404, "Quote not found")
-    return {"ok": True}
+    await db.cleaning_quotes.update_one({"quote_id": quote_id}, {"$set": {"email": email}})
+    # Send the saved-quote email immediately; mark h1 so the sweep doesn't duplicate.
+    svc = SERVICE_TYPES.get(q["service_type"], "cleaning")
+    link = f"{_public_base()}/cleaning?quote={quote_id}"
+    sent = await _send_client_email(
+        email, f"Your ${q['price']:.2f} cleaning price is saved",
+        "Your price is saved.",
+        f"<p style='margin:0 0 14px'>Your <strong>{svc}</strong> quote came out to "
+        f"<strong>${q['price']:.2f}</strong>. It's saved and ready whenever you are — "
+        "one click takes you right back to it.</p>",
+        cta_label="Return to my quote", cta_url=link,
+    )
+    if sent:
+        await db.cleaning_quotes.update_one({"quote_id": quote_id},
+                                            {"$set": {"followups.h1": _now_iso()}})
+    return {"ok": True, "email_sent": sent}
 
 
 class TrackIn(BaseModel):
@@ -245,7 +263,8 @@ async def cleaning_book(payload: BookIn, request: Request):
 
     ip = (request.client.host if request.client else "") or "unknown"
     hour_ago = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
-    recent = await db.quote_requests.count_documents({"ip": ip, "created_at": {"$gte": hour_ago}})
+    recent = await db.quote_requests.count_documents(
+        {"ip": ip, "source": "cleaning_funnel", "created_at": {"$gte": hour_ago}})
     if recent >= 5:
         raise HTTPException(429, "Too many requests. Please call 410-701-0570 directly.")
 
@@ -455,7 +474,7 @@ async def run_cleaning_followups() -> dict:
                 "<p style='margin:0'>And when you need more than cleaning: the same team coordinates junk "
                 "removal, painting, pressure washing, landscaping and handyman work across Maryland.</p>",
                 cta_label="Book my clean", cta_url=link)
-        if sent_key:
+        if sent_key and ok:
             counts[sent_key] += 1
             await db.cleaning_quotes.update_one({"quote_id": q["quote_id"]},
                                                 {"$set": {f"followups.{sent_key}": _now_iso()}})
@@ -467,9 +486,10 @@ async def run_cleaning_followups() -> dict:
         if not em:
             continue
         sent_key = None
+        ok = False
         if not f.get("review_d1") and q["completed_at"] <= _ago(20):
             sent_key = "review_d1"
-            await _send_client_email(
+            ok = await _send_client_email(
                 em, "How did we do?",
                 "Thanks for having us over.",
                 "<p style='margin:0 0 12px'>Thanks for booking with HCOB. If your cleaner did a great job, "
@@ -479,7 +499,7 @@ async def run_cleaning_followups() -> dict:
                 "call <a href='tel:4107010570'>410-701-0570</a>.</p>")
         elif not f.get("network_d7") and f.get("review_d1") and q["completed_at"] <= _ago(24 * 7):
             sent_key = "network_d7"
-            await _send_client_email(
+            ok = await _send_client_email(
                 em, "Cleaning is just what we're known for",
                 "One team for the whole property.",
                 "<p style='margin:0 0 12px'>The same team that handled your clean also coordinates junk removal, "
@@ -489,13 +509,13 @@ async def run_cleaning_followups() -> dict:
         elif (not f.get("rebook_d30") and f.get("network_d7")
               and q.get("frequency", "one_time") == "one_time" and q["completed_at"] <= _ago(24 * 30)):
             sent_key = "rebook_d30"
-            await _send_client_email(
+            ok = await _send_client_email(
                 em, "Time for a refresh?",
                 "Your next clean, one click away.",
                 "<p style='margin:0 0 12px'>It's been about a month since your last clean. Book your next visit — "
                 "or set a weekly, biweekly, or monthly schedule and never think about it again.</p>",
                 cta_label="Book my next clean", cta_url=f"{base}/cleaning")
-        if sent_key:
+        if sent_key and ok:
             counts[sent_key] += 1
             await db.cleaning_quotes.update_one({"quote_id": q["quote_id"]},
                                                 {"$set": {f"followups.{sent_key}": _now_iso()}})

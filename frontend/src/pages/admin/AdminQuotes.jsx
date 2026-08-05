@@ -60,9 +60,9 @@ export default function AdminQuotes() {
         Quote requests
       </h1>
       <p className="mt-2 max-w-2xl text-sm text-[#4B5563]">
-        Customer leads from the <code>/customers</code> page. New leads are
-        emailed to the HCOB owner, and the customer automatically gets a
-        confirmation text (plus email when provided).
+        Customer leads from the <code>/customers</code> page and the cleaning funnel. New leads are
+        emailed to the HCOB owner. Web-form customers also get an automated confirmation text + email;
+        cleaning-funnel clients are contacted by <b>email only</b> (A2P compliance).
       </p>
 
       <div className="mt-6 flex flex-wrap gap-2">
@@ -139,7 +139,15 @@ export default function AdminQuotes() {
                         Owner email · not sent
                       </span>
                     )}
-                    {q.customer_sms_sent !== undefined &&
+                    {q.customer_sms_error === "funnel_email_only" ? (
+                      <span
+                        title="Cleaning funnel clients are contacted by email only (A2P compliance) — this is intentional"
+                        className="inline-flex items-center gap-1 bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-bold text-[#1D4ED8]"
+                      >
+                        Email only (funnel)
+                      </span>
+                    ) : (
+                      q.customer_sms_sent !== undefined &&
                       (q.customer_sms_sent ? (
                         <span
                           data-testid={`quote-customer-sms-badge-${q.quote_id}`}
@@ -155,7 +163,8 @@ export default function AdminQuotes() {
                         >
                           Customer text · not sent
                         </span>
-                      ))}
+                      ))
+                    )}
                     {q.customer_email_sent !== undefined &&
                       q.email &&
                       (q.customer_email_sent ? (
