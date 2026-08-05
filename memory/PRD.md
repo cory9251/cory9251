@@ -2401,3 +2401,9 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - **Strategy form** posts to existing POST /api/public/quote-requests with service="Digital Services — {interests}", timeline="Free strategy call", message includes business name → lands in Quotes inbox + CRM mirror lead + customer auto text/email + owner notification (all reused).
 - **Home page light integration**: forest-colored strip on Customers.jsx after services section ("NEW · HCOB Digital Services" + Explore Digital Services button → /digital).
 - Route added in App.js (/digital). NEEDS PRODUCTION DEPLOY.
+
+## Home page meta tags + OG image fix — 2026-08-05 — DONE (curl-verified raw HTML)
+- Bug: sharing hcobnetwork.com showed old VA-recruitment OG ("Virtual Professional Opportunities" + dark TOP PAY image) because SPA index.html still had legacy meta.
+- Fixed `frontend/public/index.html`: title/description/og/twitter now customer-facing ("HCOB Network — One Call. Every Property Service." + 13+ services description), og:image now ABSOLUTE https://hcobnetwork.com/og-default.png, added og:url.
+- Regenerated `public/og-default.png` (PIL, 1200x630, bone/charcoal/forest/terracotta matching home page).
+- NOTE: after production deploy, user must re-scrape in Facebook Sharing Debugger (facebook.com/tools/debug) to bust FB's cached preview.
