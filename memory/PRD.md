@@ -2417,3 +2417,12 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - **AdminQuotes**: funnel leads show neutral "Email only (funnel)" badge instead of amber SMS warning; subtitle updated.
 - USER TODO: 301 redirect hcobcleaners.com → hcobnetwork.com/cleaning must be set at that domain's registrar/host (outside app). Recurring % + insured flag awaiting user confirmation. NEEDS PRODUCTION DEPLOY.
 - Regression suite: /app/backend/tests/test_iter86_cleaning_funnel.py (+ _iter86_cleanup.py).
+
+## Cleaning page photo gallery — 2026-08-06 — DONE (screenshot-verified desktop + lightbox)
+- User uploaded 5 job photos (webp, 4 were rotated 90° CCW with stripped EXIF). Fixed orientation via PIL rotate(-90), optimized to ~200KB jpgs at `frontend/public/cleaning/gallery/g1-g5.jpg`.
+- Added "Our Work — Real jobs. Real results." section to /cleaning (between Why HCOB and social proof): responsive grid (2-col mobile w/ feature image, 3-col desktop), lazy loading, tap-to-open lightbox overlay. NEEDS PRODUCTION DEPLOY.
+
+## Lead pipeline contact log now syncs CRM — 2026-08-06 — DONE (curl-tested PM + VA paths)
+- User report: "Log a contact attempt" on the lead pipeline page (LeadDetail.jsx → /pm|/va/leads/{id}/contacts) didn't update the CRM (stayed NEW LEAD).
+- Root cause: `va_commission.py apply_lead_contact` only bumped last_contact_at — never touched crm_stage/first_contact_at/stage.
+- Fix: any contact attempt (call/text/email/in_person/other) on a lead in crm_stage "new" now auto-advances to "contacted" with full mechanics: crm_stage_history, legacy stage sync, first_contact_at (SLA stop), last_activity_at, stage_changed activity row. Local import of routes.crm avoids circular dep. Second contacts don't duplicate. Comments still don't flip. Same behavior as the earlier CRM-drawer fix (2026-07-29) — both entry points now consistent. Needs production redeploy.

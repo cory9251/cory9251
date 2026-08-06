@@ -96,6 +96,13 @@
     .why li { margin-bottom:10px; font-size:14.5px; }
     .why b { color:var(--char); }
     .reviews { display:grid; gap:10px; }
+    .gal { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:18px; }
+    .gal img { width:100%; height:150px; object-fit:cover; border-radius:2px; border:1px solid var(--line); cursor:pointer; display:block; }
+    .gal img:first-child { grid-column:1 / -1; height:220px; }
+    .lightbox { position:fixed; inset:0; background:rgba(20,18,15,0.92); display:none; align-items:center; justify-content:center; z-index:50; padding:20px; }
+    .lightbox.open { display:flex; }
+    .lightbox img { max-width:100%; max-height:92vh; border-radius:3px; }
+    .lightbox .x { position:absolute; top:14px; right:18px; color:#fff; font-size:30px; font-weight:bold; cursor:pointer; line-height:1; }
     .review { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--terra); padding:16px; border-radius:2px; font-size:14px; }
     .review .who { margin-top:8px; font-size:12px; font-weight:bold; color:var(--mut); }
     .faq details { border:1px solid var(--line); background:var(--card); margin-bottom:8px; border-radius:2px; }
@@ -108,7 +115,7 @@
     .final .alt a { color:#fff; }
     footer { padding:28px 0 40px; font-size:12px; color:var(--mut); text-align:center; }
     .cross { background:var(--card); border:1px solid var(--line); border-top:4px solid var(--terra); border-radius:3px; padding:20px; margin-top:20px; text-align:left; }
-    @media (min-width:720px) { h1 { font-size:52px; } h2 { font-size:30px; } .svc-grid { grid-template-columns:repeat(3,1fr); } .addons { grid-template-columns:repeat(4,1fr); } }
+    @media (min-width:720px) { h1 { font-size:52px; } h2 { font-size:30px; } .svc-grid { grid-template-columns:repeat(3,1fr); } .addons { grid-template-columns:repeat(4,1fr); } .gal { grid-template-columns:repeat(3,1fr); } .gal img { height:200px; } .gal img:first-child { grid-column:auto; height:200px; } }
   </style>
 </head>
 <body>
@@ -280,6 +287,18 @@
       </ul>
     </section>
 
+    <section id="gallery">
+      <div class="mono">Our Work</div>
+      <h2>Real jobs. Real results.</h2>
+      <div class="gal" id="gal">
+        <img src="/cleaning/gallery/g5.jpg" alt="Full kitchen clean — Baltimore home" loading="lazy" data-testid="cl-gal-1" />
+        <img src="/cleaning/gallery/g1.jpg" alt="Kitchen countertop and cooktop detail clean" loading="lazy" data-testid="cl-gal-2" />
+        <img src="/cleaning/gallery/g3.jpg" alt="Bedroom refresh with fresh linens" loading="lazy" data-testid="cl-gal-3" />
+        <img src="/cleaning/gallery/g4.jpg" alt="Move-in ready bedroom clean" loading="lazy" data-testid="cl-gal-4" />
+        <img src="/cleaning/gallery/g2.jpg" alt="Whole-room reset and floor clean" loading="lazy" data-testid="cl-gal-5" />
+      </div>
+    </section>
+
     <section id="social" class="hide">
       <div class="mono">What Clients Say</div>
       <h2>Real homes. Real neighbors.</h2>
@@ -308,6 +327,11 @@
     </section>
 
     <footer>HCOB Network &middot; Baltimore, Maryland &middot; <a class="tel" href="tel:4107010570">410-701-0570</a></footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" data-testid="cl-lightbox">
+    <span class="x" id="lb-close">&times;</span>
+    <img id="lb-img" src="" alt="Cleaning job photo enlarged" />
   </div>
 
   <script>
@@ -497,6 +521,15 @@
     });
 
     $("cross-cta").addEventListener("click", function () { track("cross_sell_click"); });
+
+    // Gallery lightbox
+    document.querySelectorAll("#gal img").forEach(function (im) {
+      im.addEventListener("click", function () {
+        $("lb-img").src = im.src; $("lb-img").alt = im.alt;
+        $("lightbox").classList.add("open");
+      });
+    });
+    $("lightbox").addEventListener("click", function () { $("lightbox").classList.remove("open"); });
 
     $("cb-submit").addEventListener("click", function () {
       var err = $("cb-err"); err.classList.add("hide");

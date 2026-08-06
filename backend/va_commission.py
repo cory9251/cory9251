@@ -885,15 +885,42 @@ async def apply_lead_followup(lead: dict, payload: "LeadFollowupIn", actor: dict
 
 
 async def apply_lead_contact(lead: dict, payload: "LeadContactIn", actor: dict) -> dict:
+    from routes.crm import _crm_stage_of, CRM_TO_LEGACY  # local import avoids circular dependency
     now = datetime.now(timezone.utc).isoformat()
-    await db.va_leads.update_one(
-        {"lead_id": lead["lead_id"]},
-        {"$set": {"last_contact_at": now, "updated_at": now}, "$inc": {"contact_count": 1}},
-    )
+    sets = {"last_contact_at": now, "last_activity_at": now, "updated_at": now}
+    if not lead.get("first_contact_at"):
+        sets["first_contact_at"] = now  # stops the CRM first-contact SLA clock
+    # Any logged contact attempt on a NEW lead auto-advances it to Contacted in the CRM.
+    push: dict = {}
+    auto_contacted = _crm_stage_of(lead) == "new"
+    if auto_contacted:
+        sets["crm_stage"] = "contacted"
+        push["crm_stage_history"] = {
+            "from": "new", "to": "contacted", "at": now,
+            "by": actor.get("user_id"), "by_name": actor.get("name"),
+            "note": f"Auto-advanced — {payload.method} logged: {payload.outcome.strip()[:140]}",
+        }
+        legacy_target = CRM_TO_LEGACY.get("contacted")
+        prev_legacy = lead.get("stage")
+        if legacy_target and legacy_target != prev_legacy and prev_legacy not in ("completed", "paid"):
+            sets["stage"] = legacy_target
+            sets["stage_changed_at"] = now
+            push["stage_history"] = {"stage": legacy_target, "at": now, "by": actor.get("user_id"),
+                                     "note": "CRM: Contacted (auto — contact attempt logged)"}
+    update: dict = {"$set": sets, "$inc": {"contact_count": 1}}
+    if push:
+        update["$push"] = push
+    await db.va_leads.update_one({"lead_id": lead["lead_id"]}, update)
     await _log_lead_activity(
         lead_id=lead["lead_id"], kind="contact_logged", actor=actor,
         detail={"method": payload.method, "outcome": payload.outcome.strip()},
     )
+    if auto_contacted:
+        await _log_lead_activity(
+            lead_id=lead["lead_id"], kind="stage_changed", actor=actor,
+            detail={"from": "new", "to": "contacted",
+                    "note": f"Auto-advanced: {payload.method} logged", "crm": True},
+        )
     return await db.va_leads.find_one({"lead_id": lead["lead_id"]})
 
 
