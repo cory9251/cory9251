@@ -36,6 +36,7 @@ from va_commission import (
     _log_violation,
     _serialize_lead,
     _ensure_commission_for_lead,
+    recompute_commission_for_lead,
 )
 
 router = APIRouter(tags=["crm"])
@@ -1079,6 +1080,46 @@ async def crm_create_quote(lead_id: str, payload: QuoteIn, user: dict = Depends(
         except HTTPException as e:
             logger.info(f"CRM quote auto-advance blocked for {lead_id}: {e.detail}")
     return quote
+
+
+class EconomicsIn(BaseModel):
+    job_value: Optional[float] = Field(default=None, ge=0)
+    job_profit: Optional[float] = Field(default=None, ge=0)
+
+
+@router.patch("/crm/leads/{lead_id}/economics")
+async def crm_lead_economics(lead_id: str, payload: EconomicsIn, user: dict = Depends(_crm_user)):
+    """Admin: record job revenue + job profit (the pool base) and recompute
+    the commission immediately — no stage change required."""
+    if user["role"] != "admin":
+        raise HTTPException(403, "Only Ops/Owner can edit job economics.")
+    lead = await db.va_leads.find_one({"lead_id": lead_id})
+    if not lead:
+        raise HTTPException(404, "Lead not found")
+    changes = {}
+    updates = {}
+    for k in ("job_value", "job_profit"):
+        v = getattr(payload, k)
+        if v is not None and float(v) != (lead.get(k) or None):
+            changes[k] = {"from": lead.get(k), "to": float(v)}
+            updates[k] = float(v)
+    if not updates:
+        return {"lead": _card(lead), "commission": None}
+    updates["updated_at"] = _now_iso()
+    await db.va_leads.update_one({"lead_id": lead_id}, {"$set": updates})
+    await _log_lead_activity(lead_id=lead_id, kind="edited", actor=user,
+                             detail={"changes": changes, "reason": "Job economics", "crm": True})
+    fresh = await db.va_leads.find_one({"lead_id": lead_id})
+    comm = await recompute_commission_for_lead(fresh)
+    if comm is None and (_crm_stage_of(fresh) == "won"
+                         or fresh.get("stage") in ("booked", "completed", "paid")):
+        comm = await _ensure_commission_for_lead(fresh, target_status="calculating")
+    comm_out = None
+    if comm:
+        comm_out = {k: comm.get(k) for k in
+                    ("commission_id", "amount", "status", "pool_amount", "pool_rate",
+                     "category", "tier", "calc_notes", "job_value", "job_profit")}
+    return {"lead": _card(fresh), "commission": comm_out}
 
 
 @router.post("/crm/quotes/{quote_id}/status")

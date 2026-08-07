@@ -2426,3 +2426,11 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - User report: "Log a contact attempt" on the lead pipeline page (LeadDetail.jsx → /pm|/va/leads/{id}/contacts) didn't update the CRM (stayed NEW LEAD).
 - Root cause: `va_commission.py apply_lead_contact` only bumped last_contact_at — never touched crm_stage/first_contact_at/stage.
 - Fix: any contact attempt (call/text/email/in_person/other) on a lead in crm_stage "new" now auto-advances to "contacted" with full mechanics: crm_stage_history, legacy stage sync, first_contact_at (SLA stop), last_activity_at, stage_changed activity row. Local import of routes.crm avoids circular dep. Second contacts don't duplicate. Comments still don't flip. Same behavior as the earlier CRM-drawer fix (2026-07-29) — both entry points now consistent. Needs production redeploy.
+
+## Job profit input + instant commission recompute — 2026-08-07 — DONE (curl both paths + UI screenshot)
+- User report: WON lead with accepted $2,100 quote showed commission $0.00 CALCULATING. Root cause: Cat C (Trades & Projects) pools from **job_profit**, which nothing in the CRM flow ever set (quote-accept sets job_value only); plus editing job_profit via legacy lead edit never recomputed the existing commission.
+- `va_commission.py`: new `recompute_commission_for_lead(lead)` — refreshes existing non-frozen pool commission preserving its status.
+- `routes/pm.py` lead PATCH: job_value/job_profit changes now trigger recompute.
+- `routes/crm.py`: new admin-only `PATCH /api/crm/leads/{id}/economics` {job_value, job_profit} → update + activity log + recompute (creates commission if missing and lead is won/booked/completed/paid). Verified: profit 800 → pool $96/agent $72; edit to 1000 → $120/$90.
+- `CrmLeadDrawer.jsx`: admin-only "Job economics & commission" box (crm-econ-value/profit/save) with amber missing-profit warning + green recompute result. `LeadDetail.jsx`: commission card shows hint when pool base is $0 explaining where to enter profit.
+- **DEPLOY NOTE**: user's Aug 7 deploy failed ("Unterminated string constant CrmLeadDrawer.jsx:499") because the build snapshotted MID-EDIT. File now parses + webpack compiles clean (verified). Redeploy will succeed. Tool-write partial-persistence recurred (3rd time) — always grep-verify frontend edits.

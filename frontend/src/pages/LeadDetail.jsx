@@ -619,6 +619,13 @@ export default function LeadDetail({ scope = "admin" }) {
               {commission.calc_notes && (
                 <p className="mt-1 text-[11px] text-[#9CA3AF]" data-testid="commission-calc-notes">{commission.calc_notes}</p>
               )}
+              {commission.engine === "pool_v2" && !Number(commission.base_amount) && commission.status === "calculating" && (
+                <div className="mt-2 border border-[#FDE68A] bg-[#FFFBEB] p-2 text-[11px] text-[#92400E]" data-testid="commission-profit-hint">
+                  This category pools from <b>job profit</b>, which hasn&apos;t been entered yet — that&apos;s why
+                  everything shows $0.00. Add it under <b>Edit lead → Job profit</b> below (or in the CRM drawer)
+                  and the commission recalculates instantly.
+                </div>
+              )}
               {commission.notes && (
                 <p className="mt-2 text-xs text-[#4B5563]">{commission.notes}</p>
               )}

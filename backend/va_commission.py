@@ -864,6 +864,21 @@ async def _ensure_commission_for_lead(lead: dict, target_status: str = "calculat
     return {k: v for k, v in doc.items() if k != "_id"}
 
 
+async def recompute_commission_for_lead(lead: dict) -> Optional[dict]:
+    """Refresh an existing (non-frozen) pool commission after job economics
+    change — preserves its current lifecycle status."""
+    existing = await db.commissions.find_one(
+        {"lead_id": lead["lead_id"], "kind": {"$nin": ["team_override", "ops_share"]}}
+    )
+    if not existing:
+        return None
+    if existing.get("status") in _FROZEN_STATUSES:
+        return {k: v for k, v in existing.items() if k != "_id"}
+    return await _ensure_commission_for_lead(
+        lead, target_status=existing.get("status") or "calculating"
+    )
+
+
 # ---------------------------------------------------------------------------
 # CRM helpers — follow-ups / contact log / comments (shared by pm.py + va.py)
 # ---------------------------------------------------------------------------

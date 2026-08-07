@@ -327,6 +327,10 @@ async def pm_edit_lead(
         detail={"changes": changes, "reason": payload.reason},
     )
     fresh = await db.va_leads.find_one({"lead_id": lead_id})
+    # Economics changed → recompute the live commission immediately.
+    if "job_value" in changes or "job_profit" in changes:
+        from va_commission import recompute_commission_for_lead
+        await recompute_commission_for_lead(fresh)
     return _serialize_lead(fresh)
 
 

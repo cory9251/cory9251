@@ -48,6 +48,8 @@ export default function CrmLeadDrawer({ leadId, role, isOwner, vas = [], onClose
   const [actDetail, setActDetail] = useState("");
   const [quoteAmount, setQuoteAmount] = useState("");
   const [quoteDesc, setQuoteDesc] = useState("");
+  const [econ, setEcon] = useState({ job_value: "", job_profit: "" });
+  const [econNote, setEconNote] = useState(null);
 
   const load = async () => {
     try {
@@ -58,6 +60,10 @@ export default function CrmLeadDrawer({ leadId, role, isOwner, vas = [], onClose
         est_value: data.lead.est_value ?? "",
         prospect_address: data.lead.prospect_address || "",
         service_type: data.lead.service_type || "unknown",
+      });
+      setEcon({
+        job_value: data.lead.job_value ?? "",
+        job_profit: data.lead.job_profit ?? "",
       });
     } catch (e) {
       setErr(getErr(e));
@@ -78,6 +84,22 @@ export default function CrmLeadDrawer({ leadId, role, isOwner, vas = [], onClose
         next_action_date: nextAction || null,
       });
       toast.success("Lead updated");
+      await load();
+      onChanged?.();
+    } catch (e) { toast.error(getErr(e)); } finally { setBusy(false); }
+  };
+
+  const saveEconomics = async () => {
+    setBusy(true);
+    try {
+      const { data } = await api.patch(`/crm/leads/${leadId}/economics`, {
+        job_value: econ.job_value === "" ? null : Number(econ.job_value),
+        job_profit: econ.job_profit === "" ? null : Number(econ.job_profit),
+      });
+      setEconNote(data.commission);
+      toast.success(data.commission
+        ? `Commission recalculated — pool $${Number(data.commission.pool_amount || 0).toFixed(2)}, agent $${Number(data.commission.amount || 0).toFixed(2)}`
+        : "Economics saved");
       await load();
       onChanged?.();
     } catch (e) { toast.error(getErr(e)); } finally { setBusy(false); }
@@ -284,6 +306,42 @@ export default function CrmLeadDrawer({ leadId, role, isOwner, vas = [], onClose
                     </select>
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* Job economics (admin) — pool base for commissions */}
+            {isAdmin && (
+              <div className="border border-[#E5E7EB] p-3" data-testid="crm-economics-section">
+                <div className="font-mono-label mb-2">Job economics &amp; commission</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-[#6B7280]">
+                    Job value (revenue) $
+                    <input type="number" min="0" data-testid="crm-econ-value" value={econ.job_value}
+                      onChange={(e) => setEcon({ ...econ, job_value: e.target.value })}
+                      className="mt-1 h-9 w-full border border-[#030712] px-2 text-sm font-normal normal-case tracking-normal" />
+                  </label>
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-[#6B7280]">
+                    Job profit $ (pool base)
+                    <input type="number" min="0" data-testid="crm-econ-profit" value={econ.job_profit}
+                      onChange={(e) => setEcon({ ...econ, job_profit: e.target.value })}
+                      className="mt-1 h-9 w-full border border-[#030712] px-2 text-sm font-normal normal-case tracking-normal" />
+                  </label>
+                </div>
+                {lead.job_profit == null && (
+                  <div className="mt-2 border border-[#FDE68A] bg-[#FFFBEB] p-2 text-[11px] text-[#92400E]" data-testid="crm-econ-warning">
+                    Job profit is missing — Trades &amp; Projects commissions pool from <b>profit</b>, so the
+                    calculation stays at $0.00 until you enter it here.
+                  </div>
+                )}
+                {econNote && (
+                  <div className="mt-2 border border-[#A7F3D0] bg-[#ECFDF5] p-2 text-[11px] text-[#065F46]" data-testid="crm-econ-result">
+                    {econNote.calc_notes}
+                  </div>
+                )}
+                <button onClick={saveEconomics} disabled={busy} data-testid="crm-econ-save"
+                  className="mt-2 h-9 bg-[#030712] px-4 text-xs font-semibold text-white hover:bg-[#1F2937]">
+                  Save &amp; recalculate commission
+                </button>
               </div>
             )}
 
