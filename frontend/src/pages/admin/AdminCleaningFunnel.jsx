@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { api, getErr } from "@/lib/api";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Trash, Plus, ArrowSquareOut, CheckCircle } from "@phosphor-icons/react";
+import { Trash, Plus, ArrowSquareOut, CheckCircle, ArrowUp, ArrowDown, UploadSimple } from "@phosphor-icons/react";
 
 const Card = ({ title, children }) => (
   <div className="border border-[#E5E7EB] bg-white p-5">
@@ -25,6 +25,9 @@ export default function AdminCleaningFunnel() {
   const [data, setData] = useState(null);
   const [c, setC] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [gallery, setGallery] = useState([]);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef(null);
 
   const load = async () => {
     try {
@@ -35,7 +38,70 @@ export default function AdminCleaningFunnel() {
       toast.error(getErr(e));
     }
   };
-  useEffect(() => { load(); }, []);
+  const loadGallery = async () => {
+    try {
+      const { data: g } = await api.get("/cleaning/admin/gallery");
+      setGallery(g.photos || []);
+    } catch (e) {
+      toast.error(getErr(e));
+    }
+  };
+  useEffect(() => { load(); loadGallery(); }, []);
+
+  const uploadPhotos = async (files) => {
+    if (!files || !files.length) return;
+    setUploading(true);
+    let ok = 0, fail = 0;
+    for (const f of Array.from(files)) {
+      const fd = new FormData();
+      fd.append("file", f);
+      fd.append("alt", f.name.replace(/\.[^.]+$/, "").slice(0, 200));
+      try {
+        await api.post("/cleaning/admin/gallery", fd, { headers: { "Content-Type": "multipart/form-data" } });
+        ok += 1;
+      } catch (e) {
+        fail += 1;
+        toast.error(`${f.name}: ${getErr(e)}`);
+      }
+    }
+    if (ok) toast.success(`Uploaded ${ok} photo${ok > 1 ? "s" : ""} — auto-resized and live on /cleaning.`);
+    if (fileRef.current) fileRef.current.value = "";
+    await loadGallery();
+    setUploading(false);
+  };
+
+  const deletePhoto = async (photo_id) => {
+    if (!window.confirm("Remove this photo from the cleaning page?")) return;
+    try {
+      await api.delete(`/cleaning/admin/gallery/${photo_id}`);
+      toast.success("Photo removed.");
+      loadGallery();
+    } catch (e) {
+      toast.error(getErr(e));
+    }
+  };
+
+  const updateAlt = async (photo_id, alt) => {
+    try {
+      await api.put(`/cleaning/admin/gallery/${photo_id}`, { alt });
+    } catch (e) {
+      toast.error(getErr(e));
+    }
+  };
+
+  const movePhoto = async (idx, dir) => {
+    const next = [...gallery];
+    const j = idx + dir;
+    if (j < 0 || j >= next.length) return;
+    [next[idx], next[j]] = [next[j], next[idx]];
+    setGallery(next);
+    try {
+      await api.post("/cleaning/admin/gallery/reorder", { order: next.map((p) => p.photo_id) });
+    } catch (e) {
+      toast.error(getErr(e));
+      loadGallery();
+    }
+  };
 
   const save = async () => {
     setSaving(true);
@@ -150,6 +216,89 @@ export default function AdminCleaningFunnel() {
             <Plus size={14} /> Add review
           </Button>
           <div className="mt-2 text-[11px] text-[#4B5563]">The social-proof section stays hidden on the page until at least one review is added.</div>
+        </Card>
+
+        <Card title={`Photo gallery (${gallery.length})`}>
+          <p className="text-sm text-[#4B5563]">
+            Upload any photo — phone, camera, screenshot. Every upload is auto-resized and cropped to a uniform 4:3 tile so it fits the cleaning page perfectly. Drag to reorder using the arrows. Changes are live instantly.
+          </p>
+          <div className="mt-3">
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={(e) => uploadPhotos(e.target.files)}
+              data-testid="cl-gallery-file-input"
+            />
+            <Button
+              onClick={() => fileRef.current && fileRef.current.click()}
+              disabled={uploading}
+              data-testid="cl-gallery-upload-btn"
+            >
+              <UploadSimple size={14} /> {uploading ? "Uploading…" : "Upload photos"}
+            </Button>
+            <span className="ml-2 text-[11px] text-[#4B5563]">JPG / PNG / HEIC · up to 15 MB each</span>
+          </div>
+          {!gallery.length && (
+            <div className="mt-4 border border-dashed border-[#E5E7EB] p-4 text-xs text-[#4B5563]" data-testid="cl-gallery-empty">
+              No custom photos yet — the cleaning page is showing the default sample gallery. Upload your own to replace them.
+            </div>
+          )}
+          {!!gallery.length && (
+            <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
+              {gallery.map((p, i) => (
+                <div key={p.photo_id} className="border border-[#E5E7EB] bg-white p-2" data-testid={`cl-gallery-tile-${p.photo_id}`}>
+                  <div className="relative">
+                    <img
+                      src={`${(process.env.REACT_APP_BACKEND_URL || "")}/api/cleaning/gallery/${p.photo_id}.jpg`}
+                      alt={p.alt}
+                      className="aspect-[4/3] w-full object-cover"
+                      loading="lazy"
+                    />
+                  </div>
+                  <Input
+                    className="mt-2 text-xs"
+                    defaultValue={p.alt}
+                    placeholder="Alt text (for SEO / accessibility)"
+                    onBlur={(e) => e.target.value !== p.alt && updateAlt(p.photo_id, e.target.value)}
+                    data-testid={`cl-gallery-alt-${p.photo_id}`}
+                  />
+                  <div className="mt-2 flex items-center justify-between">
+                    <div className="flex gap-1">
+                      <button
+                        className="border border-[#E5E7EB] p-1 disabled:opacity-40"
+                        onClick={() => movePhoto(i, -1)}
+                        disabled={i === 0}
+                        title="Move up"
+                        data-testid={`cl-gallery-up-${p.photo_id}`}
+                      >
+                        <ArrowUp size={13} />
+                      </button>
+                      <button
+                        className="border border-[#E5E7EB] p-1 disabled:opacity-40"
+                        onClick={() => movePhoto(i, 1)}
+                        disabled={i === gallery.length - 1}
+                        title="Move down"
+                        data-testid={`cl-gallery-down-${p.photo_id}`}
+                      >
+                        <ArrowDown size={13} />
+                      </button>
+                    </div>
+                    <button
+                      className="text-[#EF4444]"
+                      onClick={() => deletePhoto(p.photo_id)}
+                      title="Remove"
+                      data-testid={`cl-gallery-delete-${p.photo_id}`}
+                    >
+                      <Trash size={16} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </Card>
 
         <Card title="Save">

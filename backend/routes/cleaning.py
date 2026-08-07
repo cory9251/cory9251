@@ -8,13 +8,16 @@ COMPLIANCE: funnel clients get EMAIL ONLY — the Twilio A2P campaign is scoped
 to VAs/contractors, never funnel clients. No SMS anywhere in this module.
 """
 import asyncio
+import io
 import re
 import uuid
 from datetime import datetime, timezone, timedelta
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, File, Form
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
+from PIL import Image, ImageOps
 
 from config import db, logger
 from auth_deps import require_admin
@@ -614,3 +617,144 @@ async def cleaning_mark_complete(quote_id: str, admin: dict = Depends(require_ad
 @router.post("/admin/followups/run")
 async def cleaning_followups_run(admin: dict = Depends(require_admin)):
     return await run_cleaning_followups()
+
+
+
+# ---------------------------------------------------------------------------
+# Gallery — admin upload / manage, public read
+# ---------------------------------------------------------------------------
+# Photos are stored as JPEG bytes in Mongo (collection: cleaning_gallery) so
+# they persist across production redeploys. Uploads are auto-resized and
+# cropped to a uniform 4:3 aspect ratio so every tile on the cleaning page
+# fits perfectly regardless of the source image.
+GALLERY_TARGET_W = 1600
+GALLERY_TARGET_H = 1200  # 4:3 landscape — matches the object-fit tiles
+GALLERY_MAX_BYTES = 15 * 1024 * 1024  # 15 MB source limit
+GALLERY_ALLOWED_MIME = {"image/jpeg", "image/jpg", "image/png", "image/webp", "image/heic", "image/heif"}
+
+
+def _resize_and_crop(raw: bytes) -> bytes:
+    """Load any orientation, auto-rotate via EXIF, cover-crop to 4:3, output JPEG."""
+    with Image.open(io.BytesIO(raw)) as im:
+        im = ImageOps.exif_transpose(im)
+        if im.mode not in ("RGB", "L"):
+            im = im.convert("RGB")
+        # Cover-fit crop to the target aspect ratio (no distortion, no letterboxing).
+        im = ImageOps.fit(im, (GALLERY_TARGET_W, GALLERY_TARGET_H),
+                          method=Image.LANCZOS, centering=(0.5, 0.5))
+        buf = io.BytesIO()
+        im.save(buf, format="JPEG", quality=85, optimize=True, progressive=True)
+        return buf.getvalue()
+
+
+@router.get("/gallery")
+async def cleaning_gallery_list():
+    """Public — list of gallery photos for the marketing page (no bytes)."""
+    photos = await db.cleaning_gallery.find(
+        {}, {"_id": 0, "photo_id": 1, "alt": 1, "order": 1}
+    ).sort([("order", 1), ("created_at", 1)]).to_list(100)
+    return {"photos": photos}
+
+
+@router.get("/gallery/{photo_id}.jpg")
+async def cleaning_gallery_image(photo_id: str):
+    """Public — stream the resized JPEG."""
+    doc = await db.cleaning_gallery.find_one({"photo_id": photo_id}, {"data": 1})
+    if not doc or not doc.get("data"):
+        raise HTTPException(404, "Photo not found")
+    return Response(
+        content=doc["data"],
+        media_type="image/jpeg",
+        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+    )
+
+
+@router.get("/admin/gallery")
+async def cleaning_admin_gallery(admin: dict = Depends(require_admin)):
+    photos = await db.cleaning_gallery.find(
+        {}, {"_id": 0, "photo_id": 1, "alt": 1, "order": 1, "created_at": 1,
+             "width": 1, "height": 1, "size_bytes": 1}
+    ).sort([("order", 1), ("created_at", 1)]).to_list(200)
+    return {"photos": photos}
+
+
+@router.post("/admin/gallery")
+async def cleaning_admin_gallery_upload(
+    file: UploadFile = File(...),
+    alt: str = Form(default=""),
+    admin: dict = Depends(require_admin),
+):
+    if file.content_type not in GALLERY_ALLOWED_MIME:
+        raise HTTPException(400, f"Unsupported image type: {file.content_type or 'unknown'}")
+    raw = await file.read()
+    if not raw:
+        raise HTTPException(400, "Empty file")
+    if len(raw) > GALLERY_MAX_BYTES:
+        raise HTTPException(413, f"Image too large — keep it under {GALLERY_MAX_BYTES // (1024*1024)} MB")
+    try:
+        jpeg = await asyncio.to_thread(_resize_and_crop, raw)
+    except Exception as e:
+        logger.error(f"cleaning gallery resize failed: {e}")
+        raise HTTPException(400, "Could not process this image — try a different file.")
+
+    max_order = 0
+    async for row in db.cleaning_gallery.aggregate([{"$group": {"_id": None, "m": {"$max": "$order"}}}]):
+        max_order = int(row.get("m") or 0)
+    photo_id = f"clp_{uuid.uuid4().hex[:12]}"
+    doc = {
+        "photo_id": photo_id,
+        "data": jpeg,
+        "mime": "image/jpeg",
+        "width": GALLERY_TARGET_W,
+        "height": GALLERY_TARGET_H,
+        "size_bytes": len(jpeg),
+        "alt": (alt or "").strip()[:200] or "HCOB cleaning job photo",
+        "order": max_order + 1,
+        "created_at": _now_iso(),
+    }
+    await db.cleaning_gallery.insert_one(doc)
+    return {"ok": True, "photo": {k: doc[k] for k in ("photo_id", "alt", "order", "width",
+                                                       "height", "size_bytes", "created_at")}}
+
+
+class GalleryUpdateIn(BaseModel):
+    alt: Optional[str] = Field(default=None, max_length=200)
+    order: Optional[int] = Field(default=None, ge=0, le=10000)
+
+
+@router.put("/admin/gallery/{photo_id}")
+async def cleaning_admin_gallery_update(
+    photo_id: str, payload: GalleryUpdateIn, admin: dict = Depends(require_admin)
+):
+    updates = {}
+    if payload.alt is not None:
+        updates["alt"] = payload.alt.strip()[:200] or "HCOB cleaning job photo"
+    if payload.order is not None:
+        updates["order"] = int(payload.order)
+    if not updates:
+        return {"ok": True}
+    res = await db.cleaning_gallery.update_one({"photo_id": photo_id}, {"$set": updates})
+    if not res.matched_count:
+        raise HTTPException(404, "Photo not found")
+    return {"ok": True}
+
+
+class GalleryReorderIn(BaseModel):
+    order: List[str]  # photo_ids in the desired order
+
+
+@router.post("/admin/gallery/reorder")
+async def cleaning_admin_gallery_reorder(
+    payload: GalleryReorderIn, admin: dict = Depends(require_admin)
+):
+    for i, pid in enumerate(payload.order):
+        await db.cleaning_gallery.update_one({"photo_id": pid}, {"$set": {"order": i + 1}})
+    return {"ok": True}
+
+
+@router.delete("/admin/gallery/{photo_id}")
+async def cleaning_admin_gallery_delete(photo_id: str, admin: dict = Depends(require_admin)):
+    res = await db.cleaning_gallery.delete_one({"photo_id": photo_id})
+    if not res.deleted_count:
+        raise HTTPException(404, "Photo not found")
+    return {"ok": True}

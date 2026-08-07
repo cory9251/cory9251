@@ -2434,3 +2434,13 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - `routes/crm.py`: new admin-only `PATCH /api/crm/leads/{id}/economics` {job_value, job_profit} → update + activity log + recompute (creates commission if missing and lead is won/booked/completed/paid). Verified: profit 800 → pool $96/agent $72; edit to 1000 → $120/$90.
 - `CrmLeadDrawer.jsx`: admin-only "Job economics & commission" box (crm-econ-value/profit/save) with amber missing-profit warning + green recompute result. `LeadDetail.jsx`: commission card shows hint when pool base is $0 explaining where to enter profit.
 - **DEPLOY NOTE**: user's Aug 7 deploy failed ("Unterminated string constant CrmLeadDrawer.jsx:499") because the build snapshotted MID-EDIT. File now parses + webpack compiles clean (verified). Redeploy will succeed. Tool-write partial-persistence recurred (3rd time) — always grep-verify frontend edits.
+
+## Cleaning page — admin-managed photo gallery — 2026-08-07 — DONE (curl-verified + UI screenshot)
+- User request: "I need to be able to edit and upload new photos as I please, but I always want them to resize so they all fit perfectly to the cleaning page."
+- Backend (`routes/cleaning.py`): new `cleaning_gallery` collection storing JPEGs in Mongo (persistent across production redeploys, no dependency on `frontend/public/` disk).
+  - `POST /api/cleaning/admin/gallery` (multipart) — PIL loads any orientation, `ImageOps.exif_transpose` auto-rotates, `ImageOps.fit` cover-crops to uniform 1600×1200 (4:3) @ JPEG q85 → every tile visually consistent on the cleaning page. 15 MB source cap; accepts JPG/PNG/WEBP/HEIC/HEIF.
+  - `GET /api/cleaning/gallery` (public), `GET /api/cleaning/gallery/{id}.jpg` (public, `Cache-Control: immutable`), `GET/PUT/DELETE /api/cleaning/admin/gallery[/{id}]`, `POST /api/cleaning/admin/gallery/reorder` (admin-only).
+- Frontend:
+  - `public/cleaning/index.html` — on load fetches `/api/cleaning/gallery`; if any photos exist, replaces the static fallback tiles (g1-g5.jpg still ship for zero-state / no-JS crawlers). Lightbox re-binds after swap.
+  - `AdminCleaningFunnel.jsx` — new "Photo gallery" card with multi-select upload, aspect-consistent thumbnails, per-photo alt-text edit (blur-save), up/down reorder, delete with confirm. Uploads land live on the funnel immediately.
+- Verified: uploaded g1.jpg → returned photo doc with 1600×1200/284KB; fetched jpg confirmed 1600×1200 RGB; delete round-trip clean.

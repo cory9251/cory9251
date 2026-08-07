@@ -522,14 +522,35 @@
 
     $("cross-cta").addEventListener("click", function () { track("cross_sell_click"); });
 
-    // Gallery lightbox
-    document.querySelectorAll("#gal img").forEach(function (im) {
-      im.addEventListener("click", function () {
-        $("lb-img").src = im.src; $("lb-img").alt = im.alt;
-        $("lightbox").classList.add("open");
+    // Gallery lightbox — bind (or re-bind) click handlers on gallery images.
+    function bindGallery() {
+      document.querySelectorAll("#gal img").forEach(function (im) {
+        if (im._bound) return;
+        im._bound = true;
+        im.addEventListener("click", function () {
+          $("lb-img").src = im.src; $("lb-img").alt = im.alt;
+          $("lightbox").classList.add("open");
+        });
       });
-    });
+    }
+    bindGallery();
     $("lightbox").addEventListener("click", function () { $("lightbox").classList.remove("open"); });
+
+    // Pull the admin-managed photo gallery (replaces the static fallback tiles if any exist).
+    fetch("/api/cleaning/gallery").then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
+      if (!g || !g.photos || !g.photos.length) return;
+      var gal = $("gal");
+      gal.innerHTML = "";
+      g.photos.forEach(function (p, i) {
+        var im = document.createElement("img");
+        im.src = "/api/cleaning/gallery/" + p.photo_id + ".jpg";
+        im.alt = p.alt || "HCOB cleaning job photo";
+        im.loading = "lazy";
+        im.setAttribute("data-testid", "cl-gal-" + (i + 1));
+        gal.appendChild(im);
+      });
+      bindGallery();
+    }).catch(function () {});
 
     $("cb-submit").addEventListener("click", function () {
       var err = $("cb-err"); err.classList.add("hide");
