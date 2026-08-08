@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { api, getErr } from "@/lib/api";
 import { toast } from "sonner";
 import { X, Clock, Phone, ChatText, EnvelopeSimple, NotePencil, MapPin } from "@phosphor-icons/react";
+import AiReplyDrafter from "@/components/crm/AiReplyDrafter";
 import {
   CRM_STAGES, STAGE_MAP, ADMIN_ONLY_STAGES, LOSS_REASONS,
   SERVICE_TYPES, serviceLabel, sourceLabel,
@@ -484,6 +485,12 @@ export default function CrmLeadDrawer({ leadId, role, isOwner, vas = [], onClose
                 )}
               </div>
             </div>
+
+            {/* AI-drafted quick replies (Claude / Gemini / ChatGPT) */}
+            <AiReplyDrafter
+              leadId={leadId}
+              phone={lead.prospect_phone}
+            />
 
             {/* Stage history */}
             <div className="border border-[#E5E7EB] p-3" data-testid="crm-stage-history">

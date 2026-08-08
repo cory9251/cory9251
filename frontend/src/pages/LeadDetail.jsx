@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import MessageUserButton from "@/components/messages/MessageUserButton";
+import AiReplyDrafter from "@/components/crm/AiReplyDrafter";
 import { SERVICE_TYPES, DIGITAL_SERVICE_TYPES, PROPERTY_SIZES, LEAD_SOURCES, serviceTypeLabel, leadSourceLabel, isDigitalService } from "@/lib/leadOptions";
 
 /**
@@ -513,6 +514,14 @@ export default function LeadDetail({ scope = "admin" }) {
 
           {/* CRM: contact log + comments */}
           {!lead.deleted_at && <CrmActions apiBase={apiBase} onDone={load} />}
+
+          {/* AI-drafted quick replies (Claude / Gemini / ChatGPT) */}
+          {!lead.deleted_at && (
+            <AiReplyDrafter
+              leadId={lead.lead_id}
+              phone={lead.prospect_phone}
+            />
+          )}
 
           {/* Activity timeline */}
           <section className="border border-[#E5E7EB] bg-white">

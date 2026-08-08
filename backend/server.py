@@ -1397,6 +1397,8 @@ from routes.buildday import router as buildday_router  # noqa: E402
 api.include_router(buildday_router)
 from routes.cleaning import router as cleaning_router  # noqa: E402
 api.include_router(cleaning_router)
+from routes.crm_ai_replies import router as crm_ai_replies_router  # noqa: E402
+api.include_router(crm_ai_replies_router)
 api.include_router(vp_applications_router)
 from routes.partner import router as partner_router  # noqa: E402
 api.include_router(partner_router)
