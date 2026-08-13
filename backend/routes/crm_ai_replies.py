@@ -126,9 +126,21 @@ async def _one_draft(label: str, provider: str, model: str,
         return {"label": label, "model": model, "ok": False,
                 "error": f"timed out after {int(CALL_TIMEOUT)}s"}
     except Exception as e:  # noqa: BLE001
-        logger.warning(f"AI reply draft ({label}/{model}) failed: {e}")
-        return {"label": label, "model": model, "ok": False,
-                "error": str(e)[:200] or "provider error"}
+        raw = str(e)
+        logger.warning(f"AI reply draft ({label}/{model}) failed: {raw}")
+        low = raw.lower()
+        if "budget has been exceeded" in low or "budget exceeded" in low:
+            friendly = ("AI credits exhausted — top up your Emergent Universal Key "
+                        "(Profile → Manage plan → Universal Key → Add Balance).")
+        elif "rate limit" in low or "429" in low:
+            friendly = "Provider rate-limited — try again in a few seconds."
+        elif "invalid api key" in low or "unauthorized" in low or "401" in low:
+            friendly = "AI key rejected by the provider — check your Universal Key config."
+        elif "timeout" in low or "timed out" in low:
+            friendly = "Provider took too long to respond — try again."
+        else:
+            friendly = "Provider error — try again in a minute."
+        return {"label": label, "model": model, "ok": False, "error": friendly}
 
 
 class ReplyIn(BaseModel):
