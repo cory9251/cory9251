@@ -2461,3 +2461,12 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - Install prompt UI: `<InstallAppBanner/>` in `WorkerLayout.jsx` — captures Chrome/Android `beforeinstallprompt` and shows a big "Install" button; on iOS Safari (no native prompt) surfaces a 3-step "Share → Add to Home Screen" modal. Dismiss stores `hcob_worker_install_dismissed_at` in localStorage with a 14-day cooldown. `usePwaInstall` hook detects `display-mode: standalone` and `navigator.standalone` so installed users never see the banner again.
 - Verified in preview: SW registered `{scope: /crew, active: true}`, manifest fetches 200, install banner renders when `beforeinstallprompt` fires.
 - **NEXT (Capacitor phase 2)**: wrap this same React app in a native iOS/Android shell for App Store + Play Store distribution once workers actually use the PWA.
+
+## Announcement + blast CTA now deep-links to worker portal — 2026-09-10 — DONE (pytest 3/3)
+- User report: "When I send announcements, or other email, typically the button at the bottom takes them to HCOBNETWORK.COM. It should take all workers only to /crew."
+- Root cause: `routes/announcements.py` built one email body with `cta_url = _public_base()` (site root) and blasted it to every audience. Same for the SMS "More: {url}" trailer and the push `url: "/"`. Admin email-blasts (`routes/admin_blasts.py`) also let an empty or `/` cta_path fall through to the homepage even though `_build_audience` only ever targets workers.
+- Fix:
+  - `announcements.py` — recipient projection now includes `role`; the fanout is split per role, worker recipients get CTA/sms/push URLs pointing at `/crew`, VAs at `/va`. Both sub-fanouts share one `blast_log_id` so counts still aggregate.
+  - `admin_blasts.py` — since every blast recipient is a worker (audience is filtered through `_filter_workers`), a `cta_label` with an empty or `/` `cta_path` is now coerced to `/crew` before building the absolute URL.
+- Regression pytest: `/app/backend/tests/test_iter87_worker_cta_routing.py` — 3 cases (worker-only announcement → /crew, mixed audience → per-role split with /crew + /va, admin blast default coercion to /crew, explicit deep-links preserved).
+- **Redeploy required** for hcobnetwork.com to send the fixed emails.

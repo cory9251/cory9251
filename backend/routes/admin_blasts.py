@@ -423,6 +423,16 @@ async def send_blast(payload: BlastSendIn, admin: dict = Depends(require_admin))
     if payload.cta_path and not payload.cta_path.startswith("/"):
         raise HTTPException(400, "cta_path must start with '/'")
 
+    # Every recipient of an admin email blast is a worker — audience is
+    # scoped through `_filter_workers`. So any CTA that would otherwise land
+    # on the marketing homepage is coerced into the worker portal, which is
+    # what the admin actually meant. Empty/omitted cta_path with a cta_label
+    # gets the same treatment so the button never sends a worker to the
+    # public homepage where they can't do anything.
+    _raw_path = (payload.cta_path or "").strip()
+    if payload.cta_label and (not _raw_path or _raw_path == "/"):
+        _raw_path = "/crew"
+
     channels = [c for c in (payload.channels or ["email"]) if c in ("email", "sms")]
     if not channels:
         raise HTTPException(400, "Pick at least one channel (email or sms).")
@@ -431,8 +441,8 @@ async def send_blast(payload: BlastSendIn, admin: dict = Depends(require_admin))
 
     # Always render an absolute URL for the CTA so the email button works.
     cta_url = (
-        f"{_public_base().rstrip('/')}{payload.cta_path}"
-        if payload.cta_path
+        f"{_public_base().rstrip('/')}{_raw_path}"
+        if _raw_path
         else None
     )
 

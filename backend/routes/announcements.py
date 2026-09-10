@@ -47,7 +47,7 @@ async def create_announcement(payload: AnnouncementIn, admin: dict = Depends(req
 
     recipients = await db.users.find(
         {"role": {"$in": audience}},
-        {"_id": 0, "user_id": 1, "name": 1, "email": 1, "phone": 1},
+        {"_id": 0, "user_id": 1, "name": 1, "email": 1, "phone": 1, "role": 1},
     ).to_list(5000)
 
     announcement_id = f"ann_{uuid.uuid4().hex[:12]}"
@@ -73,24 +73,36 @@ async def create_announcement(payload: AnnouncementIn, admin: dict = Depends(req
     blast_id = None
     external = [c for c in channels if c in ("email", "sms", "push")]
     if external and recipients:
-        base = _public_base()
+        base = _public_base().rstrip("/")
+        # Each portal has its own deep-link: workers land on /crew (their
+        # installable PWA), VAs land on /va. Anything else (or missing role)
+        # falls through to the root so the login page can route them.
+        PORTAL_BY_ROLE = {"worker": "/crew", "va": "/va"}
         subject = f"HCOB Announcement: {payload.title}"
-        html = _email_layout(
-            payload.title,
-            _body_html(payload.body),
-            cta_label="Open HCOB Network",
-            cta_url=base,
-        )
-        sms_body = f"HCOB announcement — {payload.title}: {payload.body[:130]}" + (
-            "…" if len(payload.body) > 130 else ""
-        ) + f" More: {base}"
-        push_payload = {
-            "title": f"📢 {payload.title}",
-            "body": payload.body[:120],
-            "tag": f"announcement-{announcement_id}",
-            "url": "/",
-            "kind": "announcement",
-        }
+
+        def _render_for_role(role: str) -> tuple[str, str, dict]:
+            portal_path = PORTAL_BY_ROLE.get(role, "")
+            portal_url = f"{base}{portal_path}" if portal_path else base
+            html = _email_layout(
+                payload.title,
+                _body_html(payload.body),
+                cta_label="Open HCOB Network",
+                cta_url=portal_url,
+            )
+            sms_body = (
+                f"HCOB announcement — {payload.title}: "
+                f"{payload.body[:130]}" + ("…" if len(payload.body) > 130 else "")
+                + f" More: {portal_url}"
+            )
+            push_payload = {
+                "title": f"📢 {payload.title}",
+                "body": payload.body[:120],
+                "tag": f"announcement-{announcement_id}",
+                "url": portal_path or "/",
+                "kind": "announcement",
+            }
+            return html, sms_body, push_payload
+
         blast_id = await _log_blast(
             kind="announcement",
             gig_id=None,
@@ -104,15 +116,24 @@ async def create_announcement(payload: AnnouncementIn, admin: dict = Depends(req
             sent_by_name=admin.get("name"),
             extra={"announcement_id": announcement_id, "audience": audience},
         )
-        asyncio.create_task(fanout_blast_channels(
-            workers=recipients,
-            channels=external,
-            subject=subject,
-            html=html,
-            sms_body=sms_body,
-            push_payload=push_payload,
-            blast_log_id=blast_id,
-        ))
+
+        # Fan out per role so each recipient's CTA + push deep-link matches
+        # the portal they actually use. All sub-sends share the same
+        # blast_log_id so counts aggregate correctly on the admin dashboard.
+        for role in audience:
+            role_recipients = [r for r in recipients if r.get("role") == role]
+            if not role_recipients:
+                continue
+            html, sms_body, push_payload = _render_for_role(role)
+            asyncio.create_task(fanout_blast_channels(
+                workers=role_recipients,
+                channels=external,
+                subject=subject,
+                html=html,
+                sms_body=sms_body,
+                push_payload=push_payload,
+                blast_log_id=blast_id,
+            ))
 
     doc = {
         "announcement_id": announcement_id,
