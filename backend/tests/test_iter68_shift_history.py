@@ -38,7 +38,6 @@ def _seed_completed_shift(sa, worker_id):
     """Create a gig + completed acceptance via sync pymongo so calling
     this twice in the same test process doesn't blow up motor's event
     loop. Returns (gig_id, acceptance_id)."""
-    from datetime import datetime, timedelta, timezone
     from pymongo import MongoClient
 
     mongo_url = os.environ.get("MONGO_URL")

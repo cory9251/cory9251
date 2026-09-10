@@ -1552,7 +1552,7 @@ async def approve_request_as_backup(
         body_html=body_html, gig_id=gig_id,
     )
     logger.info(f"Admin {admin['email']} approved request {acceptance_id} as BACKUP #{backup_order} on gig {gig_id}")
-    return {"ok": True, "backup_order": backup_order, "backups_filled": backups_filled + 1}
+    return {"ok": True, "backup_order": backup_order, "backups_filled": backup_order}
 
 
 @router.post("/gigs/{gig_id}/acceptances/{acceptance_id}/promote")

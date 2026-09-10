@@ -1,0 +1,54 @@
+{
+  "name": "HCOB Worker",
+  "short_name": "HCOB Worker",
+  "description": "Your assignments, clock-in/out, and crew updates in one place.",
+  "id": "/crew",
+  "start_url": "/crew",
+  "scope": "/crew",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#030712",
+  "theme_color": "#030712",
+  "categories": ["business", "productivity"],
+  "lang": "en-US",
+  "icons": [
+    {
+      "src": "/worker-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/worker-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/worker-icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "My Assignments",
+      "short_name": "Assignments",
+      "url": "/crew/my-assignments",
+      "icons": [{ "src": "/worker-icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Feed",
+      "short_name": "Feed",
+      "url": "/crew",
+      "icons": [{ "src": "/worker-icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Messages",
+      "short_name": "Messages",
+      "url": "/crew/messages",
+      "icons": [{ "src": "/worker-icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

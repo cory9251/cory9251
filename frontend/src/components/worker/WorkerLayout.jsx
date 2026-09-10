@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { AnnouncementsPopup } from "@/components/announcements/AnnouncementsPopup";
 import {
@@ -15,6 +15,8 @@ import { useAuth } from "@/context/AuthContext";
 import { useUnreadMessages } from "@/lib/useUnreadMessages";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import NotificationBell from "@/components/NotificationBell";
+import InstallAppBanner from "@/components/pwa/InstallAppBanner";
+import { registerWorkerServiceWorker } from "@/lib/pwaRegister";
 
 // Primary tabs shown in the bottom bar (4 slots)
 const primaryTabs = [
@@ -35,6 +37,13 @@ export default function WorkerLayout() {
   const location = useLocation();
   const { count: messagesUnread } = useUnreadMessages();
   const [moreOpen, setMoreOpen] = useState(false);
+
+  // Register the /crew-scoped service worker + inject the mobile PWA meta
+  // tags so tapping "Install" gives a real standalone app icon on both
+  // Android (Chrome native prompt) and iOS (Share -> Add to Home Screen).
+  useEffect(() => {
+    registerWorkerServiceWorker();
+  }, []);
 
   const onLogout = async () => {
     await logout();
@@ -72,6 +81,7 @@ export default function WorkerLayout() {
         </header>
 
         <main className="flex-1 overflow-y-auto pb-24">
+          <InstallAppBanner />
           <AnnouncementsPopup />
           <Outlet />
         </main>
