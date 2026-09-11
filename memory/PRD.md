@@ -2470,3 +2470,13 @@ Terminal off-ramps: `void`, `self_fulfilled`
   - `admin_blasts.py` — since every blast recipient is a worker (audience is filtered through `_filter_workers`), a `cta_label` with an empty or `/` `cta_path` is now coerced to `/crew` before building the absolute URL.
 - Regression pytest: `/app/backend/tests/test_iter87_worker_cta_routing.py` — 3 cases (worker-only announcement → /crew, mixed audience → per-role split with /crew + /va, admin blast default coercion to /crew, explicit deep-links preserved).
 - **Redeploy required** for hcobnetwork.com to send the fixed emails.
+
+## Deep Cleaning landing page — 2026-09-11 — DONE (pytest 7/7 + screenshot)
+- User request + provided spec doc (`HCOB_Deep_Cleaning_Landing_Page.docx`): dedicated `/deep-cleaning` funnel matching the sales copy, comparison table, room checklist, pricing band, trigger cards, deep-specific FAQ, and Targeted Deep Clean downsell.
+- Static page: `/app/frontend/public/deep-cleaning/index.html`. Single H1, brand-matched aesthetic (terra/bone/forest), mobile-first, LocalBusiness + Service ($200-$410 priceRange) + FAQPage schema. Comparison table stacks per area on mobile → 2-column on ≥720px per spec dev note.
+- Calculator is **hard-locked** to `service_type=deep` with a visible "DEEP CLEAN — 1.6× the routine rate" banner. Baseboards is intentionally omitted from the add-ons array and a reassurance note ("Baseboards are already included") sits directly below the add-on grid so no admin can accidentally re-add it later without seeing that copy.
+- Zero new backend code: page calls the existing `/api/cleaning/{config,quote,book,callback}` endpoints — same admin dashboards, same follow-up automation, same commission engine.
+- Cross-link: main `/cleaning` funnel now has a "see the full checklist" link on the Deep Cleaning service tile pointing to `/deep-cleaning`. Deep-cleaning's Targeted downsell CTA points at `/cleaning?svc=targeted`, which now pre-selects Targeted on load.
+- Regression pytest: `tests/test_iter88_deep_cleaning_page.py` — 7 checks (page shape, single H1, hero copy, canonical URL, FAQPage schema, baseboards not in DEEP_ADDONS, 1BR/2BR/3BR/5BR match published table, 4BR sits inside advertised $200-$410 band).
+- Live curl: 3BR/2BA deep clean = $304 (matches spec table); 5BR/3BA = $408 (matches spec). Screenshot captured, all data-testids present.
+- **Redeploy required** to publish `/deep-cleaning` on hcobnetwork.com.
