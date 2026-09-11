@@ -30,8 +30,8 @@ const FOREST = "#1B2A22";
 const TERRA = "#C84B31";
 const TERRA_DARK = "#A03A24";
 
-const PHONE_DISPLAY = "410-701-0570";
-const PHONE_HREF = "tel:+14107010570";
+const PHONE_DISPLAY = "410-870-9347";
+const PHONE_HREF = "tel:+14108709347";
 
 const CORY_IMG =
   "https://customer-assets.emergentagent.com/job_work-connect-147/artifacts/kg9ewgqo_IMG-20260713-WA0009.jpg";

@@ -122,7 +122,7 @@ def _confirmation_email_html(s: dict) -> str:
         "<p style='margin:0 0 14px'>Pre-registered kids get bag priority. Every station is run by a "
         "real HCOB Network trade professional — birdhouse builds, tool safety, circuits, pipe kazoos, "
         "and the pressure-wash chalk art reveal.</p>"
-        "<p style='margin:0'>Questions? Call 410-701-0570.</p>"
+        "<p style='margin:0'>Questions? Call 410-870-9347.</p>"
     )
 
 
@@ -140,7 +140,7 @@ async def buildday_register(payload: RegistrationIn, request: Request):
     hour_ago = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
     recent = await db.buildday_registrations.count_documents({"ip": ip, "updated_at": {"$gte": hour_ago}})
     if recent >= 10:
-        raise HTTPException(429, "Too many requests. Please try again later or call 410-701-0570.")
+        raise HTTPException(429, "Too many requests. Please try again later or call 410-870-9347.")
 
     now = _now_iso()
     existing = await db.buildday_registrations.find_one({"email": email})
@@ -221,7 +221,7 @@ _SPONSOR_THANKS_HTML = (
     "<h1 style='font-family:Georgia,serif;font-size:30px;margin:14px 0'>Thank you</h1>"
     "<p style='color:#C7D0E2;max-width:440px;margin:0 auto 22px'>We&rsquo;ll reach out within one business day "
     "to confirm your sponsorship and payment details. Need us sooner? Call "
-    "<a href='tel:4107010570' style='color:#EE7623;font-weight:bold;text-decoration:none'>410-701-0570</a>.</p>"
+    "<a href='tel:4108709347' style='color:#EE7623;font-weight:bold;text-decoration:none'>410-870-9347</a>.</p>"
     "<a href='/buildday/sponsor' style='display:inline-block;background:#EE7623;color:#fff;font-weight:bold;"
     "text-decoration:none;padding:14px 26px'>Back to the sponsor page</a></div></body></html>"
 )
@@ -266,7 +266,7 @@ async def buildday_sponsor_inquiry(
     hour_ago = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
     recent = await db.buildday_sponsor_inquiries.count_documents({"ip": ip, "created_at": {"$gte": hour_ago}})
     if recent >= 5:
-        raise HTTPException(429, "Too many requests. Please call 410-701-0570 directly.")
+        raise HTTPException(429, "Too many requests. Please call 410-870-9347 directly.")
 
     now = _now_iso()
     doc = {
@@ -413,7 +413,7 @@ async def _send_location_announcement() -> int:
             f"<p style='margin:0 0 14px;font-size:17px'><strong>{venue}</strong><br>{s['event_time_label']}</p>"
             "<p style='margin:0 0 14px'>Free entry, free stations, and a stocked backpack for pre-registered kids "
             "(while supplies last for walk-ups).</p>"
-            "<p style='margin:0'>See you there! Questions? Call 410-701-0570.</p>"
+            "<p style='margin:0'>See you there! Questions? Call 410-870-9347.</p>"
         )
         html = _email_layout("Location announced — Community Build Day", body,
                              cta_label="Event details", cta_url="https://hcobnetwork.com/buildday")

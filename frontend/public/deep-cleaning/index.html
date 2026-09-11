@@ -17,7 +17,7 @@
   <meta name="twitter:description" content="Baseboards, grout, ceiling fans, cabinet fronts, window tracks. See the full checklist and your price in 30 seconds." />
   <meta name="twitter:image" content="https://hcobnetwork.com/og-default.png" />
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"LocalBusiness","name":"HCOB Network","telephone":"+14107010570","url":"https://hcobnetwork.com/deep-cleaning","areaServed":{"@type":"State","name":"Maryland"},"address":{"@type":"PostalAddress","addressLocality":"Baltimore","addressRegion":"MD","addressCountry":"US"},"makesOffer":{"@type":"Offer","priceRange":"$200-$410","itemOffered":{"@type":"Service","name":"Deep House Cleaning","serviceType":"Deep cleaning, one-time deep clean, targeted deep clean","areaServed":"Maryland"}}}
+  {"@context":"https://schema.org","@type":"LocalBusiness","name":"HCOB Network","telephone":"+14108709347","url":"https://hcobnetwork.com/deep-cleaning","areaServed":{"@type":"State","name":"Maryland"},"address":{"@type":"PostalAddress","addressLocality":"Baltimore","addressRegion":"MD","addressCountry":"US"},"makesOffer":{"@type":"Offer","priceRange":"$200-$410","itemOffered":{"@type":"Service","name":"Deep House Cleaning","serviceType":"Deep cleaning, one-time deep clean, targeted deep clean","areaServed":"Maryland"}}}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -399,7 +399,7 @@
         <div class="grp">
           <div class="lbl">ZIP code</div>
           <input type="text" id="zip" inputmode="numeric" maxlength="5" placeholder="21201" data-testid="dc-zip" />
-          <div class="msg err hide" id="zip-err">We serve Maryland. Enter a valid MD ZIP or call <a class="tel" href="tel:+14107010570">410-701-0570</a>.</div>
+          <div class="msg err hide" id="zip-err">We serve Maryland. Enter a valid MD ZIP or call <a class="tel" href="tel:+14108709347">410-870-9347</a>.</div>
         </div>
 
         <div class="price-bar" id="price-bar">
@@ -493,7 +493,7 @@
         <p>Four questions. Thirty seconds. No obligation, no walkthrough, no waiting on a callback.</p>
         <div style="margin-top:18px"><a href="#calc" class="btn" data-testid="dc-final-cta">Get My Deep Clean Price</a></div>
         <p style="margin-top:22px;font-size:13px">
-          Property manager, multiple units, or a commercial space? Call <a class="tel" href="tel:+14107010570" style="color:#F5CFC3">410-701-0570</a> for a custom quote.
+          Property manager, multiple units, or a commercial space? Call <a class="tel" href="tel:+14108709347" style="color:#F5CFC3">410-870-9347</a> for a custom quote.
         </p>
       </div>
     </div>
@@ -503,7 +503,7 @@
     <div class="wrap">
       HCOB Network · Deep Cleaning · Baltimore, MD ·
       <a href="/cleaning">Back to all cleaning services</a> ·
-      <a href="tel:+14107010570">410-701-0570</a>
+      <a href="tel:+14108709347">410-870-9347</a>
     </div>
   </div>
 
@@ -591,7 +591,7 @@
         renderAll();
         recalc();
       }).catch(function () {
-        $("price-hint").textContent = "Loading failed — call 410-701-0570.";
+        $("price-hint").textContent = "Loading failed — call 410-870-9347.";
       });
 
       // ---- ZIP validation ----
@@ -687,7 +687,7 @@
           })
         }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
           .then(function (r) {
-            if (!r.ok) showMsg("err", "Could not send — please call 410-701-0570.");
+            if (!r.ok) showMsg("err", "Could not send — please call 410-870-9347.");
             else showMsg("ok", "Got it — someone from HCOB will call you shortly.");
           }).catch(function () { showMsg("err", "Network error — please try again."); })
           .finally(function () { $("do-callback").disabled = false; }.bind(this));

@@ -80,7 +80,7 @@ export default function SmsTerms() {
             <strong>410-803-6204</strong> (HCOB Cleaners)
           </li>
           <li>
-            <strong>410-701-0570</strong> (HCOB Network)
+            <strong>410-870-9347</strong> (HCOB Network)
           </li>
           <li>
             <a

@@ -139,7 +139,7 @@ async def cleaning_quote(payload: QuoteIn, request: Request):
     ip = (request.client.host if request.client else "") or "unknown"
     hour_ago_iso = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
     if await db.cleaning_quotes.count_documents({"ip": ip, "created_at": {"$gte": hour_ago_iso}}) >= 20:
-        raise HTTPException(429, "Too many quotes. Please call 410-701-0570 directly.")
+        raise HTTPException(429, "Too many quotes. Please call 410-870-9347 directly.")
     addons = [a for a in payload.addons if a in cfg["addons"]]
     calc = compute_price(cfg, service_type=payload.service_type, bedrooms=payload.bedrooms,
                          full_baths=payload.full_baths, half_baths=payload.half_baths,
@@ -269,7 +269,7 @@ async def cleaning_book(payload: BookIn, request: Request):
     recent = await db.quote_requests.count_documents(
         {"ip": ip, "source": "cleaning_funnel", "created_at": {"$gte": hour_ago}})
     if recent >= 5:
-        raise HTTPException(429, "Too many requests. Please call 410-701-0570 directly.")
+        raise HTTPException(429, "Too many requests. Please call 410-870-9347 directly.")
 
     now = _now_iso()
     cfg = await _config()
@@ -347,7 +347,7 @@ async def cleaning_book(payload: BookIn, request: Request):
         "<p style='margin:0 0 14px'>A vetted cleaner will arrive with their own supplies and a custom "
         "checklist built from exactly what you booked. Not right? Tell us within 24 hours and we'll "
         "come back and make it right.</p>"
-        "<p style='margin:0'>Changes? Call <a href='tel:4107010570'>410-701-0570</a>.</p>"
+        "<p style='margin:0'>Changes? Call <a href='tel:4108709347'>410-870-9347</a>.</p>"
     )
     email_sent = await _send_client_email(
         email, "You're booked — HCOB cleaning confirmation",
@@ -499,7 +499,7 @@ async def run_cleaning_followups() -> dict:
                 "would you reply to this email with a sentence or two we can share (first name only)? "
                 "It genuinely helps our local team.</p>"
                 "<p style='margin:0'>Anything not right? Tell us within 24 hours and we'll come back and make it right — "
-                "call <a href='tel:4107010570'>410-701-0570</a>.</p>")
+                "call <a href='tel:4108709347'>410-870-9347</a>.</p>")
         elif not f.get("network_d7") and f.get("review_d1") and q["completed_at"] <= _ago(24 * 7):
             sent_key = "network_d7"
             ok = await _send_client_email(

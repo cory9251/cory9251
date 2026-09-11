@@ -120,7 +120,7 @@ export default function PrivacyPolicy() {
         <ul className="list-disc space-y-2 pl-6">
           <li>
             Phone: <strong>410-803-6204</strong> (HCOB Cleaners) /{" "}
-            <strong>410-701-0570</strong> (HCOB Network)
+            <strong>410-870-9347</strong> (HCOB Network)
           </li>
           <li>
             Website:{" "}

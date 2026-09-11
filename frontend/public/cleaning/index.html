@@ -17,7 +17,7 @@
   <meta name="twitter:description" content="Answer 4 questions, see your price, book in minutes. Vetted local cleaners across Maryland." />
   <meta name="twitter:image" content="https://hcobnetwork.com/og-default.png" />
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"LocalBusiness","name":"HCOB Network","telephone":"+14107010570","url":"https://hcobnetwork.com/cleaning","areaServed":{"@type":"State","name":"Maryland"},"address":{"@type":"PostalAddress","addressLocality":"Baltimore","addressRegion":"MD","addressCountry":"US"},"makesOffer":{"@type":"Offer","itemOffered":{"@type":"Service","name":"House Cleaning","serviceType":"House cleaning, deep cleaning, move-in / move-out cleaning, targeted deep cleaning","areaServed":"Maryland"}}}
+  {"@context":"https://schema.org","@type":"LocalBusiness","name":"HCOB Network","telephone":"+14108709347","url":"https://hcobnetwork.com/cleaning","areaServed":{"@type":"State","name":"Maryland"},"address":{"@type":"PostalAddress","addressLocality":"Baltimore","addressRegion":"MD","addressCountry":"US"},"makesOffer":{"@type":"Offer","itemOffered":{"@type":"Service","name":"House Cleaning","serviceType":"House cleaning, deep cleaning, move-in / move-out cleaning, targeted deep cleaning","areaServed":"Maryland"}}}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -230,7 +230,7 @@
           <div class="mono">Confirmed</div>
           <h2 style="margin-top:6px">You're Booked. Here's What Happens Next.</h2>
           <div style="font-size:14.5px" id="thanks-details"></div>
-          <p style="font-size:13.5px;color:var(--mut)">Need to change anything? Call <a class="tel" href="tel:4107010570">410-701-0570</a>. A confirmation email is on its way.</p>
+          <p style="font-size:13.5px;color:var(--mut)">Need to change anything? Call <a class="tel" href="tel:4108709347">410-870-9347</a>. A confirmation email is on its way.</p>
           <div class="cross">
             <div class="mono">One more thing</div>
             <h2 style="font-size:20px;margin-top:6px">Cleaning Is Just What We're Known For</h2>
@@ -242,7 +242,7 @@
         <div id="view-callback" class="hide" data-testid="cl-callback">
           <div class="mono">Custom quote</div>
           <h2 style="margin-top:6px" id="cb-title">Let's price this one together.</h2>
-          <p style="font-size:13.5px;color:var(--mut)" id="cb-sub">This job needs a quick conversation instead of an instant price. Leave your info and we'll call you back — or call <a class="tel" href="tel:4107010570">410-701-0570</a> now.</p>
+          <p style="font-size:13.5px;color:var(--mut)" id="cb-sub">This job needs a quick conversation instead of an instant price. Leave your info and we'll call you back — or call <a class="tel" href="tel:4108709347">410-870-9347</a> now.</p>
           <label class="fld">Name *</label>
           <input type="text" id="cb-name" maxlength="120" data-testid="cl-cb-name" />
           <label class="fld">Phone *</label>
@@ -322,11 +322,11 @@
         <h2>See Your Price. Book Your Clean.</h2>
         <p>Four questions. Thirty seconds. No obligation.</p>
         <p style="margin:18px 0 0"><a class="btn" href="#calc" data-testid="cl-final-cta">Get My Price</a></p>
-        <div class="alt">Managing a property, multiple units, or a commercial space? Call <a href="tel:4107010570">410-701-0570</a> or <a href="#" id="alt-callback">request a custom quote</a>.</div>
+        <div class="alt">Managing a property, multiple units, or a commercial space? Call <a href="tel:4108709347">410-870-9347</a> or <a href="#" id="alt-callback">request a custom quote</a>.</div>
       </div>
     </section>
 
-    <footer>HCOB Network &middot; Baltimore, Maryland &middot; <a class="tel" href="tel:4107010570">410-701-0570</a></footer>
+    <footer>HCOB Network &middot; Baltimore, Maryland &middot; <a class="tel" href="tel:4108709347">410-870-9347</a></footer>
   </div>
 
   <div class="lightbox" id="lightbox" data-testid="cl-lightbox">
@@ -444,7 +444,7 @@
         btn.disabled = false; btn.textContent = "SEE MY EXACT PRICE";
         if (!d.ok) { if (d.route === "callback") { openCallback("out_of_area"); } else { err.textContent = d.detail || "Something went wrong."; err.classList.remove("hide"); } return; }
         S.quote = d; showPrice();
-      }).catch(function () { btn.disabled = false; btn.textContent = "SEE MY EXACT PRICE"; err.textContent = "Something went wrong — call 410-701-0570."; err.classList.remove("hide"); });
+      }).catch(function () { btn.disabled = false; btn.textContent = "SEE MY EXACT PRICE"; err.textContent = "Something went wrong — call 410-870-9347."; err.classList.remove("hide"); });
     });
 
     function showPrice() {
@@ -512,12 +512,12 @@
       }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
         .then(function (res) {
           btn.disabled = false; btn.textContent = "CONFIRM MY BOOKING";
-          if (!res.ok) { err.textContent = (res.d && res.d.detail) || "Something went wrong — call 410-701-0570."; err.classList.remove("hide"); return; }
+          if (!res.ok) { err.textContent = (res.d && res.d.detail) || "Something went wrong — call 410-870-9347."; err.classList.remove("hide"); return; }
           $("thanks-details").innerHTML = "<b>" + esc(res.d.service_label) + "</b> on <b>" + esc(date) + "</b> at " + esc(addr) +
             "<br>Price: <b>" + money(res.d.price) + "</b> · Deposit due: <b>" + money(res.d.deposit) + "</b> (secure payment link coming by email)";
           show("view-thanks");
         })
-        .catch(function () { btn.disabled = false; btn.textContent = "CONFIRM MY BOOKING"; err.textContent = "Something went wrong — call 410-701-0570."; err.classList.remove("hide"); });
+        .catch(function () { btn.disabled = false; btn.textContent = "CONFIRM MY BOOKING"; err.textContent = "Something went wrong — call 410-870-9347."; err.classList.remove("hide"); });
     });
 
     $("cross-cta").addEventListener("click", function () { track("cross_sell_click"); });
@@ -565,7 +565,7 @@
         var ok = $("cb-ok"); ok.classList.remove("hide");
         ok.textContent = d.message || "Got it — we'll call you back.";
         btn.classList.add("hide");
-      }).catch(function () { btn.disabled = false; err.textContent = "Something went wrong — call 410-701-0570."; err.classList.remove("hide"); });
+      }).catch(function () { btn.disabled = false; err.textContent = "Something went wrong — call 410-870-9347."; err.classList.remove("hide"); });
     });
 
     // Boot

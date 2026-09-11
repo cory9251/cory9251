@@ -103,7 +103,7 @@
       <p class="sub">A free, fully sponsor-funded event bringing hands-on trade skills and 100+ stocked backpacks to Baltimore families. <b>Saturday, August 15 &mdash; Papillons Cocoon, 10 N Calvert St, Baltimore, MD 21202.</b></p>
       <div class="cta-row">
         <a class="btn" href="#sponsor" data-testid="sp-hero-cta">BECOME A SPONSOR</a>
-        <a class="btn btn-line" href="tel:4107010570" data-testid="sp-hero-call">CALL 410-701-0570</a>
+        <a class="btn btn-line" href="tel:4108709347" data-testid="sp-hero-call">CALL 410-870-9347</a>
       </div>
       <div class="deadline">Sponsor by <b>August 8</b> to have your logo included on printed event materials.</div>
     </div>
@@ -239,7 +239,7 @@
     <div class="wrap">
       <div class="eyebrow">Become a Sponsor</div>
       <h2>Put your business behind Build Day.</h2>
-      <p style="max-width:560px">Fill this out and we&rsquo;ll reach out within one business day to confirm your sponsorship and payment details. Prefer to talk first? Call <a class="tel" href="tel:4107010570">410-701-0570</a>.</p>
+      <p style="max-width:560px">Fill this out and we&rsquo;ll reach out within one business day to confirm your sponsorship and payment details. Prefer to talk first? Call <a class="tel" href="tel:4108709347">410-870-9347</a>.</p>
       <form id="sponsor-form" method="POST" action="/api/buildday/sponsor-inquiry" data-testid="sp-form">
         <label for="s-biz">Business / Organization name *</label>
         <input type="text" id="s-biz" name="business_name" required maxlength="160" data-testid="sp-form-business" />
@@ -269,7 +269,7 @@
   <footer>
     <div class="wrap">
       <b>HCOB Network</b> | By the Community. For the Community.<br />
-      <a href="https://hcobnetwork.com">hcobnetwork.com</a> | <a href="tel:4107010570">410-701-0570</a>
+      <a href="https://hcobnetwork.com">hcobnetwork.com</a> | <a href="tel:4108709347">410-870-9347</a>
       <p style="margin-top:10px">Community Build Day &mdash; Saturday, August 15 &mdash; Papillons Cocoon, 10 N Calvert St, Baltimore, MD 21202.</p>
     </div>
   </footer>
@@ -295,12 +295,12 @@
             form.reset();
           } else {
             msg.className = "form-msg err";
-            msg.textContent = (res.d && res.d.detail) || "Something went wrong — please call 410-701-0570.";
+            msg.textContent = (res.d && res.d.detail) || "Something went wrong — please call 410-870-9347.";
           }
         })
         .catch(function () {
           msg.className = "form-msg err";
-          msg.textContent = "Something went wrong — please call 410-701-0570.";
+          msg.textContent = "Something went wrong — please call 410-870-9347.";
         })
         .finally(function () { btn.disabled = false; btn.textContent = "BECOME A SPONSOR"; });
     });
