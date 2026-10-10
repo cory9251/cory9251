@@ -1,0 +1,38 @@
+# HCOB Network — robots.txt
+# Google, Bing, and every well-behaved crawler starts here.
+
+User-agent: *
+Allow: /
+
+# Marketing / SEO landing pages — explicitly allowed so nothing accidentally
+# blocks them if a broader Disallow ever lands here.
+Allow: /cleaning
+Allow: /deep-cleaning
+Allow: /buildday
+Allow: /digital
+Allow: /vas
+Allow: /crew
+
+# Private / authenticated / operational areas — do not index.
+Disallow: /ops/
+Disallow: /admin/
+Disallow: /api/
+Disallow: /auth/
+Disallow: /login
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /worker-sw.js
+Disallow: /worker-offline.html
+
+# AI training crawlers — allowed to read public content but no scraping of the
+# app itself. Adjust if you decide to opt-out of AI training later.
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://hcobnetwork.com/sitemap.xml

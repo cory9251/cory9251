@@ -8,8 +8,13 @@
         <!-- Primary -->
         <title>HCOB Network — One Call. Every Property Service. Baltimore, MD</title>
         <meta name="description" content="Cleaning, junk removal, pressure washing, landscaping, handyman work and 13+ property services across Baltimore & Maryland — one call, one quote, one managed team." />
+        <link rel="canonical" href="https://hcobnetwork.com/" />
+        <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1" />
         <meta name="application-name" content="HCOB Network" />
         <meta name="apple-mobile-web-app-title" content="HCOB Network" />
+        <meta name="author" content="HCOB Network" />
+        <meta name="geo.region" content="US-MD" />
+        <meta name="geo.placename" content="Baltimore, Maryland" />
         <link rel="icon" href="%PUBLIC_URL%/favicon.ico" sizes="any" />
         <link rel="icon" href="%PUBLIC_URL%/favicon.png" type="image/png" />
         <link rel="apple-touch-icon" href="%PUBLIC_URL%/apple-touch-icon.png" />
@@ -71,6 +76,114 @@
             })();
         </script>
         <script src="https://assets.emergent.sh/scripts/emergent-main.js"></script>
+
+        <!-- Structured data — powers Google's brand card, sitelinks, and search box.
+             Multiple graph nodes (Organization, LocalBusiness, WebSite with SearchAction,
+             ItemList of services) let Google mint sitelinks toward the right URLs
+             instead of guessing from nav anchors. -->
+        <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://hcobnetwork.com/#organization",
+              "name": "HCOB Network",
+              "alternateName": ["HCOB", "HCOB Cleaners", "House Cleaner of Baltimore"],
+              "url": "https://hcobnetwork.com/",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://hcobnetwork.com/og-default.png",
+                "width": 1200,
+                "height": 630
+              },
+              "image": "https://hcobnetwork.com/og-default.png",
+              "description": "One call, every property service — cleaning, junk removal, pressure washing, landscaping, handyman work and 13+ property services across Baltimore & Maryland.",
+              "email": "info@hcobnetwork.com",
+              "telephone": "+1-410-870-9347",
+              "contactPoint": [
+                {
+                  "@type": "ContactPoint",
+                  "telephone": "+1-410-870-9347",
+                  "contactType": "customer service",
+                  "areaServed": "US-MD",
+                  "availableLanguage": ["English"]
+                }
+              ],
+              "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Baltimore",
+                "addressRegion": "MD",
+                "addressCountry": "US"
+              },
+              "areaServed": {
+                "@type": "State",
+                "name": "Maryland"
+              },
+              "sameAs": []
+            },
+            {
+              "@type": "LocalBusiness",
+              "@id": "https://hcobnetwork.com/#localbusiness",
+              "name": "HCOB Network",
+              "url": "https://hcobnetwork.com/",
+              "image": "https://hcobnetwork.com/og-default.png",
+              "telephone": "+1-410-870-9347",
+              "priceRange": "$$",
+              "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Baltimore",
+                "addressRegion": "MD",
+                "addressCountry": "US"
+              },
+              "areaServed": [
+                { "@type": "City", "name": "Baltimore" },
+                { "@type": "State", "name": "Maryland" }
+              ],
+              "openingHoursSpecification": [{
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+                "opens": "08:00",
+                "closes": "18:00"
+              }],
+              "makesOffer": [
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "House Cleaning", "url": "https://hcobnetwork.com/cleaning" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Deep Cleaning", "url": "https://hcobnetwork.com/deep-cleaning" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Digital Services", "url": "https://hcobnetwork.com/digital" } }
+              ]
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://hcobnetwork.com/#website",
+              "url": "https://hcobnetwork.com/",
+              "name": "HCOB Network",
+              "publisher": { "@id": "https://hcobnetwork.com/#organization" },
+              "inLanguage": "en-US",
+              "potentialAction": {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://hcobnetwork.com/cleaning?q={search_term_string}"
+                },
+                "query-input": "required name=search_term_string"
+              }
+            },
+            {
+              "@type": "ItemList",
+              "@id": "https://hcobnetwork.com/#services",
+              "name": "HCOB Network Services",
+              "itemListOrder": "https://schema.org/ItemListOrderAscending",
+              "numberOfItems": 4,
+              "itemListElement": [
+                { "@type": "ListItem", "position": 1, "name": "House Cleaning", "url": "https://hcobnetwork.com/cleaning" },
+                { "@type": "ListItem", "position": 2, "name": "Deep Cleaning", "url": "https://hcobnetwork.com/deep-cleaning" },
+                { "@type": "ListItem", "position": 3, "name": "Digital Services", "url": "https://hcobnetwork.com/digital" },
+                { "@type": "ListItem", "position": 4, "name": "Contractor Jobs in Maryland", "url": "https://hcobnetwork.com/crew" }
+              ]
+            }
+          ]
+        }
+        </script>
     </head>
     <body>
         <noscript>You need to enable JavaScript to run this app.</noscript>

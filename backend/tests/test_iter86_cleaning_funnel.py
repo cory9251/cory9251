@@ -346,8 +346,3 @@ class TestRegression:
         doc = next((x for x in rows if x.get("name") == "TEST_Regression Quote"), None)
         assert doc
         created["quote_requests"].append(doc["quote_id"])
-
-    def test_buildday_pages(self):
-        for path in ["/buildday", "/buildday/sponsor"]:
-            r = requests.get(f"{BASE}{path}", allow_redirects=True, timeout=60)
-            assert r.status_code == 200, f"{path} -> {r.status_code}"

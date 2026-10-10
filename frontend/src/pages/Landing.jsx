@@ -1086,6 +1086,28 @@ export default function Landing() {
 
           <div className="md:col-span-4">
             <div className="font-mono-label mb-4 text-[10px] tracking-[0.28em] text-[#F5F4F0]/50">
+              Services
+            </div>
+            <nav
+              aria-label="HCOB Network services"
+              className="mb-8 flex flex-col gap-3 text-[13px]"
+              data-testid="footer-services-nav"
+            >
+              <a href="/cleaning" className="text-[#F5F4F0]/85 hover:text-[#F5F4F0]" data-testid="footer-svc-cleaning">
+                Cleaning Services in Baltimore
+              </a>
+              <a href="/deep-cleaning" className="text-[#F5F4F0]/85 hover:text-[#F5F4F0]" data-testid="footer-svc-deep">
+                Deep Cleaning Services in Maryland
+              </a>
+              <a href="/digital" className="text-[#F5F4F0]/85 hover:text-[#F5F4F0]" data-testid="footer-svc-digital">
+                Digital Services — websites, SEO, ads
+              </a>
+              <a href="/crew" className="text-[#F5F4F0]/85 hover:text-[#F5F4F0]" data-testid="footer-svc-crew">
+                Contractor Jobs in Maryland
+              </a>
+            </nav>
+
+            <div className="font-mono-label mb-4 text-[10px] tracking-[0.28em] text-[#F5F4F0]/50">
               Also on the network
             </div>
             <div className="flex flex-col gap-3 text-[13px]">

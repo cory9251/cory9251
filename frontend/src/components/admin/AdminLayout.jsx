@@ -34,7 +34,6 @@ import {
   Coins,
   UserPlus,
   ShieldCheck,
-  Confetti,
 } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
@@ -83,7 +82,6 @@ const groups = [
       { to: "/ops/sms-consent", label: "SMS Consent", icon: ShieldCheck, end: false },
       { to: "/ops/services", label: "Service Catalog", icon: Tag, end: false },
       { to: "/ops/announcements", label: "Announcements", icon: Megaphone, end: false },
-      { to: "/ops/buildday", label: "Build Day", icon: Confetti, end: false },
       { to: "/ops/cleaning-funnel", label: "Cleaning Funnel", icon: Sparkle, end: false },
       { to: "/ops/reports", label: "Reports", icon: ChartBar, end: false },
     ],
