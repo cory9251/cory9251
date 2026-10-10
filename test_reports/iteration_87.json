@@ -1,0 +1,37 @@
+{
+  "summary": "Frontend-only E2E testing of HCOB iter-89 Fresh Start spec: desktop/mobile Cleaning dropdown, static /fresh-start funnel page + estimate form E2E (with 2 photo uploads), admin /ops/quotes inbox (FRESH START + REVIEW BEFORE DISPATCH badges + client photos), admin /ops/fresh-start page (stats, pricing editable, donation toggle, Before&After pair upload+delete, Mark completed), and minimal headers on /cleaning and /deep-cleaning. All 9 feature groups pass. No critical bugs found. Dropdown hover-close and keyboard Escape behave correctly (verified via computed opacity rather than is_visible, which was misleading because the menu uses opacity+pointer-events instead of display:none). Public pricing updates reflect admin edits in real-time; donation sentence hides when toggle off; gallery hides when no pairs. Admin Mark completed moved the QA Fresh lead from NEW (3) to Won (2) in /ops/quotes.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter89_fresh_start.py (16/16 pre-existing green per request)"
+  ],
+  "action_items": [
+    "No blocking actions. Minor UX note (non-blocking): on desktop homepage, when Playwright traverses the dropdown item path with a slow mouse, the 200ms close timer can fire before click lands — behaves correctly for real humans but any automated test that doesn't use .hover() + immediate click or force=True can see 'pointer-events-none' intercept. Human-usage is fine; keep timing as is."
+  ],
+  "critical_code_review_comments": [
+    "CleaningNavDropdown.jsx closes correctly via Escape/mouse-leave; aria-expanded reflects state; menu uses opacity+pointer-events-none which is good for CSS transition but makes Playwright is_visible() unreliable — consider also setting aria-hidden or hidden attribute for stronger a11y signal.",
+    "Public /fresh-start donation line empties when toggle is off — the empty [data-testid=fs-donation-line] element is still rendered (good for stable testids) and contains no visible text (correct per spec)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped per request)", "frontend": "100%"},
+  "test_credentials": "admin@hcobcleaners.com / HcobAdmin2026! (from /app/memory/test_credentials.md — used successfully)",
+  "seed_data_creation": "Created lead 'QA Fresh' (phone 4105551212, email qa.fresh@example.com, services deep_cleaning+junk_removal, volume whole_home, notes mention mold, 2 small JPEG photos). After testing it was marked completed, so it now lives in /ops/quotes Won filter. One Before&After pair was uploaded then deleted — gallery is hidden again as required.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend regression suite /app/backend/tests/test_iter89_fresh_start.py is reported to be 16/16 green; this iteration verified frontend only. Seeded lead 'QA Fresh' remains in Won filter (harmless). No pairs exist in gallery (verified public /fresh-start fs-gallery-section is not visible). 'licensed/bonded/insured' words audit on /fresh-start passed (none present). No console errors on /, /fresh-start, /ops/fresh-start, /ops/quotes aside from benign 401s before login.",
+  "verified_feature_groups": [
+    "Desktop dropdown: hover opens, mouse-leave closes after ~200ms (opacity 1→0), toggle click doesn't navigate, aria-expanded flips, Enter opens+focus first item, ArrowDown moves to next, Escape closes + returns focus to toggle, Fresh Start link navigates to /fresh-start",
+    "Mobile 390px: desktop nav hidden, hamburger opens mobile-nav-panel showing cleaning heading + 3 links + 4 anchors (how-it-works/services/case-study/quote), toggle re-click closes",
+    "/fresh-start page: single H1 correct, logo→'/', call→tel:+14108709347, gallery hidden when empty, pricing 4 rows w/ 'starts at $200', confidentiality visible, words 'licensed/bonded/insured' absent, hero CTA scrolls to #estimate, FAQ details toggle",
+    "Fresh Start estimate form E2E: empty submit shows inline error, full form with 2 JPEGs submits → thank-you with 'We'll have a number back to you today' + '2 photos received.'",
+    "Admin /ops/quotes: QA Fresh row shows FRESH START badge, REVIEW BEFORE DISPATCH flag, Services line w/ Deep House Cleaning + Junk & Clutter Removal, Client photos (2) with 2 img thumbnails loading",
+    "Admin /ops/fresh-start: 6 stat cards incl. Photo-upload rate, pricing fs-row-how-junk editable+persisted+reflected on public, donation toggle off empties fs-donation-line, re-enabled OK",
+    "Before&After pair upload → admin tile shows + public gallery becomes visible with fs-pair-1 containing 2 imgs; delete → tile gone + gallery hidden again",
+    "Mark completed on QA Fresh request moves status to COMPLETED and /ops/quotes Won count: 1→2",
+    "/cleaning and /deep-cleaning minimal headers: logos href='/', call buttons tel:+14108709347, no site nav present, cl-calculator renders on /cleaning"
+  ]
+}

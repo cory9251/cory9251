@@ -93,6 +93,7 @@ export const CleaningNavDropdown = ({ linkClass }) => {
         id="cleaning-menu"
         role="menu"
         aria-label="Cleaning services"
+        aria-hidden={!open}
         data-testid="nav-cleaning-menu"
         onMouseEnter={cancelClose}
         onMouseLeave={scheduleClose}
