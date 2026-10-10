@@ -1,9 +1,12 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import QuoteRequestForm from "@/components/QuoteRequestForm";
+import { CleaningNavDropdown, MobileNavMenu } from "@/components/CleaningNavDropdown";
 import {
   Phone,
+  List,
+  X,
   ArrowRight,
   ArrowUpRight,
   PaperPlaneTilt,
@@ -32,6 +35,12 @@ import {
 
 const PHONE_DISPLAY = "(410) 870-9347";
 const PHONE_HREF = "tel:+14108709347";
+const NAV_ANCHORS = [
+  { href: "#how-it-works", label: "How it works" },
+  { href: "#services", label: "Services" },
+  { href: "#case-study", label: "Case Study" },
+  { href: "#quote", label: "Get a Quote", primary: true },
+];
 
 // ── Palette ────────────────────────────────────────────────────────────────
 // Warm bone background · charcoal text · deep forest primary · terracotta accent
@@ -144,6 +153,7 @@ const stagger = {
 
 // ── Page ───────────────────────────────────────────────────────────────────
 export default function CustomersPage() {
+  const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     const prevTitle = document.title;
     const desc = document.querySelector('meta[name="description"]');
@@ -194,41 +204,36 @@ export default function CustomersPage() {
             </div>
           </a>
 
-          <nav className="hidden items-center gap-8 md:flex">
-            <a
-              href="/cleaning"
-              data-testid="header-cleaning-tab"
-              className="text-[13px] font-semibold text-[#1C1A17]/70 hover:text-[#1C1A17]"
-            >
-              Cleaning
-            </a>
-            <a
-              href="#how-it-works"
-              className="text-[13px] font-semibold text-[#1C1A17]/70 hover:text-[#1C1A17]"
-            >
-              How it works
-            </a>
-            <a
-              href="#services"
-              className="text-[13px] font-semibold text-[#1C1A17]/70 hover:text-[#1C1A17]"
-            >
-              Services
-            </a>
-            <a
-              href="#case-study"
-              className="text-[13px] font-semibold text-[#1C1A17]/70 hover:text-[#1C1A17]"
-            >
-              Case Study
-            </a>
-            <a
-              href="#quote"
-              className="text-[13px] font-semibold text-[#1C1A17]/70 hover:text-[#1C1A17]"
-            >
-              Get a Quote
-            </a>
+          <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
+            <CleaningNavDropdown linkClass="text-[13px] font-semibold text-[#1C1A17]/70 hover:text-[#1C1A17]" />
+            {NAV_ANCHORS.map((a) => (
+              <a
+                key={a.href}
+                href={a.href}
+                data-testid={`nav-${a.href.replace("#", "")}`}
+                className={
+                  a.primary
+                    ? "rounded-sm border border-[#1C1A17] px-3.5 py-2 text-[13px] font-bold text-[#1C1A17] transition-colors hover:bg-[#1C1A17] hover:text-[#F5F4F0]"
+                    : "text-[13px] font-semibold text-[#1C1A17]/70 hover:text-[#1C1A17]"
+                }
+              >
+                {a.label}
+              </a>
+            ))}
           </nav>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              data-testid="mobile-nav-toggle"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="grid h-10 w-10 place-items-center rounded-sm border border-[#1C1A17]/20 text-[#1C1A17] md:hidden"
+            >
+              {menuOpen ? <X size={18} weight="bold" /> : <List size={18} weight="bold" />}
+            </button>
             <a
               data-testid="header-phone-cta"
               href={PHONE_HREF}
@@ -250,6 +255,7 @@ export default function CustomersPage() {
             </a>
           </div>
         </div>
+        <MobileNavMenu open={menuOpen} onClose={() => setMenuOpen(false)} anchors={NAV_ANCHORS} />
       </header>
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}

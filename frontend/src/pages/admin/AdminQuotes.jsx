@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api, getErr } from "@/lib/api";
+import { api, getErr, BACKEND_URL } from "@/lib/api";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +11,7 @@ import {
   ArrowsClockwise,
   ChatCircle,
   Sparkle,
+  Warning,
 } from "@phosphor-icons/react";
 
 const STATUS_OPTIONS = [
@@ -124,6 +125,23 @@ export default function AdminQuotes() {
                       {q.name}
                     </div>
                     <StatusPill status={q.status} />
+                    {q.source === "fresh_start" && (
+                      <span
+                        data-testid={`quote-fresh-start-badge-${q.quote_id}`}
+                        className="inline-flex items-center gap-1 bg-[#1B2A22] px-2 py-0.5 text-[10px] font-bold tracking-widest text-white"
+                      >
+                        FRESH START
+                      </span>
+                    )}
+                    {q.fs_flagged && (
+                      <span
+                        data-testid={`quote-review-flag-${q.quote_id}`}
+                        title={(q.fs_flag_reasons || []).join(" · ")}
+                        className="inline-flex items-center gap-1 bg-[#FEF2F2] px-2 py-0.5 text-[10px] font-bold text-[#B91C1C]"
+                      >
+                        <Warning size={10} weight="fill" /> REVIEW BEFORE DISPATCH
+                      </span>
+                    )}
                     {q.notify_sent ? (
                       <span
                         title="HCOB owner was notified by email"
@@ -220,12 +238,31 @@ export default function AdminQuotes() {
                     </div>
                   </div>
                   {q.message && (
-                    <div className="mt-3 border-l-2 border-[#E5E7EB] pl-3 text-sm text-[#030712]">
+                    <div className="mt-3 whitespace-pre-line border-l-2 border-[#E5E7EB] pl-3 text-sm text-[#030712]">
                       <ChatCircle
                         size={12}
                         className="mr-1 inline text-[#4B5563]"
                       />
                       {q.message}
+                    </div>
+                  )}
+                  {!!(q.fs_photos || []).length && (
+                    <div className="mt-3" data-testid={`quote-photos-${q.quote_id}`}>
+                      <span className="font-mono-label text-[10px] text-[#4B5563]">
+                        Client photos ({q.fs_photos.length})
+                      </span>
+                      <div className="mt-1 flex flex-wrap gap-1.5">
+                        {q.fs_photos.map((p) => (
+                          <a key={p} href={`${BACKEND_URL}/api/files/${p}`} target="_blank" rel="noreferrer">
+                            <img
+                              src={`${BACKEND_URL}/api/files/${p}`}
+                              alt="Client-submitted photo"
+                              className="h-20 w-20 border border-[#E5E7EB] object-cover"
+                              loading="lazy"
+                            />
+                          </a>
+                        ))}
+                      </div>
                     </div>
                   )}
                   <div className="mt-3 font-mono-label text-[10px] text-[#4B5563]">

@@ -1395,6 +1395,8 @@ api.include_router(gig_interest_router)
 from routes.vp_applications import router as vp_applications_router  # noqa: E402
 from routes.cleaning import router as cleaning_router  # noqa: E402
 api.include_router(cleaning_router)
+from routes.fresh_start import router as fresh_start_router  # noqa: E402
+api.include_router(fresh_start_router)
 from routes.crm_ai_replies import router as crm_ai_replies_router  # noqa: E402
 api.include_router(crm_ai_replies_router)
 api.include_router(vp_applications_router)
@@ -1461,6 +1463,8 @@ async def on_startup():
     _asyncio.create_task(crm_digest_loop())
     from routes.cleaning import cleaning_followup_loop
     _asyncio.create_task(cleaning_followup_loop())
+    from routes.fresh_start import fresh_start_followup_loop
+    _asyncio.create_task(fresh_start_followup_loop())
     init_storage()
     start_background_tasks()
 

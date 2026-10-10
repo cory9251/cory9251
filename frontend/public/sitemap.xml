@@ -21,6 +21,11 @@
     <priority>0.95</priority>
   </url>
   <url>
+    <loc>https://hcobnetwork.com/fresh-start</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
     <loc>https://hcobnetwork.com/digital</loc>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>

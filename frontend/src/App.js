@@ -31,6 +31,7 @@ import AdminProjects from "@/pages/admin/AdminProjects";
 import AdminProjectDetail from "@/pages/admin/AdminProjectDetail";
 import AdminQuotes from "@/pages/admin/AdminQuotes";
 import AdminCleaningFunnel from "@/pages/admin/AdminCleaningFunnel";
+import AdminFreshStart from "@/pages/admin/AdminFreshStart";
 import AdminVAOverview from "@/pages/admin/AdminVAOverview";
 import AdminVAAnalytics from "@/pages/admin/AdminVAAnalytics";
 import AdminVAPipeline from "@/pages/admin/AdminVAPipeline";
@@ -167,6 +168,7 @@ function RouterShell() {
         <Route path="projects/:projectId" element={<AdminProjectDetail />} />
         <Route path="quotes" element={<AdminQuotes />} />
         <Route path="cleaning-funnel" element={<AdminCleaningFunnel />} />
+        <Route path="fresh-start" element={<AdminFreshStart />} />
         <Route path="reports" element={<AdminReports />} />
         <Route path="email-blast" element={<AdminEmailBlast />} />
         <Route path="sms-consent" element={<AdminSMSConsent />} />

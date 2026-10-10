@@ -83,6 +83,7 @@ const groups = [
       { to: "/ops/services", label: "Service Catalog", icon: Tag, end: false },
       { to: "/ops/announcements", label: "Announcements", icon: Megaphone, end: false },
       { to: "/ops/cleaning-funnel", label: "Cleaning Funnel", icon: Sparkle, end: false },
+      { to: "/ops/fresh-start", label: "Fresh Start", icon: Sparkle, end: false },
       { to: "/ops/reports", label: "Reports", icon: ChartBar, end: false },
     ],
   },
