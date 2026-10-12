@@ -200,6 +200,7 @@ function RouterShell() {
         <Route path="va-program/templates" element={<AdminTemplates />} />
         <Route path="va-program/commercial" element={<AdminCommercialAccounts />} />
         <Route path="payouts" element={<AdminOwnerPayouts />} />
+        <Route path="*" element={<Navigate to="/ops" replace />} />
       </Route>
 
       {/* Legacy /admin/* — redirect to /ops/* so old bookmarks/emails still work */}
@@ -235,6 +236,7 @@ function RouterShell() {
         <Route path="onboarding" element={<WorkerQuestionnaire onboarding />} />
         <Route path="questionnaire" element={<WorkerQuestionnaire />} />
         <Route path="me" element={<WorkerProfile />} />
+        <Route path="*" element={<Navigate to="/crew" replace />} />
       </Route>
 
       {/* VA Commission Program */}
@@ -261,6 +263,7 @@ function RouterShell() {
         <Route path="jobs" element={<VAApprovedGuard featureLabel="Digital Jobs"><VAJobs /></VAApprovedGuard>} />
         <Route path="team" element={<VAApprovedGuard featureLabel="My Team"><VAMyTeam /></VAApprovedGuard>} />
         <Route path="messages" element={<VAApprovedGuard featureLabel="Messages"><Messages /></VAApprovedGuard>} />
+        <Route path="*" element={<Navigate to="/va" replace />} />
       </Route>
 
       {/* Legacy /app/* — redirect to /crew/* */}
@@ -268,6 +271,9 @@ function RouterShell() {
       <Route path="/app/gigs/:gigId" element={<RedirectWithParam to="/crew/assignments" param="gigId" />} />
       <Route path="/app/accepted" element={<Navigate to="/crew/my-assignments" replace />} />
       <Route path="/app/profile" element={<Navigate to="/crew/me" replace />} />
+
+      {/* Unknown URL → homepage (no blank screens on mistyped or stale links) */}
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

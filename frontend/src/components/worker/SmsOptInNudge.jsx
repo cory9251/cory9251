@@ -101,7 +101,7 @@ export default function SmsOptInNudge() {
             type="button"
             data-testid="sms-opt-in-nudge-later"
             onClick={dismiss}
-            className="text-xs font-bold uppercase tracking-widest text-[#065F46]/70 hover:text-[#065F46]"
+            className="inline-flex min-h-[40px] items-center px-2 text-xs font-bold uppercase tracking-widest text-[#065F46]/70 hover:text-[#065F46]"
           >
             Not now
           </button>
@@ -112,7 +112,7 @@ export default function SmsOptInNudge() {
         aria-label="Dismiss text updates nudge"
         data-testid="sms-opt-in-nudge-close"
         onClick={dismiss}
-        className="absolute right-2 top-2 grid h-6 w-6 place-items-center text-[#065F46]/50 hover:text-[#065F46]"
+        className="absolute right-0 top-0 grid h-10 w-10 place-items-center text-[#065F46]/50 hover:text-[#065F46]"
       >
         <X size={14} />
       </button>

@@ -93,7 +93,7 @@ export default function WorkerCustomerChatsInbox() {
             aria-label="Close customer chats"
             data-testid="chats-inbox-close"
             onClick={hideInbox}
-            className="grid h-6 w-6 shrink-0 place-items-center text-[#9CA3AF] hover:text-[#030712]"
+            className="-m-2 grid h-10 w-10 shrink-0 place-items-center text-[#9CA3AF] hover:text-[#030712]"
           >
             <X size={14} />
           </button>

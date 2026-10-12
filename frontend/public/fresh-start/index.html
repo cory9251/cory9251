@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Fresh Start Cleanouts Baltimore | Judgment-Free Deep Clean</title>
   <meta name="description" content="Overwhelmed by clutter? Deep cleaning, junk removal and carpet treatment in one judgment-free visit. Baltimore & all of Maryland. Free estimate." />
   <meta name="keywords" content="junk removal Baltimore, clutter removal Maryland, hoarding cleanup Baltimore, estate cleanout Maryland, whole home cleanout Baltimore, deep cleaning and junk removal, move out cleanout Maryland, decluttering service Baltimore" />
@@ -50,15 +50,16 @@
     .btn.ghost:hover { background:var(--char); color:#fff; }
     .btn.forest { background:var(--forest); }
     .btn.forest:hover { background:#0f1c15; }
-    .tel { color:var(--terra); font-weight:bold; text-decoration:none; }
+    .tel { color:var(--terra); font-weight:bold; text-decoration:none; display:inline-block; padding:10px 2px; margin:-10px -2px; }
+    .fine a, .chk a, .inc .card a, .final .alt a, footer a { display:inline-block; padding:10px 2px; margin:-10px -2px; }
     /* Minimal header: logo home + tap-to-call. No menu by design. */
     header.top { padding:16px 0; border-bottom:1px solid var(--line); background:rgba(245,244,240,0.92); position:sticky; top:0; z-index:20; backdrop-filter:blur(8px); }
     header.top .wrap { display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--char); }
     .brand .h { width:34px; height:34px; background:var(--forest); color:#fff; display:grid; place-items:center; font-weight:900; border-radius:2px; }
     .brand b { font-size:15px; letter-spacing:-0.01em; display:block; }
-    .brand small { display:block; font-family:"Courier New",monospace; font-size:9px; letter-spacing:2px; color:var(--mut); }
-    .call { display:inline-flex; align-items:center; gap:8px; background:var(--terra); color:#fff; text-decoration:none; font-weight:900; font-size:13px; padding:10px 14px; border-radius:2px; white-space:nowrap; }
+    .brand small { display:block; font-family:"Courier New",monospace; font-size:11px; letter-spacing:2px; color:var(--mut); }
+    .call { display:inline-flex; align-items:center; gap:8px; min-height:44px; background:var(--terra); color:#fff; text-decoration:none; font-weight:900; font-size:13px; padding:10px 14px; border-radius:2px; white-space:nowrap; }
     .call:hover { background:var(--terra2); }
     .call svg { width:14px; height:14px; fill:currentColor; }
     .call span { display:none; }
@@ -75,7 +76,7 @@
     .pair .imgs { display:grid; grid-template-columns:1fr 1fr; gap:3px; background:var(--line); }
     .pair figure { margin:0; position:relative; background:#fff; }
     .pair img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; }
-    .pair figcaption { position:absolute; left:8px; top:8px; background:rgba(28,26,23,0.85); color:#fff; font-family:"Courier New",monospace; font-size:10px; letter-spacing:2px; padding:4px 8px; border-radius:2px; }
+    .pair figcaption { position:absolute; left:8px; top:8px; background:rgba(28,26,23,0.85); color:#fff; font-family:"Courier New",monospace; font-size:11px; letter-spacing:2px; padding:4px 8px; border-radius:2px; }
     .pair figure.after figcaption { background:var(--terra); }
     .pair .cap { padding:10px 14px; font-size:13px; color:var(--mut); }
     /* Promise */
@@ -94,7 +95,7 @@
     /* Included */
     .inc { display:grid; grid-template-columns:1fr; gap:10px; margin-top:18px; }
     .inc .card { border-left:0; border-top:4px solid var(--forest); }
-    .inc .card .n { font-family:"Courier New",monospace; font-size:10px; letter-spacing:2px; color:var(--terra); margin-bottom:6px; }
+    .inc .card .n { font-family:"Courier New",monospace; font-size:11px; letter-spacing:2px; color:var(--terra); margin-bottom:6px; }
     .inc .card a { color:var(--terra); }
     .note { margin-top:14px; font-size:14px; background:var(--sage); border-radius:2px; padding:12px 14px; }
     /* Steps */
@@ -125,7 +126,7 @@
     /* Form */
     .form-card { background:#fff; border:1px solid var(--line); border-top:5px solid var(--terra); border-radius:3px; padding:22px 18px; margin-top:18px; }
     label.fld { display:block; font-size:12.5px; font-weight:bold; margin:16px 0 6px; }
-    label.fld small { font-weight:normal; color:var(--mut); }
+    label.fld small { font-weight:normal; color:var(--mut); font-size:12px; }
     input[type=text], input[type=email], input[type=tel], textarea { width:100%; padding:13px; border:1px solid var(--line); border-radius:2px; font-size:16px; font-family:inherit; background:#fff; }
     textarea { min-height:84px; resize:vertical; }
     .chips { display:flex; flex-wrap:wrap; gap:8px; }
@@ -139,10 +140,10 @@
     .thumb { position:relative; aspect-ratio:1; border-radius:2px; overflow:hidden; border:1px solid var(--line); background:#eee; }
     .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
     .thumb button { position:absolute; top:4px; right:4px; width:24px; height:24px; border:none; border-radius:50%; background:rgba(28,26,23,0.85); color:#fff; font-weight:bold; cursor:pointer; line-height:1; }
-    .thumb .st { position:absolute; left:0; right:0; bottom:0; background:rgba(28,26,23,0.75); color:#fff; font-size:10px; text-align:center; padding:3px; font-family:"Courier New",monospace; letter-spacing:1px; }
+    .thumb .st { position:absolute; left:0; right:0; bottom:0; background:rgba(28,26,23,0.75); color:#fff; font-size:11px; text-align:center; padding:3px; font-family:"Courier New",monospace; letter-spacing:1px; }
     .count { margin-top:8px; font-size:12px; color:var(--mut); }
-    .chk { display:flex; gap:9px; align-items:flex-start; font-size:12.5px; color:var(--mut); margin-top:14px; }
-    .chk input { margin-top:2px; width:16px; height:16px; flex:none; }
+    .chk { display:flex; gap:10px; align-items:flex-start; font-size:12.5px; color:var(--mut); margin-top:14px; }
+    .chk input { margin-top:0; width:22px; height:22px; flex:none; }
     .chk a { color:var(--terra); }
     .msg { margin-top:12px; font-size:13.5px; font-weight:bold; }
     .msg.err { color:#B91C1C; }
@@ -159,6 +160,13 @@
     .final .alt { margin-top:14px; font-size:12.5px; color:#9FB0A6; }
     .final .alt a { color:#fff; }
     footer { padding:28px 0 60px; font-size:12px; color:var(--mut); text-align:center; }
+    /* Sticky mobile action bar — appears once the hero scrolls away, hides while the form is on screen */
+    .sticky-cta { position:fixed; left:0; right:0; bottom:0; z-index:30; background:rgba(245,244,240,0.96); backdrop-filter:blur(10px); border-top:1px solid var(--line); padding:10px 14px calc(10px + env(safe-area-inset-bottom)); display:flex; gap:8px; transform:translateY(110%); transition:transform .3s ease; }
+    .sticky-cta.on { transform:translateY(0); }
+    .sticky-cta .btn { flex:1; padding:14px 10px; font-size:14px; }
+    .sticky-cta .call { min-width:48px; justify-content:center; padding:0 14px; }
+    body.has-sticky { padding-bottom:76px; }
+    @media (min-width:768px) { .sticky-cta { display:none; } body.has-sticky { padding-bottom:0; } }
     /* Thanks */
     .thanks { text-align:left; }
     .thanks .big { font-size:26px; font-weight:900; color:var(--forest); letter-spacing:-0.01em; margin:4px 0 10px; }
@@ -409,6 +417,13 @@
 
   <footer>HCOB Network &middot; Baltimore, Maryland &middot; <a class="tel js-call" href="tel:+14108709347">(410) 870-9347</a></footer>
 
+  <div class="sticky-cta" id="sticky-cta" data-testid="fs-sticky-cta" aria-hidden="true">
+    <a class="btn" href="#estimate" data-testid="fs-sticky-estimate">Get My Free Estimate</a>
+    <a class="call js-call" href="tel:+14108709347" aria-label="Call (410) 870-9347" data-testid="fs-sticky-call">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+    </a>
+  </div>
+
   <script>
   (function () {
     var MAX = 12, MAX_EDGE = 1600;
@@ -558,6 +573,17 @@
     });
 
     track("page_view");
+
+    // Sticky CTA: visible only when neither the hero nor the form is on screen.
+    (function () {
+      var bar = $("sticky-cta"), hero = $("hero"), form = $("estimate");
+      if (!bar || !("IntersectionObserver" in window)) return;
+      document.body.classList.add("has-sticky");
+      var vis = { hero: true, form: false };
+      function update() { var on = !vis.hero && !vis.form; bar.classList.toggle("on", on); bar.setAttribute("aria-hidden", on ? "false" : "true"); }
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { vis[e.target === hero ? "hero" : "form"] = e.isIntersecting; }); update(); }, { threshold: 0.02 });
+      io.observe(hero); io.observe(form);
+    })();
   })();
   </script>
 </body>

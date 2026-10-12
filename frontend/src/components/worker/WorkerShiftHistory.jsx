@@ -376,7 +376,7 @@ export default function WorkerShiftHistory() {
                 type="button"
                 onClick={() => setGrouping(opt.id)}
                 data-testid={`shift-history-grouping-${opt.id}`}
-                className={`px-3 py-1.5 text-[10px] font-mono uppercase tracking-widest transition-colors ${
+                className={`min-h-[40px] px-4 py-2 text-[10px] font-mono uppercase tracking-widest transition-colors ${
                   grouping === opt.id
                     ? "bg-[#030712] text-white"
                     : "bg-white text-[#6B7280] hover:bg-[#F3F4F6]"

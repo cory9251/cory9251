@@ -291,7 +291,7 @@ function LeadCard({ lead, column, moving, onMove, onOpen }) {
       <button
         type="button"
         onClick={onOpen}
-        className="flex w-full items-start justify-between gap-2 text-left"
+        className="flex min-h-[44px] w-full items-start justify-between gap-2 py-1 text-left"
       >
         <div className="font-display text-sm font-bold leading-tight">
           {lead.prospect_name}
@@ -304,20 +304,20 @@ function LeadCard({ lead, column, moving, onMove, onOpen }) {
           <a
             href={`tel:${phone}`}
             data-testid={`lead-card-phone-${lead.lead_id}`}
-            className="flex items-center gap-1 text-[11px] text-[#0044FF] hover:underline"
+            className="inline-flex min-h-[40px] items-center gap-1.5 text-[12px] text-[#0044FF] hover:underline"
             onClick={(e) => e.stopPropagation()}
           >
-            <Phone size={10} /> {phone}
+            <Phone size={12} /> {phone}
           </a>
         )}
         {email && (
           <a
             href={`mailto:${email}`}
             data-testid={`lead-card-email-${lead.lead_id}`}
-            className="flex items-center gap-1 text-[11px] text-[#4B5563] hover:underline"
+            className="inline-flex min-h-[40px] items-center gap-1.5 text-[12px] text-[#4B5563] hover:underline"
             onClick={(e) => e.stopPropagation()}
           >
-            <EnvelopeSimple size={10} /> {email}
+            <EnvelopeSimple size={12} /> {email}
           </a>
         )}
         {lead.service_type && (
@@ -353,7 +353,7 @@ function LeadCard({ lead, column, moving, onMove, onOpen }) {
             onChange={(e) => {
               if (e.target.value !== lead.stage) onMove(lead.lead_id, e.target.value);
             }}
-            className="h-7 flex-1 border border-[#030712] bg-white px-2 text-[11px] font-bold uppercase tracking-widest"
+            className="h-10 flex-1 border border-[#030712] bg-white px-2 text-[12px] font-bold uppercase tracking-widest"
           >
             <option value="new_lead">New</option>
             <option value="contacted">Talking</option>
@@ -371,7 +371,7 @@ function LeadCard({ lead, column, moving, onMove, onOpen }) {
             e.stopPropagation();
             setCoachOpen(true);
           }}
-          className="mt-2 inline-flex w-full items-center justify-center gap-1.5 border border-[#0044FF] bg-[#F0F4FF] py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#0044FF] hover:bg-[#0044FF] hover:text-white"
+          className="mt-2 inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 border border-[#0044FF] bg-[#F0F4FF] py-2 text-[11px] font-bold uppercase tracking-widest text-[#0044FF] hover:bg-[#0044FF] hover:text-white"
         >
           <Sparkle size={11} weight="fill" /> Handle objection
         </button>

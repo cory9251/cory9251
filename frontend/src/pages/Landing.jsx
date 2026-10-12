@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";
 import { BACKEND_URL } from "@/lib/api";
+import { MobileActionBar } from "@/components/MobileActionBar";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -205,7 +206,7 @@ export default function Landing() {
       </header>
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}
-      <section className="border-b border-[#1C1A17]/12">
+      <section id="work-hero" className="border-b border-[#1C1A17]/12">
         <div className="mx-auto grid max-w-[1400px] grid-cols-1 lg:grid-cols-12">
           {/* Left: Forest panel with copy */}
           <motion.div
@@ -1077,7 +1078,7 @@ export default function Landing() {
             </div>
             <button
               onClick={() => nav("/register")}
-              className="mt-5 inline-flex items-center gap-1 text-[13px] font-bold hover:opacity-75"
+              className="mt-5 inline-flex min-h-[44px] items-center gap-1 text-[13px] font-bold hover:opacity-75"
               style={{ color: TERRA }}
             >
               Apply to join <ArrowRight size={14} weight="bold" />
@@ -1201,6 +1202,13 @@ export default function Landing() {
           </div>
         </div>
       </footer>
+      <MobileActionBar
+        primaryLabel="Apply to Join the Crew"
+        primaryHref="/register"
+        phoneHref="tel:+14108709347"
+        watch={["#work-hero"]}
+        testid="landing-mobile-bar"
+      />
     </div>
   );
 }

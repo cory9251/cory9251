@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import QuoteRequestForm from "@/components/QuoteRequestForm";
 import { CleaningNavDropdown, MobileNavMenu } from "@/components/CleaningNavDropdown";
+import { MobileActionBar } from "@/components/MobileActionBar";
+import { BeforeAfterSlideshow, useFreshStartPairs } from "@/components/BeforeAfterSlideshow";
+import { unsplashSet } from "@/lib/img";
 import {
   Phone,
   List,
@@ -26,20 +29,16 @@ import {
   Sparkle,
   Laptop,
   House,
-  MapTrifold,
-  Clock,
-  Users,
-  ChartBar,
   ShieldCheck,
 } from "@phosphor-icons/react";
 
 const PHONE_DISPLAY = "(410) 870-9347";
 const PHONE_HREF = "tel:+14108709347";
 const NAV_ANCHORS = [
+  { href: "#quote", label: "Get a Quote", primary: true },
   { href: "#how-it-works", label: "How it works" },
   { href: "#services", label: "Services" },
-  { href: "#case-study", label: "Case Study" },
-  { href: "#quote", label: "Get a Quote", primary: true },
+  { href: "#before-after", label: "Before & After", needsPairs: true },
 ];
 
 // ── Palette ────────────────────────────────────────────────────────────────
@@ -122,20 +121,11 @@ const COMPARISON_ROWS = [
   },
 ];
 
-const CASE_METRICS = [
-  { icon: Users, k: "2×", label: "Workforce doubled without adding management overhead" },
-  { icon: Clock, k: "24/7", label: "Two-shift model — daily output capacity doubled" },
-  { icon: MapTrifold, k: "GPS", label: "Verified clock-in through the HCOB Network app" },
-  { icon: ChartBar, k: "Live", label: "Automated quota tracking and payroll on-platform" },
-];
-
 // Image URLs from design_guidelines.json
 const HERO_IMG =
   "https://images.unsplash.com/photo-1613490493576-7fde63acd811?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MTJ8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBob21lJTIwcmVub3ZhdGlvbiUyMGNvbnN0cnVjdGlvbnxlbnwwfHx8fDE3ODM5OTk5NTJ8MA&ixlib=rb-4.1.0&q=85";
 const TEAM_IMG =
   "https://images.unsplash.com/photo-1694521787193-9293daeddbaa?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDF8MHwxfHNlYXJjaHwzfHxjb250cmFjdG9yJTIwdGVhbSUyMHdvcmtpbmd8ZW58MHx8fHwxNzgzOTk5OTUyfDA&ixlib=rb-4.1.0&q=85";
-const CASE_IMG =
-  "https://images.unsplash.com/photo-1781243680823-aae6c7f1ff12?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTZ8MHwxfHNlYXJjaHwzfHxpbmR1c3RyaWFsJTIwcmVjeWNsaW5nJTIwZmFjaWxpdHl8ZW58MHx8fHwxNzgzOTk5OTUyfDA&ixlib=rb-4.1.0&q=85";
 
 // ── Motion helpers ─────────────────────────────────────────────────────────
 const fadeUp = {
@@ -154,6 +144,9 @@ const stagger = {
 // ── Page ───────────────────────────────────────────────────────────────────
 export default function CustomersPage() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pairs = useFreshStartPairs();
+  const hasPairs = !!(pairs && pairs.length);
+  const navAnchors = NAV_ANCHORS.filter((a) => !a.needsPairs || hasPairs);
   useEffect(() => {
     const prevTitle = document.title;
     const desc = document.querySelector('meta[name="description"]');
@@ -206,7 +199,7 @@ export default function CustomersPage() {
 
           <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
             <CleaningNavDropdown linkClass="text-[13px] font-semibold text-[#1C1A17]/70 hover:text-[#1C1A17]" />
-            {NAV_ANCHORS.map((a) => (
+            {navAnchors.map((a) => (
               <a
                 key={a.href}
                 href={a.href}
@@ -255,11 +248,11 @@ export default function CustomersPage() {
             </a>
           </div>
         </div>
-        <MobileNavMenu open={menuOpen} onClose={() => setMenuOpen(false)} anchors={NAV_ANCHORS} />
+        <MobileNavMenu open={menuOpen} onClose={() => setMenuOpen(false)} anchors={navAnchors} />
       </header>
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}
-      <section className="border-b border-[#1C1A17]/12">
+      <section id="top" data-testid="customers-hero" className="border-b border-[#1C1A17]/12">
         <div className="mx-auto grid max-w-[1400px] grid-cols-1 lg:grid-cols-12">
           {/* Left: Forest panel */}
           <motion.div
@@ -367,10 +360,13 @@ export default function CustomersPage() {
           {/* Right: Image */}
           <div className="relative min-h-[320px] lg:col-span-5 lg:min-h-0">
             <img
-              src={HERO_IMG}
+              {...unsplashSet(HERO_IMG)}
+              sizes="(min-width: 1024px) 40vw, 100vw"
               alt="Modern construction site — HCOB Network manages multi-trade property projects across Maryland"
               className="absolute inset-0 h-full w-full object-cover"
               loading="eager"
+              fetchPriority="high"
+              decoding="async"
             />
             {/* Editorial overlay label */}
             <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between gap-4">
@@ -396,6 +392,87 @@ export default function CustomersPage() {
         </div>
       </section>
 
+      {/* ── Quote form ────────────────────────────────────────────────── */}
+      <section
+        id="quote"
+        data-testid="customers-quote"
+        className="border-b border-[#1C1A17]/12"
+      >
+        <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-5 py-14 md:grid-cols-12 md:px-10 md:py-28">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.55 }}
+            className="md:col-span-5"
+          >
+            <div className="font-mono-label text-[10px] tracking-[0.28em] text-[#1C1A17]/55">
+              02 · Get a quote
+            </div>
+            <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
+              Send us the basics.
+              <br />
+              <span style={{ color: TERRA }}>We&apos;ll text you back.</span>
+            </h2>
+            <p className="mt-6 text-[15px] leading-relaxed text-[#1C1A17]/75">
+              Tell us what you need and we&apos;ll line up the right pro. No
+              accounts, no logins, no spam — just a quick reply from a real
+              person.
+            </p>
+
+            <ul className="mt-8 space-y-4">
+              {[
+                "Reply usually within the hour during business hours",
+                "Free estimates · no obligation",
+                "One point of contact for every service",
+              ].map((t) => (
+                <li
+                  key={t}
+                  className="flex items-start gap-3 text-[14px] text-[#1C1A17]"
+                >
+                  <span
+                    className="mt-[9px] inline-block h-[6px] w-8 shrink-0"
+                    style={{ backgroundColor: TERRA }}
+                  />
+                  {t}
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-10 rounded-sm border border-[#1C1A17]/15 bg-[#FBFAF6] p-5">
+              <div className="flex items-center gap-2">
+                <ShieldCheck size={16} weight="fill" style={{ color: FOREST }} />
+                <div className="font-mono-label text-[10px] tracking-[0.24em] text-[#1C1A17]/60">
+                  We never share your info
+                </div>
+              </div>
+              <div className="mt-2 text-[13px] text-[#1C1A17]/75">
+                Or dial{" "}
+                <a
+                  href={PHONE_HREF}
+                  className="font-bold text-[#1C1A17] underline underline-offset-2"
+                >
+                  {PHONE_DISPLAY}
+                </a>{" "}
+                and talk to a coordinator directly.
+              </div>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.55, delay: 0.1 }}
+            className="order-first md:order-none md:col-span-7"
+          >
+            <div className="rounded-sm border border-[#1C1A17]/15 bg-[#FBFAF6] p-4 md:p-6">
+              <QuoteRequestForm />
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* ── Problem ───────────────────────────────────────────────────── */}
       <section
         data-testid="customers-problem"
@@ -410,7 +487,7 @@ export default function CustomersPage() {
             className="md:col-span-5 md:sticky md:top-24 md:self-start"
           >
             <div className="font-mono-label text-[10px] tracking-[0.28em] text-[#1C1A17]/55">
-              02 · The problem
+              03 · The problem
             </div>
             <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
               Managing contractors
@@ -468,7 +545,7 @@ export default function CustomersPage() {
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
               <div className="font-mono-label text-[10px] tracking-[0.28em] text-[#1C1A17]/55">
-                03 · How the network works
+                04 · How the network works
               </div>
               <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
                 Three steps. Zero contractor juggling.
@@ -537,11 +614,13 @@ export default function CustomersPage() {
           >
             <div className="relative">
               <img
-                src={TEAM_IMG}
+                {...unsplashSet(TEAM_IMG)}
+                sizes="(min-width: 768px) 40vw, 100vw"
                 alt="HCOB Network coordinated contractor team on a multi-trade job"
                 className="w-full rounded-sm object-cover"
                 style={{ aspectRatio: "4/5" }}
                 loading="lazy"
+                decoding="async"
               />
               <div
                 className="absolute -bottom-6 -right-4 max-w-[220px] rounded-sm p-4 text-[#F5F4F0] shadow-lg sm:-right-6"
@@ -565,7 +644,7 @@ export default function CustomersPage() {
             className="md:col-span-7"
           >
             <div className="font-mono-label text-[10px] tracking-[0.28em] text-[#1C1A17]/55">
-              04 · Multi-trade projects
+              05 · Multi-trade projects
             </div>
             <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
               One project. Every trade.
@@ -616,7 +695,7 @@ export default function CustomersPage() {
             className="max-w-3xl"
           >
             <div className="font-mono-label text-[10px] tracking-[0.28em] text-[#1C1A17]/55">
-              05 · The comparison
+              06 · The comparison
             </div>
             <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
               HCOB Network vs. Lead-Gen Sites
@@ -705,129 +784,64 @@ export default function CustomersPage() {
         </div>
       </section>
 
-      {/* ── Case Study (Inverted) ─────────────────────────────────────── */}
-      <section
-        id="case-study"
-        data-testid="customers-case-study"
-        className="relative overflow-hidden"
-        style={{ backgroundColor: FOREST, color: BONE }}
-      >
-        {/* subtle noise/grid overlay */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              "radial-gradient(#F5F4F0 1px, transparent 1px)",
-            backgroundSize: "22px 22px",
-          }}
-        />
-
-        <div className="relative mx-auto grid max-w-[1400px] grid-cols-1 gap-12 px-5 py-20 md:grid-cols-12 md:px-10 md:py-28">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.55 }}
-            className="md:col-span-7"
-          >
-            <div className="font-mono-label text-[10px] tracking-[0.28em] text-[#F5F4F0]/60">
-              06 · Case study
-            </div>
-            <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
-              A recycling operation that runs
-              <br />
-              <span style={{ color: TERRA }}>without the owner on site.</span>
-            </h2>
-
-            <div className="mt-8 space-y-5 text-[15px] leading-[1.75] text-[#F5F4F0]/78 md:text-base">
-              <p>
-                A Baltimore-area recycling operation depended entirely on one
-                person being physically on site every day. No tracking, no
-                accountability system, no way to scale.
-              </p>
-              <p>
-                HCOB Network replaced that dependency with full{" "}
-                <span className="text-[#F5F4F0]">
-                  virtual management infrastructure
-                </span>
-                : a dedicated operations coordinator, a two-shift model that
-                doubled daily output capacity, GPS-verified clock-in through the
-                HCOB Network app, automated quota tracking, and payroll managed
-                entirely on the platform.
-              </p>
-              <p
-                className="rounded-sm border-l-2 py-3 pl-5 pr-4 font-display text-[18px] font-bold leading-snug"
-                style={{
-                  borderColor: TERRA,
-                  color: BONE,
-                  backgroundColor: "rgba(245, 244, 240, 0.05)",
-                }}
-              >
-                We don&apos;t just send workers. We install the system.
-              </p>
-            </div>
-
-            {/* Metrics */}
+      {/* ── Before & After (Fresh Start gallery slideshow) ───────────── */}
+      {hasPairs && (
+        <section
+          id="before-after"
+          data-testid="customers-before-after"
+          className="relative overflow-hidden"
+          style={{ backgroundColor: FOREST, color: BONE }}
+        >
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 opacity-[0.06]"
+            style={{
+              backgroundImage: "radial-gradient(#F5F4F0 1px, transparent 1px)",
+              backgroundSize: "22px 22px",
+            }}
+          />
+          <div className="relative mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-5 py-16 md:grid-cols-12 md:px-10 md:py-28">
             <motion.div
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, margin: "-60px" }}
-              variants={stagger}
-              className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.55 }}
+              className="md:col-span-5"
             >
-              {CASE_METRICS.map((m) => {
-                const Icon = m.icon;
-                return (
-                  <motion.div
-                    key={m.label}
-                    data-testid={`case-study-metric-${m.k.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                    variants={fadeUp}
-                    className="rounded-sm border border-[#F5F4F0]/15 bg-[#F5F4F0]/5 p-4 backdrop-blur-sm"
-                  >
-                    <Icon size={20} weight="duotone" style={{ color: TERRA }} />
-                    <div className="font-display mt-3 text-3xl font-black leading-none tracking-tighter">
-                      {m.k}
-                    </div>
-                    <div className="mt-2 text-[11px] leading-snug text-[#F5F4F0]/70">
-                      {m.label}
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </motion.div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="md:col-span-5 md:sticky md:top-24 md:self-start"
-          >
-            <div className="relative">
-              <img
-                src={CASE_IMG}
-                alt="Industrial recycling facility — HCOB Network managed operations case study"
-                className="w-full rounded-sm object-cover shadow-2xl"
-                style={{ aspectRatio: "4/5" }}
-                loading="lazy"
-              />
-              <div
-                className="absolute -left-3 top-6 rounded-sm px-3 py-2 text-[#1C1A17] shadow-lg sm:-left-5"
-                style={{ backgroundColor: BONE }}
-              >
-                <div className="font-mono-label text-[9px] tracking-[0.28em] text-[#1C1A17]/60">
-                  Baltimore, MD
-                </div>
-                <div className="mt-0.5 font-display text-[13px] font-bold">
-                  Live client
-                </div>
+              <div className="font-mono-label text-[11px] tracking-[0.28em] text-[#F5F4F0]/60">
+                07 · Before &amp; after
               </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+              <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
+                Real homes.
+                <br />
+                <span style={{ color: TERRA }}>Real resets.</span>
+              </h2>
+              <p className="mt-6 text-[15px] leading-[1.75] text-[#F5F4F0]/78 md:text-base">
+                Deep clean, junk and clutter removal, and carpet treatment — one
+                crew, one visit. Every photo here is a Maryland home, shared with
+                the owner&apos;s permission.
+              </p>
+              <a
+                href="/fresh-start"
+                data-testid="before-after-cta"
+                className="mt-8 inline-flex h-12 items-center gap-2 rounded-sm px-6 text-[13px] font-black text-white transition-opacity hover:opacity-90"
+                style={{ backgroundColor: TERRA }}
+              >
+                See the Fresh Start program <ArrowRight size={15} />
+              </a>
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="md:col-span-7"
+            >
+              <BeforeAfterSlideshow pairs={pairs} accent={TERRA} />
+            </motion.div>
+          </div>
+        </section>
+      )}
 
       {/* ── Services ──────────────────────────────────────────────────── */}
       <section
@@ -839,7 +853,7 @@ export default function CustomersPage() {
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
               <div className="font-mono-label text-[10px] tracking-[0.28em] text-[#1C1A17]/55">
-                07 · Services
+                08 · Services
               </div>
               <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
                 13+ Services.
@@ -902,7 +916,7 @@ export default function CustomersPage() {
             </div>
             <a
               href="#quote"
-              className="text-[13px] font-bold hover:opacity-75"
+              className="inline-flex min-h-[44px] items-center text-[13px] font-bold hover:opacity-75"
               style={{ color: TERRA }}
             >
               Ask us in the quote form →
@@ -938,87 +952,6 @@ export default function CustomersPage() {
           >
             Explore Digital Services <ArrowRight size={15} />
           </Link>
-        </div>
-      </section>
-
-      {/* ── Quote form ────────────────────────────────────────────────── */}
-      <section
-        id="quote"
-        data-testid="customers-quote"
-        className="border-b border-[#1C1A17]/12"
-      >
-        <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-5 py-20 md:grid-cols-12 md:px-10 md:py-28">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.55 }}
-            className="md:col-span-5"
-          >
-            <div className="font-mono-label text-[10px] tracking-[0.28em] text-[#1C1A17]/55">
-              08 · Get a quote
-            </div>
-            <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
-              Send us the basics.
-              <br />
-              <span style={{ color: TERRA }}>We&apos;ll text you back.</span>
-            </h2>
-            <p className="mt-6 text-[15px] leading-relaxed text-[#1C1A17]/75">
-              Tell us what you need and we&apos;ll line up the right pro. No
-              accounts, no logins, no spam — just a quick reply from a real
-              person.
-            </p>
-
-            <ul className="mt-8 space-y-4">
-              {[
-                "Reply usually within the hour during business hours",
-                "Free estimates · no obligation",
-                "One point of contact for every service",
-              ].map((t) => (
-                <li
-                  key={t}
-                  className="flex items-start gap-3 text-[14px] text-[#1C1A17]"
-                >
-                  <span
-                    className="mt-[9px] inline-block h-[6px] w-8 shrink-0"
-                    style={{ backgroundColor: TERRA }}
-                  />
-                  {t}
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-10 rounded-sm border border-[#1C1A17]/15 bg-[#FBFAF6] p-5">
-              <div className="flex items-center gap-2">
-                <ShieldCheck size={16} weight="fill" style={{ color: FOREST }} />
-                <div className="font-mono-label text-[10px] tracking-[0.24em] text-[#1C1A17]/60">
-                  We never share your info
-                </div>
-              </div>
-              <div className="mt-2 text-[13px] text-[#1C1A17]/75">
-                Or dial{" "}
-                <a
-                  href={PHONE_HREF}
-                  className="font-bold text-[#1C1A17] underline underline-offset-2"
-                >
-                  {PHONE_DISPLAY}
-                </a>{" "}
-                and talk to a coordinator directly.
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.55, delay: 0.1 }}
-            className="md:col-span-7"
-          >
-            <div className="rounded-sm border border-[#1C1A17]/15 bg-[#FBFAF6] p-4 md:p-6">
-              <QuoteRequestForm />
-            </div>
-          </motion.div>
         </div>
       </section>
 
@@ -1192,6 +1125,13 @@ export default function CustomersPage() {
           </div>
         </div>
       </footer>
+      <MobileActionBar
+        primaryLabel="Get a Free Quote"
+        primaryHref="#quote"
+        phoneHref={PHONE_HREF}
+        watch={["#top", "#quote"]}
+        testid="customers-mobile-bar"
+      />
     </div>
   );
 }

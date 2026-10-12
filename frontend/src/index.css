@@ -138,6 +138,38 @@ body {
   gap: inherit;
 }
 
+/* -- Mobile ergonomics ------------------------------------------------------ */
+/* Safe-area helpers for notched phones / installed PWA */
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.pt-safe { padding-top: env(safe-area-inset-top); }
+
+@media (max-width: 767px) {
+  /* iOS Safari zooms the page when a focused field renders under 16px. */
+  select:not([hidden]),
+  textarea:not([hidden]),
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]) {
+    font-size: 16px;
+  }
+  /* Checkboxes / radios: 20px visual so they read as tappable */
+  input[type="checkbox"]:not([role="switch"]),
+  input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  /* Micro labels: nothing under 11px on a phone */
+  .text-\[9px\],
+  .text-\[10px\] {
+    font-size: 11px;
+  }
+  /* Footer link lists → finger-sized rows */
+  footer a:not(.block) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 /* -- Rich email editor (TipTap) -------------------------------------------- */
 .rich-email-editor-content {
   min-height: 240px;

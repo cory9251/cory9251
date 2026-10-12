@@ -221,9 +221,9 @@ export default function WorkerProfile() {
             <button
               data-testid="upload-avatar-btn"
               onClick={() => avatarInput.current?.click()}
-              className="absolute -bottom-2 -right-2 grid h-8 w-8 place-items-center rounded-full bg-[#030712] text-white"
+              className="absolute -bottom-2 -right-2 grid h-10 w-10 place-items-center rounded-full bg-[#030712] text-white"
             >
-              <Camera size={14} weight="fill" />
+              <Camera size={16} weight="fill" />
             </button>
             <input
               ref={avatarInput}
@@ -259,7 +259,7 @@ export default function WorkerProfile() {
                 <button
                   data-testid="replace-id-btn"
                   onClick={() => idInput.current?.click()}
-                  className="font-semibold text-[#0044FF]"
+                  className="inline-flex min-h-[40px] items-center px-2 font-semibold text-[#0044FF]"
                 >
                   Replace
                 </button>
@@ -784,7 +784,7 @@ function DocumentUploadCard({
               type="button"
               data-testid={`${testidPrefix}-replace-btn`}
               onClick={() => inputRef.current?.click()}
-              className="font-semibold text-[#0044FF]"
+              className="inline-flex min-h-[40px] items-center px-2 font-semibold text-[#0044FF]"
             >
               Replace
             </button>

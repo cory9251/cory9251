@@ -341,7 +341,7 @@ export default function Messages() {
           <button
             data-testid="new-message-btn"
             onClick={() => setNewDialogOpen(true)}
-            className="flex items-center gap-1 bg-[#030712] px-3 py-2 text-xs font-bold uppercase tracking-widest text-white hover:bg-[#0044FF]"
+            className="flex min-h-[40px] items-center gap-1 bg-[#030712] px-4 py-2 text-xs font-bold uppercase tracking-widest text-white hover:bg-[#0044FF]"
           >
             <Plus size={14} weight="bold" /> New
           </button>

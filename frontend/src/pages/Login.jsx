@@ -111,7 +111,7 @@ export default function Login() {
                   <Link
                     to="/forgot-password"
                     data-testid="link-forgot-password"
-                    className="text-xs font-semibold text-[#0044FF] hover:underline"
+                    className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#0044FF] hover:underline"
                   >
                     Forgot password?
                   </Link>
@@ -186,7 +186,7 @@ export default function Login() {
 
             <div className="mt-8 text-sm text-[#4B5563]">
               No account?{" "}
-              <Link to="/register" data-testid="link-register" className="font-semibold text-[#0044FF] hover:underline">
+              <Link to="/register" data-testid="link-register" className="inline-flex min-h-[44px] items-center font-semibold text-[#0044FF] hover:underline">
                 Create one
               </Link>
             </div>

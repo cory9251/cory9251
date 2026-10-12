@@ -13,7 +13,6 @@ import {
 } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { useUnreadMessages } from "@/lib/useUnreadMessages";
-import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import NotificationBell from "@/components/NotificationBell";
 import InstallAppBanner from "@/components/pwa/InstallAppBanner";
 import { registerWorkerServiceWorker } from "@/lib/pwaRegister";
@@ -57,7 +56,7 @@ export default function WorkerLayout() {
   return (
     <div className="min-h-screen bg-[#F9FAFB]" data-testid="worker-layout">
       <div className="mx-auto flex min-h-screen max-w-md flex-col bg-[#F9FAFB] shadow-[0_0_0_1px_#E5E7EB]">
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E5E7EB] bg-white px-5 py-4">
+        <header className="pt-safe sticky top-0 z-10 flex items-center justify-between border-b border-[#E5E7EB] bg-white px-5 py-4">
           <div className="flex items-center gap-2">
             <div className="grid h-7 w-7 place-items-center bg-[#030712] text-white">
               <Lightning weight="fill" size={14} />
@@ -88,7 +87,7 @@ export default function WorkerLayout() {
 
         <nav
           data-testid="worker-bottom-nav"
-          className="sticky bottom-0 z-10 grid grid-cols-4 border-t border-[#E5E7EB] bg-white"
+          className="pb-safe sticky bottom-0 z-10 grid grid-cols-4 border-t border-[#E5E7EB] bg-white"
         >
           {primaryTabs.map((t) => (
             <NavLink
@@ -121,51 +120,72 @@ export default function WorkerLayout() {
             </NavLink>
           ))}
 
-          {/* "More" popover — collapses Refer + Profile */}
-          <Popover open={moreOpen} onOpenChange={setMoreOpen}>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                data-testid="tab-more"
-                aria-label="More"
-                aria-expanded={moreOpen}
-                className={`relative flex flex-col items-center justify-center gap-1 py-3 text-[10px] font-semibold uppercase tracking-widest ${
-                  isMoreActive || moreOpen ? "text-[#0044FF]" : "text-[#4B5563]"
-                }`}
-              >
-                <DotsThree size={26} weight={isMoreActive || moreOpen ? "bold" : "bold"} />
-                More
-              </button>
-            </PopoverTrigger>
-            <PopoverContent
-              align="end"
-              side="top"
-              sideOffset={8}
-              className="w-56 p-1"
-              data-testid="worker-more-menu"
-            >
-              {moreItems.map((it) => (
-                <NavLink
-                  key={it.to}
-                  to={it.to}
-                  end={it.end}
-                  onClick={() => setMoreOpen(false)}
-                  data-testid={`more-${it.label.toLowerCase().replace(/[ ·]+/g, "-")}`}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm ${
-                      isActive
-                        ? "bg-[#F0F4FF] font-semibold text-[#030712]"
-                        : "text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#030712]"
-                    }`
-                  }
-                >
-                  <it.icon size={18} weight="duotone" />
-                  <span className="flex-1">{it.label}</span>
-                </NavLink>
-              ))}
-            </PopoverContent>
-          </Popover>
+          {/* "More" — bottom sheet with finger-sized rows (Refer + Profile) */}
+          <button
+            type="button"
+            data-testid="tab-more"
+            aria-label="More"
+            aria-expanded={moreOpen}
+            aria-controls="worker-more-sheet"
+            onClick={() => setMoreOpen(true)}
+            className={`relative flex flex-col items-center justify-center gap-1 py-3 text-[10px] font-semibold uppercase tracking-widest ${
+              isMoreActive || moreOpen ? "text-[#0044FF]" : "text-[#4B5563]"
+            }`}
+          >
+            <DotsThree size={26} weight="bold" />
+            More
+          </button>
         </nav>
+
+        {moreOpen && (
+          <div
+            className="fixed inset-0 z-30 flex items-end justify-center bg-[#030712]/40"
+            onClick={() => setMoreOpen(false)}
+            data-testid="worker-more-backdrop"
+          >
+            <div
+              id="worker-more-sheet"
+              role="dialog"
+              aria-label="More"
+              data-testid="worker-more-menu"
+              onClick={(e) => e.stopPropagation()}
+              className="pb-safe w-full max-w-md animate-in slide-in-from-bottom-4 rounded-t-2xl bg-white shadow-2xl duration-200"
+            >
+              <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-[#E5E7EB]" aria-hidden />
+              <div className="px-4 pb-3 pt-3">
+                {moreItems.map((it) => (
+                  <NavLink
+                    key={it.to}
+                    to={it.to}
+                    end={it.end}
+                    onClick={() => setMoreOpen(false)}
+                    data-testid={`more-${it.label.toLowerCase().replace(/[ ·]+/g, "-")}`}
+                    className={({ isActive }) =>
+                      `flex min-h-[56px] items-center gap-4 rounded-lg px-3 text-[15px] ${
+                        isActive
+                          ? "bg-[#F0F4FF] font-semibold text-[#030712]"
+                          : "text-[#030712] active:bg-[#F3F4F6]"
+                      }`
+                    }
+                  >
+                    <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#F3F4F6] text-[#030712]">
+                      <it.icon size={20} weight="duotone" />
+                    </span>
+                    <span className="flex-1">{it.label}</span>
+                  </NavLink>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen(false)}
+                  data-testid="worker-more-close"
+                  className="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-lg border border-[#E5E7EB] text-sm font-semibold text-[#4B5563]"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

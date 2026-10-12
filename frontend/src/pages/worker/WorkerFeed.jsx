@@ -157,7 +157,7 @@ export default function WorkerFeed() {
               localStorage.setItem("hcob_certs_cta_hidden", "1");
               setHideCertsCta(true);
             }}
-            className="absolute right-2 top-2 grid h-6 w-6 place-items-center text-[#1D4ED8]/50 hover:text-[#1D4ED8]"
+            className="absolute right-0 top-0 grid h-10 w-10 place-items-center text-[#1D4ED8]/50 hover:text-[#1D4ED8]"
           >
             <X size={14} />
           </button>

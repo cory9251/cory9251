@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import axios from "axios";
 import { BACKEND_URL } from "@/lib/api";
+import { MobileActionBar } from "@/components/MobileActionBar";
 import {
   Phone,
   ArrowRight,
@@ -294,7 +295,7 @@ export default function DigitalServices() {
                   We can build a managed package around your priorities, team size, and growth stage.
                 </div>
               </div>
-              <a href="#strategy" className="mt-6 inline-flex items-center gap-2 text-[13px] font-black" data-testid="digital-build-team-cta">
+              <a href="#strategy" className="mt-6 inline-flex min-h-[44px] items-center gap-2 text-[13px] font-black" data-testid="digital-build-team-cta">
                 BUILD MY DIGITAL TEAM <ArrowRight size={14} />
               </a>
             </motion.div>
@@ -411,6 +412,13 @@ export default function DigitalServices() {
           </div>
         </div>
       </footer>
+      <MobileActionBar
+        primaryLabel="Book a Free Strategy Call"
+        primaryHref="#strategy"
+        phoneHref={PHONE_HREF}
+        watch={['[data-testid="digital-hero"]', "#strategy"]}
+        testid="digital-mobile-bar"
+      />
     </div>
   );
 }

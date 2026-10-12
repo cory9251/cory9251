@@ -486,7 +486,7 @@ export default function Register() {
                 <Link
                   to="/login"
                   data-testid="link-login"
-                  className="font-semibold underline"
+                  className="inline-flex min-h-[44px] items-center font-semibold underline"
                   style={{ color: t.solid }}
                 >
                   Sign in
