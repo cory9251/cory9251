@@ -416,6 +416,7 @@ export default function DigitalServices() {
         primaryLabel="Book a Free Strategy Call"
         primaryHref="#strategy"
         phoneHref={PHONE_HREF}
+        textBody="Hi HCOB Digital — I'd like to talk about "
         watch={['[data-testid="digital-hero"]', "#strategy"]}
         testid="digital-mobile-bar"
       />

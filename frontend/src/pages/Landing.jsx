@@ -1206,6 +1206,7 @@ export default function Landing() {
         primaryLabel="Apply to Join the Crew"
         primaryHref="/register"
         phoneHref="tel:+14108709347"
+        textBody="Hi HCOB Network — I'm interested in joining the crew. "
         watch={["#work-hero"]}
         testid="landing-mobile-bar"
       />

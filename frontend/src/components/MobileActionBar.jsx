@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { Phone } from "@phosphor-icons/react";
+import { Phone, ChatCircleText } from "@phosphor-icons/react";
+
+// iOS wants "&body=", Android wants "?body=" — "?&body=" satisfies both.
+export const smsHref = (body) =>
+  `sms:+14108709347${body ? `?&body=${encodeURIComponent(body)}` : ""}`;
 
 // Fixed bottom bar on phones. Hidden while any `watch` selector (hero, the
 // form itself) is on screen, so it never covers the thing it points to.
@@ -7,6 +11,7 @@ export const MobileActionBar = ({
   primaryLabel,
   primaryHref,
   phoneHref,
+  textBody = "Hi HCOB Network — ",
   watch = [],
   accent = "#C84B31",
   testid = "mobile-action-bar",
@@ -51,6 +56,16 @@ export const MobileActionBar = ({
             style={{ backgroundColor: accent }}
           >
             {primaryLabel}
+          </a>
+          <a
+            href={smsHref(textBody)}
+            data-testid={`${testid}-text`}
+            aria-label="Text us at (410) 870-9347"
+            tabIndex={show ? 0 : -1}
+            className="flex h-12 shrink-0 flex-col items-center justify-center rounded-sm border border-[#1C1A17] px-3 text-[#1C1A17]"
+          >
+            <ChatCircleText size={18} weight="fill" />
+            <span className="mt-0.5 text-[10px] font-bold uppercase leading-none tracking-wider">Text</span>
           </a>
           <a
             href={phoneHref}

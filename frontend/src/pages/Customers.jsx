@@ -1129,6 +1129,7 @@ export default function CustomersPage() {
         primaryLabel="Get a Free Quote"
         primaryHref="#quote"
         phoneHref={PHONE_HREF}
+        textBody="Hi HCOB Network — I'd like a quote for "
         watch={["#top", "#quote"]}
         testid="customers-mobile-bar"
       />
