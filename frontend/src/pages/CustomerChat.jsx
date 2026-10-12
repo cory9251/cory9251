@@ -173,7 +173,7 @@ export default function CustomerChat() {
         <div className="max-w-3xl mx-auto px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Lightning size={20} weight="fill" className="text-[#FACC15]" />
-            <span className="font-black tracking-tight text-base">HCOB Network</span>
+            <span className="font-black tracking-tight text-base">HCOB Property Services</span>
           </div>
           <span className="font-mono text-[10px] uppercase tracking-widest text-[#9CA3AF]">
             Private chat
@@ -305,7 +305,7 @@ export default function CustomerChat() {
         </div>
         <div className="max-w-3xl mx-auto px-5 pb-3">
           <p className="text-[10px] text-[#9CA3AF]">
-            Powered by <strong className="text-[#030712]">HCOB Network</strong>.
+            Powered by <strong className="text-[#030712]">HCOB Property Services</strong>.
             Messages are visible to your assigned crew + the HCOB team.
           </p>
         </div>

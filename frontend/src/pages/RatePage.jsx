@@ -115,7 +115,7 @@ export default function RatePage() {
     <div className="min-h-screen bg-[#F9FAFB] py-10 px-4">
       <div className="mx-auto max-w-md">
         <div className="font-mono-label inline-flex items-center gap-1.5 text-[#0044FF]">
-          <Sparkle size={12} weight="fill" /> HCOB Network
+          <Sparkle size={12} weight="fill" /> HCOB Property Services
         </div>
         <h1 className="mt-2 font-display text-3xl font-black tracking-tight">
           How did {info.worker_name} do?
@@ -188,7 +188,7 @@ export default function RatePage() {
         </form>
 
         <p className="mt-4 text-center text-[10px] text-[#4B5563]">
-          Powered by HCOB Network · hcobcleaners.com
+          Powered by HCOB Property Services · hcobnetwork.com
         </p>
       </div>
     </div>

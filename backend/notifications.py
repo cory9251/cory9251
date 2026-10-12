@@ -30,6 +30,9 @@ from config import (
     TWILIO_FROM,
 )
 
+# Customer-facing trade name (workers/VAs/admins still see "HCOB Network")
+CUSTOMER_BRAND = "HCOB Property Services"
+
 
 # ---- Admin bell notifications ----------------------------------------------
 async def notify_admins(title: str, body: str = "", url: Optional[str] = None) -> int:
@@ -226,7 +229,7 @@ async def send_lead_autoresponse(
         creds = await _resolve_sms_creds()
         if creds["sid"] and creds["token"] and creds["from_"]:
             body = (
-                f"Hi {first}, thanks for reaching out to HCOB Network!"
+                f"Hi {first}, thanks for reaching out to {CUSTOMER_BRAND}!"
                 + (f" We received your request for {svc}" if svc else " We received your request")
                 + " and a team member will call or text you shortly."
                 " Need us sooner? Call (410) 870-9347."
@@ -254,7 +257,7 @@ async def send_lead_autoresponse(
         if creds["api_key"] and creds["sender"]:
             body_html = (
                 f"<p style='margin:0 0 14px'>Hi {first},</p>"
-                f"<p style='margin:0 0 14px'>Thanks for reaching out to <strong>HCOB Network</strong>! "
+                f"<p style='margin:0 0 14px'>Thanks for reaching out to <strong>{CUSTOMER_BRAND}</strong>! "
                 + (f"We received your request for <strong>{svc}</strong> " if svc else "We received your request ")
                 + "and a member of our team will call or text you shortly to get you scheduled.</p>"
                 "<p style='margin:0'>Need us sooner? Call or text "
@@ -264,12 +267,13 @@ async def send_lead_autoresponse(
                 html = _email_layout(
                     "We got your request ✔",
                     body_html,
-                    cta_label="Visit HCOB Network",
+                    cta_label=f"Visit {CUSTOMER_BRAND}",
                     cta_url=_public_base(),
+                    brand=CUSTOMER_BRAND,
                 )
                 await asyncio.to_thread(
                     _send_email_sync, creds["api_key"], creds["sender"], em,
-                    "We received your request — HCOB Network", html,
+                    f"We received your request — {CUSTOMER_BRAND}", html,
                 )
                 result["email_sent"] = True
             except Exception as e:
@@ -286,6 +290,7 @@ def _email_layout(
     body_html: str,
     cta_label: Optional[str] = None,
     cta_url: Optional[str] = None,
+    brand: str = "HCOB Network",
 ) -> str:
     """Wrap notification HTML in the standard HCOB email shell."""
     cta_block = ""
@@ -297,13 +302,13 @@ def _email_layout(
         )
     return f"""
     <div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;padding:24px">
-      <div style="background:#030712;color:#fff;padding:18px 22px;font-weight:900;letter-spacing:-0.02em;font-size:22px">HCOB Network</div>
+      <div style="background:#030712;color:#fff;padding:18px 22px;font-weight:900;letter-spacing:-0.02em;font-size:22px">{brand}</div>
       <div style="padding:24px 22px;border:1px solid #E5E7EB;border-top:0">
         <h2 style="margin:0 0 12px 0;font-size:20px;color:#030712">{title}</h2>
         <div style="color:#4B5563;line-height:1.55;font-size:14px">{body_html}</div>
         {cta_block}
         <p style="color:#9CA3AF;font-size:11px;margin-top:32px;border-top:1px solid #E5E7EB;padding-top:16px">
-          Sent automatically by HCOB Network · Baltimore, MD ·
+          Sent automatically by {brand} · Baltimore, MD ·
           <a href="https://hcobnetwork.com" style="color:#0044FF;text-decoration:none">hcobnetwork.com</a>
         </p>
       </div>

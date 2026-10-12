@@ -23,7 +23,7 @@ from config import db, logger
 from auth_deps import require_admin
 from notifications import (
     _resolve_email_creds, _send_email_sync, _email_layout, _public_base,
-    email_admins, notify_admins,
+    email_admins, notify_admins, CUSTOMER_BRAND,
 )
 
 router = APIRouter(prefix="/cleaning", tags=["cleaning-funnel"])
@@ -228,7 +228,7 @@ async def _send_client_email(to: str, subject: str, title: str, body_html: str,
         creds = await _resolve_email_creds()
         if not (creds.get("api_key") and creds.get("sender")):
             return False
-        html = _email_layout(title, body_html, cta_label=cta_label, cta_url=cta_url)
+        html = _email_layout(title, body_html, cta_label=cta_label, cta_url=cta_url, brand=CUSTOMER_BRAND)
         await asyncio.to_thread(_send_email_sync, creds["api_key"], creds["sender"], to, subject, html)
         return True
     except Exception as e:

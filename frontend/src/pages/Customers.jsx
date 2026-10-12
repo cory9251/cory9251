@@ -152,11 +152,11 @@ export default function CustomersPage() {
     const desc = document.querySelector('meta[name="description"]');
     const prevDesc = desc?.getAttribute("content");
     document.title =
-      "HCOB Network | Managed Home & Property Services in Baltimore";
+      "HCOB Property Services | One Call, Every Trade — Baltimore & Maryland";
     if (desc) {
       desc.setAttribute(
         "content",
-        "One call, every trade. HCOB Network manages your entire project — cleaning, junk removal, painting, roofing & more — with vetted local pros in Maryland."
+        "One call, every trade. HCOB Property Services manages your entire project — cleaning, junk removal, painting, roofing & more — with vetted local pros in Maryland."
       );
     }
     return () => {
@@ -188,8 +188,8 @@ export default function CustomersPage() {
               </span>
             </div>
             <div className="leading-none">
-              <div className="font-display text-[18px] font-black tracking-tight">
-                HCOB Network
+              <div className="font-display whitespace-nowrap text-[15px] font-black tracking-tight sm:text-[18px]">
+                HCOB Property Services
               </div>
               <div className="font-mono-label mt-1 text-[9px] tracking-[0.24em] text-[#1C1A17]/60">
                 Baltimore · Maryland
@@ -289,7 +289,7 @@ export default function CustomersPage() {
               variants={fadeUp}
               className="mt-7 max-w-[560px] text-[15px] leading-[1.65] text-[#F5F4F0]/80 md:text-base"
             >
-              HCOB Network connects you with{" "}
+              HCOB Property Services connects you with{" "}
               <span className="text-[#F5F4F0]">vetted local professionals</span>{" "}
               across 13+ services — cleaning, junk removal, painting, landscaping,
               handyman work and more — all coordinated by one project management
@@ -362,7 +362,7 @@ export default function CustomersPage() {
             <img
               {...unsplashSet(HERO_IMG)}
               sizes="(min-width: 1024px) 40vw, 100vw"
-              alt="Modern construction site — HCOB Network manages multi-trade property projects across Maryland"
+              alt="Modern construction site — HCOB Property Services manages multi-trade property projects across Maryland"
               className="absolute inset-0 h-full w-full object-cover"
               loading="eager"
               fetchPriority="high"
@@ -616,7 +616,7 @@ export default function CustomersPage() {
               <img
                 {...unsplashSet(TEAM_IMG)}
                 sizes="(min-width: 768px) 40vw, 100vw"
-                alt="HCOB Network coordinated contractor team on a multi-trade job"
+                alt="HCOB Property Services coordinated contractor team on a multi-trade job"
                 className="w-full rounded-sm object-cover"
                 style={{ aspectRatio: "4/5" }}
                 loading="lazy"
@@ -666,7 +666,7 @@ export default function CustomersPage() {
                 is accountable.
               </p>
               <p>
-                With HCOB Network, it&apos;s one call. We scope the full project,
+                With HCOB Property Services, it&apos;s one call. We scope the full project,
                 sequence every trade in the right order, manage every crew on
                 site, and deliver a finished project — with{" "}
                 <span className="font-semibold text-[#1C1A17]">
@@ -698,7 +698,7 @@ export default function CustomersPage() {
               06 · The comparison
             </div>
             <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
-              HCOB Network vs. Lead-Gen Sites
+              HCOB Property Services vs. Lead-Gen Sites
             </h2>
             <p className="mt-4 text-[16px] leading-relaxed text-[#1C1A17]/70">
               Lead-gen sites sell you contacts.{" "}
@@ -723,7 +723,7 @@ export default function CustomersPage() {
                 style={{ backgroundColor: FOREST }}
               >
                 <div className="font-mono-label text-[10px] tracking-[0.26em] text-[#F5F4F0]/70">
-                  HCOB NETWORK
+                  HCOB
                 </div>
                 <div className="mt-0.5 font-display text-[13px] font-bold">
                   Managed outcome
@@ -1008,7 +1008,7 @@ export default function CustomersPage() {
                 </span>
               </div>
               <div className="font-display text-lg font-black tracking-tight">
-                HCOB Network
+                HCOB Property Services
               </div>
             </div>
             <p className="mt-4 max-w-sm text-[13px] leading-relaxed text-[#F5F4F0]/65">
@@ -1089,7 +1089,7 @@ export default function CustomersPage() {
         <div className="border-t border-[#F5F4F0]/10">
           <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-5 py-5 text-[11px] text-[#F5F4F0]/55 md:px-10">
             <div>
-              © {new Date().getFullYear()} HCOB Network · hcobnetwork.com
+              © {new Date().getFullYear()} HCOB Property Services · part of HCOB Network · hcobnetwork.com
             </div>
             <div className="flex flex-wrap gap-x-5 gap-y-1">
               <a
@@ -1129,7 +1129,7 @@ export default function CustomersPage() {
         primaryLabel="Get a Free Quote"
         primaryHref="#quote"
         phoneHref={PHONE_HREF}
-        textBody="Hi HCOB Network — I'd like a quote for "
+        textBody="Hi HCOB Property Services — I'd like a quote for "
         watch={["#top", "#quote"]}
         testid="customers-mobile-bar"
       />
