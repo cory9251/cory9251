@@ -142,7 +142,14 @@ export default function WorkerAccepted() {
                 )}
               </div>
               <div className="mt-3 grid grid-cols-1 gap-2 border-t border-[#E5E7EB] pt-3 text-xs sm:grid-cols-2">
-                <Tag icon={CurrencyDollar} v={`$${Number(g.pay_rate).toFixed(0)}${g.pay_type === "hourly" ? "/hr" : ""}`} />
+                <Tag
+                  icon={CurrencyDollar}
+                  v={
+                    Number.isFinite(Number(g.pay_rate)) && g.pay_rate !== null && g.pay_rate !== ""
+                      ? `$${Number(g.pay_rate).toFixed(0)}${g.pay_type === "hourly" ? "/hr" : ""}`
+                      : "Rate set by HCOB"
+                  }
+                />
                 <Tag icon={MapPin} v={g.location} />
                 <Tag
                   icon={Clock}
