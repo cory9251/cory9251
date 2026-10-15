@@ -19,7 +19,7 @@
   <meta name="twitter:description" content="Furniture, appliances, garage and basement cleanouts. Real prices from $125. Text us photos and get a quote back the same day." />
   <meta name="twitter:image" content="https://hcobnetwork.com/og-default.png" />
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"LocalBusiness","name":"HCOB Property Services","alternateName":"HCOB Network","telephone":"+14108709347","url":"https://hcobnetwork.com/junk-removal","address":{"@type":"PostalAddress","addressLocality":"Baltimore","addressRegion":"MD","addressCountry":"US"},"areaServed":[{"@type":"City","name":"Baltimore"},{"@type":"AdministrativeArea","name":"Baltimore County"},{"@type":"AdministrativeArea","name":"Howard County"},{"@type":"AdministrativeArea","name":"Anne Arundel County"},{"@type":"AdministrativeArea","name":"Montgomery County"},{"@type":"State","name":"Maryland"}],"makesOffer":{"@type":"Offer","itemOffered":{"@type":"Service","name":"Junk Removal","serviceType":"Junk removal, furniture and appliance removal, garage and basement cleanouts, construction debris hauling","areaServed":"Maryland","provider":{"@type":"LocalBusiness","name":"HCOB Property Services"}}}}
+  {"@context":"https://schema.org","@type":"LocalBusiness","name":"HCOB Property Services","alternateName":"HCOB Network","openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"},"telephone":"+14108709347","url":"https://hcobnetwork.com/junk-removal","address":{"@type":"PostalAddress","addressLocality":"Baltimore","addressRegion":"MD","addressCountry":"US"},"areaServed":[{"@type":"City","name":"Baltimore"},{"@type":"AdministrativeArea","name":"Baltimore County"},{"@type":"AdministrativeArea","name":"Howard County"},{"@type":"AdministrativeArea","name":"Anne Arundel County"},{"@type":"AdministrativeArea","name":"Montgomery County"},{"@type":"State","name":"Maryland"}],"makesOffer":{"@type":"Offer","itemOffered":{"@type":"Service","name":"Junk Removal","serviceType":"Junk removal, furniture and appliance removal, garage and basement cleanouts, construction debris hauling","areaServed":"Maryland","provider":{"@type":"LocalBusiness","name":"HCOB Property Services"}}}}
   </script>
   <script type="application/ld+json" id="ld-offer">
   {"@context":"https://schema.org","@type":"Offer","name":"Junk removal — Baltimore & Maryland","url":"https://hcobnetwork.com/junk-removal#pricing","priceCurrency":"USD","lowPrice":125,"highPrice":695,"priceSpecification":{"@type":"PriceSpecification","priceCurrency":"USD","minPrice":125,"maxPrice":695},"availability":"https://schema.org/InStock","offeredBy":{"@type":"LocalBusiness","name":"HCOB Property Services","telephone":"+14108709347"}}
@@ -194,6 +194,11 @@
       .why { padding:40px 34px; }
       .tier { grid-template-columns:90px 1fr auto; padding:16px 18px; }
     }
+    footer.nap, .foot.nap { text-align:center; font-size:12.5px; color:var(--mut); padding:28px 0 60px; line-height:1.9; }
+    .nap b { display:block; color:var(--char); font-size:14px; }
+    .nap a { color:var(--terra); font-weight:bold; text-decoration:none; }
+    .nap .sep { opacity:.5; padding:0 6px; }
+    .nap address { font-style:normal; }
   </style>
 </head>
 <body>
@@ -449,7 +454,13 @@
     </div>
   </section>
 
-  <footer>HCOB Property Services &middot; Baltimore, Maryland &middot; <a class="tel js-call" href="tel:+14108709347">(410) 870-9347</a></footer>
+  <footer class="nap" data-testid="jr-footer-nap"><address class="nap-block">
+      <b>HCOB Property Services</b>
+      <a class="tel js-call" href="tel:+14108709347" data-testid="nap-phone">(410) 870-9347</a>
+      <span class="sep">&middot;</span> <span data-testid="nap-hours">Open 24 hours &middot; 7 days a week</span><br>
+      <span data-testid="nap-area">Baltimore, MD &middot; Serving all of Maryland</span>
+      <span class="sep">&middot;</span> <a href="https://hcobnetwork.com" data-testid="nap-website">hcobnetwork.com</a>
+    </address></footer>
 
   <div class="sticky-cta" id="sticky-cta" data-testid="jr-sticky-cta" aria-hidden="true">
     <a class="btn" href="#quote" data-testid="jr-sticky-quote">Text Photos, Get a Price</a>

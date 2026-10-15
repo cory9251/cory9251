@@ -19,7 +19,7 @@
   <meta name="twitter:description" content="Answer 4 questions, see your price, book in minutes. Vetted local cleaners across Maryland." />
   <meta name="twitter:image" content="https://hcobnetwork.com/og-default.png" />
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"LocalBusiness","name":"HCOB Property Services","alternateName":"HCOB Network","telephone":"+14108709347","url":"https://hcobnetwork.com/cleaning","areaServed":{"@type":"State","name":"Maryland"},"address":{"@type":"PostalAddress","addressLocality":"Baltimore","addressRegion":"MD","addressCountry":"US"},"makesOffer":{"@type":"Offer","itemOffered":{"@type":"Service","name":"House Cleaning","serviceType":"House cleaning, deep cleaning, move-in / move-out cleaning, targeted deep cleaning","areaServed":"Maryland"}}}
+  {"@context":"https://schema.org","@type":"LocalBusiness","name":"HCOB Property Services","alternateName":"HCOB Network","openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"},"telephone":"+14108709347","url":"https://hcobnetwork.com/cleaning","areaServed":{"@type":"State","name":"Maryland"},"address":{"@type":"PostalAddress","addressLocality":"Baltimore","addressRegion":"MD","addressCountry":"US"},"makesOffer":{"@type":"Offer","itemOffered":{"@type":"Service","name":"House Cleaning","serviceType":"House cleaning, deep cleaning, move-in / move-out cleaning, targeted deep cleaning","areaServed":"Maryland"}}}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -125,6 +125,11 @@
     footer { padding:28px 0 40px; font-size:12px; color:var(--mut); text-align:center; }
     .cross { background:var(--card); border:1px solid var(--line); border-top:4px solid var(--terra); border-radius:3px; padding:20px; margin-top:20px; text-align:left; }
     @media (min-width:720px) { h1 { font-size:52px; } h2 { font-size:30px; } .svc-grid { grid-template-columns:repeat(3,1fr); } .addons { grid-template-columns:repeat(4,1fr); } .gal { grid-template-columns:repeat(3,1fr); } .gal img { height:200px; } .gal img:first-child { grid-column:auto; height:200px; } }
+    footer.nap, .foot.nap { text-align:center; font-size:12.5px; color:var(--mut); padding:28px 0 60px; line-height:1.9; }
+    .nap b { display:block; color:var(--char); font-size:14px; }
+    .nap a { color:var(--terra); font-weight:bold; text-decoration:none; }
+    .nap .sep { opacity:.5; padding:0 6px; }
+    .nap address { font-style:normal; }
   </style>
 </head>
 <body>
@@ -341,7 +346,13 @@
       </div>
     </section>
 
-    <footer>HCOB Property Services &middot; Baltimore, Maryland &middot; <a class="tel" href="tel:4108709347">410-870-9347</a></footer>
+    <footer class="nap" data-testid="cl-footer-nap"><address class="nap-block">
+      <b>HCOB Property Services</b>
+      <a class="tel js-call" href="tel:+14108709347" data-testid="nap-phone">(410) 870-9347</a>
+      <span class="sep">&middot;</span> <span data-testid="nap-hours">Open 24 hours &middot; 7 days a week</span><br>
+      <span data-testid="nap-area">Baltimore, MD &middot; Serving all of Maryland</span>
+      <span class="sep">&middot;</span> <a href="https://hcobnetwork.com" data-testid="nap-website">hcobnetwork.com</a>
+    </address></footer>
   </div>
 
   <div class="lightbox" id="lightbox" data-testid="cl-lightbox">

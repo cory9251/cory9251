@@ -1033,12 +1033,22 @@ export default function CustomersPage() {
               href={PHONE_HREF}
               className="block font-display text-2xl font-black hover:opacity-75"
               style={{ color: BONE }}
+              data-testid="footer-nap-phone"
             >
               {PHONE_DISPLAY}
             </a>
-            <div className="mt-3 text-[12px] text-[#F5F4F0]/60">
-              Mon–Sat · Baltimore, Maryland
-            </div>
+            <address className="mt-3 space-y-1 not-italic text-[12px] text-[#F5F4F0]/60" data-testid="footer-nap">
+              <div className="font-bold text-[#F5F4F0]/80">HCOB Property Services</div>
+              <div data-testid="footer-nap-hours">Open 24 hours · 7 days a week</div>
+              <div data-testid="footer-nap-area">Baltimore, MD · Serving all of Maryland</div>
+              <a
+                href="https://hcobnetwork.com"
+                className="inline-flex min-h-[32px] items-center font-bold text-[#F5F4F0]/80 hover:text-[#F5F4F0]"
+                data-testid="footer-nap-website"
+              >
+                hcobnetwork.com
+              </a>
+            </address>
             <a
               href="#quote"
               className="mt-5 inline-flex items-center gap-1 text-[13px] font-bold hover:opacity-75"

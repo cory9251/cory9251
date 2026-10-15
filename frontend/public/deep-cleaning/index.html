@@ -19,7 +19,7 @@
   <meta name="twitter:description" content="Baseboards, grout, ceiling fans, cabinet fronts, window tracks. See the full checklist and your price in 30 seconds." />
   <meta name="twitter:image" content="https://hcobnetwork.com/og-default.png" />
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"LocalBusiness","name":"HCOB Property Services","alternateName":"HCOB Network","telephone":"+14108709347","url":"https://hcobnetwork.com/deep-cleaning","areaServed":{"@type":"State","name":"Maryland"},"address":{"@type":"PostalAddress","addressLocality":"Baltimore","addressRegion":"MD","addressCountry":"US"},"makesOffer":{"@type":"Offer","priceRange":"$200-$410","itemOffered":{"@type":"Service","name":"Deep House Cleaning","serviceType":"Deep cleaning, one-time deep clean, targeted deep clean","areaServed":"Maryland"}}}
+  {"@context":"https://schema.org","@type":"LocalBusiness","name":"HCOB Property Services","alternateName":"HCOB Network","openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"},"telephone":"+14108709347","url":"https://hcobnetwork.com/deep-cleaning","areaServed":{"@type":"State","name":"Maryland"},"address":{"@type":"PostalAddress","addressLocality":"Baltimore","addressRegion":"MD","addressCountry":"US"},"makesOffer":{"@type":"Offer","priceRange":"$200-$410","itemOffered":{"@type":"Service","name":"Deep House Cleaning","serviceType":"Deep cleaning, one-time deep clean, targeted deep clean","areaServed":"Maryland"}}}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -156,6 +156,11 @@
       h2 { font-size:30px; }
       .addons { grid-template-columns:repeat(4,1fr); }
     }
+    footer.nap, .foot.nap { text-align:center; font-size:12.5px; color:var(--mut); padding:28px 0 60px; line-height:1.9; }
+    .nap b { display:block; color:var(--char); font-size:14px; }
+    .nap a { color:var(--terra); font-weight:bold; text-decoration:none; }
+    .nap .sep { opacity:.5; padding:0 6px; }
+    .nap address { font-style:normal; }
   </style>
 </head>
 <body>
@@ -512,11 +517,16 @@
     </div>
   </section>
 
-  <div class="foot">
+  <div class="foot nap" data-testid="dc-footer-nap">
     <div class="wrap">
-      HCOB Property Services · Deep Cleaning · Baltimore, MD ·
-      <a href="/cleaning">Back to all cleaning services</a> ·
-      <a href="tel:+14108709347">410-870-9347</a>
+      <address class="nap-block">
+      <b>HCOB Property Services</b>
+      <a class="tel js-call" href="tel:+14108709347" data-testid="nap-phone">(410) 870-9347</a>
+      <span class="sep">&middot;</span> <span data-testid="nap-hours">Open 24 hours &middot; 7 days a week</span><br>
+      <span data-testid="nap-area">Baltimore, MD &middot; Serving all of Maryland</span>
+      <span class="sep">&middot;</span> <a href="https://hcobnetwork.com" data-testid="nap-website">hcobnetwork.com</a>
+    </address>
+      <div style="margin-top:10px"><a href="/cleaning">Back to all cleaning services</a></div>
     </div>
   </div>
 
