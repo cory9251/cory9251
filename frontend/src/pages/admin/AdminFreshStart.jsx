@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Trash, ArrowSquareOut, CheckCircle, ArrowUp, ArrowDown, UploadSimple, Warning, Images } from "@phosphor-icons/react";
+import { FreshStartCaseStudies } from "@/components/admin/FreshStartCaseStudies";
 
 const Card = ({ title, children, testid }) => (
   <div className="border border-[#E5E7EB] bg-white p-5" data-testid={testid}>
@@ -250,6 +251,12 @@ export default function AdminFreshStart() {
             <li><b>+60 days after completion</b>: light recurring-cleaning offer → /cleaning.</li>
           </ul>
           <div className="mt-3 text-[11px] text-[#4B5563]">Sweeper runs every 10 minutes. Requests without an email address are skipped. SMS follow-ups stay off until a client-facing A2P campaign is registered.</div>
+        </Card>
+      </div>
+
+      <div className="mt-5">
+        <Card title='"Real Work" case studies (anonymized)' testid="fs-case-studies-card">
+          <FreshStartCaseStudies />
         </Card>
       </div>
 

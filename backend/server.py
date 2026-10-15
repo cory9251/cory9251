@@ -1397,6 +1397,8 @@ from routes.cleaning import router as cleaning_router  # noqa: E402
 api.include_router(cleaning_router)
 from routes.fresh_start import router as fresh_start_router  # noqa: E402
 api.include_router(fresh_start_router)
+from routes.fresh_start_case_studies import router as fresh_start_cs_router  # noqa: E402
+api.include_router(fresh_start_cs_router)
 from routes.junk_removal import router as junk_removal_router  # noqa: E402
 api.include_router(junk_removal_router)
 from routes.crm_ai_replies import router as crm_ai_replies_router  # noqa: E402
@@ -1467,6 +1469,8 @@ async def on_startup():
     _asyncio.create_task(cleaning_followup_loop())
     from routes.fresh_start import fresh_start_followup_loop
     _asyncio.create_task(fresh_start_followup_loop())
+    from routes.fresh_start_case_studies import ensure_case_study_seed
+    await ensure_case_study_seed()
     init_storage()
     start_background_tasks()
 

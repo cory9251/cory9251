@@ -183,6 +183,44 @@
       .prow .v { padding-top:12px; border-left:1px solid var(--line); }
       .thumbs { grid-template-columns:repeat(5,1fr); }
     }
+    /* Real Work — anonymized case studies (brand palette: navy / orange / slate / cream) */
+    .real-work { --navy:#182848; --orange:#EE7623; --slate:#4A5A72; --cream:#FDF3EA; background:var(--cream); border-top:1px solid #F1DCC9 !important; border-bottom:1px solid #F1DCC9; }
+    .real-work .mono { color:var(--navy); }
+    .real-work h2 { color:var(--navy); }
+    .real-work .lead { color:var(--slate); font-size:15px; }
+    .cs { background:#fff; border:1px solid #EBD9C8; border-radius:4px; overflow:hidden; margin-top:18px; box-shadow:0 10px 30px -22px rgba(24,40,72,0.35); }
+    .cs + .cs { margin-top:22px; }
+    .cs-imgs { display:grid; grid-template-columns:1fr; gap:3px; background:#EBD9C8; }
+    .cs-imgs.single { grid-template-columns:1fr; }
+    .cs-img { margin:0; position:relative; background:#fff; }
+    .cs-img img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; }
+    .cs-img figcaption { position:absolute; left:10px; top:10px; background:rgba(24,40,72,0.9); color:#fff; font-family:"Courier New",monospace; font-size:11px; letter-spacing:2px; padding:4px 8px; border-radius:2px; }
+    .cs-img.after figcaption { background:var(--orange); color:var(--navy); }
+    .cs-body { padding:22px 18px 24px; }
+    .cs-eyebrow { font-family:"Courier New",monospace; font-size:11px; letter-spacing:2.5px; font-weight:bold; text-transform:uppercase; color:var(--navy); opacity:.75; }
+    .cs-title { font-size:22px; line-height:1.15; font-weight:900; letter-spacing:-0.01em; color:var(--navy); margin:8px 0 6px; }
+    .cs-meta { color:var(--slate); font-size:13.5px; }
+    .cs-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+    .cs-pill { background:var(--navy); color:#fff; font-size:11px; font-weight:bold; letter-spacing:.06em; padding:5px 10px; border-radius:999px; }
+    .cs-stats { display:grid; grid-template-columns:repeat(2,1fr); gap:2px; background:#24365C; border-radius:3px; overflow:hidden; margin-top:18px; }
+    .cs-stat { background:var(--navy); padding:14px 12px; }
+    .cs-stat .v { font-size:34px; line-height:1; font-weight:900; letter-spacing:-0.02em; color:var(--orange); }
+    .cs-stat .l { margin-top:6px; font-size:11.5px; letter-spacing:.04em; color:#C9D2E4; }
+    .cs-text { margin-top:20px; display:grid; gap:14px; }
+    .cs-block h4 { margin:0 0 4px; font-family:"Courier New",monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--navy); }
+    .cs-block p { margin:0; font-size:14.5px; line-height:1.65; color:#2B3447; }
+    .cs-quote { margin:20px 0 0; padding:4px 0 4px 16px; border-left:4px solid var(--orange); }
+    .cs-quote p { margin:0; font-size:15.5px; line-height:1.55; color:var(--navy); font-weight:bold; }
+    .cs-quote cite { display:block; margin-top:8px; font-style:normal; font-size:12.5px; color:var(--slate); }
+    .cs-cta { margin:22px 0 0; font-size:15px; }
+    .cs-cta a { color:var(--navy); font-weight:900; text-decoration:none; border-bottom:2px solid var(--orange); padding-bottom:2px; display:inline-block; }
+    .cs-cta a:hover { color:var(--orange); }
+    @media (min-width:600px) {
+      .cs-imgs { grid-template-columns:1fr 1fr; }
+      .cs-stats { grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); }
+      .cs-body { padding:28px 28px 30px; }
+      .cs-title { font-size:26px; }
+    }
     @media (min-width:720px) {
       h1 { font-size:52px; }
       h2 { font-size:30px; }
@@ -233,6 +271,22 @@
       <h2>Before &amp; After</h2>
       <p class="lead" style="font-size:15px">Real homes in Maryland. Shared with permission.</p>
       <div class="pairs" id="pairs"></div>
+    </div>
+  </section>
+
+  <!-- REAL WORK — anonymized case studies. Static markup is baked by the backend on every admin save
+       (crawlable with JS off); the browser re-hydrates from /api/fresh-start/case-studies. -->
+  <section id="real-work" class="real-work" aria-label="Real work — anonymized case studies" data-testid="fs-real-work">
+    <div class="wrap">
+      <div class="mono">Real Work</div>
+      <h2>We've Done This Before</h2>
+      <p class="lead">Details changed and faces kept out of it &mdash; but the work is real, and so are the results.</p>
+      <div id="case-studies" data-testid="fs-case-studies">
+      <!-- CASE_STUDIES:START -->
+      <article class="cs" data-testid="fs-case-study-1"><div class="cs-body"><div class="cs-eyebrow">Case study</div><h3 class="cs-title">The Room Nobody Wanted to Walk Into</h3><div class="cs-meta">West Baltimore rowhome &middot; One day</div><div class="cs-pills"><span class="cs-pill">Junk &amp; Clutter Removal</span><span class="cs-pill">Deep Cleaning</span><span class="cs-pill">Carpet &amp; Odor Treatment</span></div><div class="cs-stats"><div class="cs-stat"><div class="v">3</div><div class="l">truckloads removed</div></div><div class="cs-stat"><div class="v">1</div><div class="l">day on site</div></div><div class="cs-stat"><div class="v">4</div><div class="l">rooms reset</div></div></div><div class="cs-text"><div class="cs-block"><h4>The situation</h4><p>A back bedroom and the hallway beside it had been closed off for a couple of years. What started as storage became floor-to-ceiling, and the door stayed shut because opening it meant explaining it. The rest of the home was lived in and loved — this one room was the weight.</p></div><div class="cs-block"><h4>What we did</h4><p>We cleared first, with the homeowner pointing out what stayed before anything left the house. Keepsakes, paperwork and anything that looked like it mattered went into labeled bins by the front door. Once the floor was visible, the deep clean started: walls, baseboards, window tracks, closet shelving. Carpet extraction and odor treatment ran last, so the room dried while we swept the hallway.</p></div><div class="cs-block"><h4>The result</h4><p>By late afternoon the door was open and the light was on. The homeowner moved a reading chair in that evening. Nothing identifiable left the property, and nobody on the block knew a crew had been there.</p></div></div></div></article>
+      <!-- CASE_STUDIES:END -->
+      </div>
+      <p class="cs-cta"><a href="#estimate" data-testid="fs-real-work-cta">Tell us about your space &rarr;</a></p>
     </div>
   </section>
 
@@ -592,6 +646,38 @@
     });
 
     track("page_view");
+
+    // Real Work case studies — re-hydrate from the API so admin edits show without a deploy.
+    // Markup mirrors render_case_study_html() in routes/fresh_start_case_studies.py.
+    (function () {
+      var sec = $("real-work"), host = $("case-studies");
+      if (!sec || !host) return;
+      function stat(st) { return st && st.value ? "<div class='cs-stat'><div class='v'>" + esc(st.value) + "</div><div class='l'>" + esc(st.label) + "</div></div>" : ""; }
+      function render(cs, i) {
+        var imgs = "", parts = [];
+        [["before", cs.before_id], ["after", cs.after_id]].forEach(function (r) {
+          if (!r[1]) return;
+          var alt = (r[0] === "before" ? "Cluttered room before" : "Cleared and cleaned room after") + " HCOB Property Services cleanout";
+          parts.push("<figure class='cs-img " + r[0] + "'><img src='/api/fresh-start/case-studies/" + esc(r[1]) + ".jpg' alt='" + alt + "' loading='lazy' decoding='async' /><figcaption>" + r[0].toUpperCase() + "</figcaption></figure>");
+        });
+        if (parts.length) imgs = "<div class='cs-imgs" + (parts.length === 1 ? " single" : "") + "'>" + parts.join("") + "</div>";
+        var pills = (cs.services || []).map(function (s) { return "<span class='cs-pill'>" + esc(s) + "</span>"; }).join("");
+        var stats = (cs.stats || []).slice(0, 4).map(stat).join("");
+        var meta = [cs.area, cs.duration].filter(Boolean).map(esc).join(" &middot; ");
+        var blocks = [["situation", "The situation"], ["approach", "What we did"], ["outcome", "The result"]].map(function (b) {
+          return cs[b[0]] && cs[b[0]].trim() ? "<div class='cs-block'><h4>" + b[1] + "</h4><p>" + esc(cs[b[0]]) + "</p></div>" : "";
+        }).join("");
+        var quote = cs.quote && cs.quote.trim() ? "<blockquote class='cs-quote'><p>&ldquo;" + esc(cs.quote.trim()) + "&rdquo;</p>" + (cs.quote_attribution && cs.quote_attribution.trim() ? "<cite>" + esc(cs.quote_attribution) + "</cite>" : "") + "</blockquote>" : "";
+        return "<article class='cs' data-testid='fs-case-study-" + (i + 1) + "'>" + imgs + "<div class='cs-body'><div class='cs-eyebrow'>Case study</div><h3 class='cs-title'>" + esc(cs.title) + "</h3>" +
+          (meta ? "<div class='cs-meta'>" + meta + "</div>" : "") + (pills ? "<div class='cs-pills'>" + pills + "</div>" : "") +
+          (stats ? "<div class='cs-stats'>" + stats + "</div>" : "") + "<div class='cs-text'>" + blocks + "</div>" + quote + "</div></article>";
+      }
+      fetch("/api/fresh-start/case-studies").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d || !Array.isArray(d.items)) return;
+        host.innerHTML = d.items.map(render).join("");
+        sec.classList.toggle("hide", !d.items.length);
+      }).catch(function () {});
+    })();
 
     // Sticky CTA: visible only when neither the hero nor the form is on screen.
     (function () {
