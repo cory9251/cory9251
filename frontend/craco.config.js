@@ -61,6 +61,10 @@ let webpackConfig = {
 };
 
 webpackConfig.devServer = (devServerConfig) => {
+  // public/ is rewritten by the backend (baked funnel content) — don't full-reload the SPA on those writes
+  if (devServerConfig.static && !Array.isArray(devServerConfig.static)) {
+    devServerConfig.static = { ...devServerConfig.static, watch: false };
+  }
   // Add health check endpoints if enabled
   if (config.enableHealthCheck && setupHealthEndpoints && healthPluginInstance) {
     const originalSetupMiddlewares = devServerConfig.setupMiddlewares;

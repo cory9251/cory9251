@@ -117,7 +117,7 @@ def render_case_study_html(cs: dict, idx: int) -> str:
 def _bake_sync(published: List[dict]) -> bool:
     if not STATIC_PAGE.exists():
         return False
-    text = STATIC_PAGE.read_text(encoding="utf-8")
+    original = text = STATIC_PAGE.read_text(encoding="utf-8")
     if START not in text or END not in text:
         return False
     body = "\n      ".join(render_case_study_html(cs, i + 1) for i, cs in enumerate(published))
@@ -125,7 +125,8 @@ def _bake_sync(published: List[dict]) -> bool:
     text = text[:s] + "\n      " + body + "\n      " + text[e:]
     text = re.sub(r'<section id="real-work" class="real-work( hide)?"',
                   '<section id="real-work" class="real-work%s"' % ("" if published else " hide"), text, count=1)
-    STATIC_PAGE.write_text(text, encoding="utf-8")
+    if text != original:  # skip no-op writes (dev server live-reloads on any public/ change)
+        STATIC_PAGE.write_text(text, encoding="utf-8")
     return True
 
 
