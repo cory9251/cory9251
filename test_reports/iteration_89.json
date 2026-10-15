@@ -1,0 +1,76 @@
+{
+  "summary": "Frontend-only end-to-end testing of Junk Removal funnel per iter90 spec. Public static page /junk-removal/ (mobile 390x844), sticky bar scroll behavior, commercial CTA → form chip wiring, 3-step form validation + photo upload submit, admin /ops/junk-removal editor + persistence + public reflection, /ops/quotes JUNK REMOVAL badge/photos/message, homepage desktop + mobile nav, service grid card hrefs, and regression checks (/fresh-start/, /cleaning/, /ops/fresh-start) — all passed with no console errors on target pages.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_results": {
+    "junk_removal_static_mobile": {
+      "h1_single_and_correct_text": "PASS (Junk Removal in Baltimore — Priced Before We Show Up)",
+      "jr-price-anchor_contains_$95_$125_$225_$395": "PASS",
+      "jr-rate-card_5_tiers_$125_to_$695": "PASS (125/225/375/525/695, 5 tier rows)",
+      "jr-single-items_8_rows": "PASS (uses .row divs; 8 rows)",
+      "jr-compare-table_3_columns_HCOB_header": "PASS ('', 'BALTIMORE CITY BULK TRASH', 'HCOB PROPERTY SERVICES')",
+      "jr-city-as-of_visible": "PASS",
+      "faq_8_details": "PASS",
+      "no_horizontal_overflow_at_390": "PASS (scrollWidth=innerWidth=390)",
+      "sticky_cta_hidden_at_top": "PASS (class='sticky-cta', aria-hidden='true')",
+      "sticky_cta_on_at_#compare": "PASS (class='sticky-cta on', aria-hidden='false'; sms:+14108709347 and tel:+14108709347 hrefs present)",
+      "sticky_cta_hides_at_#quote": "PASS",
+      "jr-commercial-cta_scrolls_and_selects_whole_property": "PASS (chip class='chip on')",
+      "validation_empty_zip": "PASS ('Add your ZIP code...')",
+      "validation_no_consent": "PASS ('Please tick the text-message consent box...')",
+      "submit_success_with_photo": "PASS (jr-thanks visible, 'price back to you today' + '1 photo received')",
+      "console_errors_on_public_page": "0"
+    },
+    "admin_ops_junk_removal": {
+      "page_renders": "PASS (admin-junk-removal-page)",
+      "nine_stat_cards": "PASS (Page views, Pricing views, Form starts, Completions, Photo-upload rate, Call clicks, Text clicks, → Fresh Start, → Deep Cleaning)",
+      "jr-tier-price-0_$125": "PASS",
+      "jr-item-name-0_present": "PASS",
+      "jr-city-city-0_present": "PASS",
+      "jr-toggle-same-day_checked": "PASS",
+      "jr-toggle-donation_checked": "PASS",
+      "jr-toggle-plus-tax_unchecked": "PASS",
+      "save_shows_toast": "PASS ('Saved — live on /junk-removal immediately.')",
+      "persistence_after_reload": "PASS ($130 persisted)",
+      "public_rate_card_reflects_$130": "PASS",
+      "restored_to_$125": "PASS"
+    },
+    "admin_ops_quotes": {
+      "QA_Junk_UI_present": "PASS",
+      "quote-funnel-badge_JUNK_REMOVAL": "PASS (quote-funnel-badge-qr_aec2759b8b24 among others)",
+      "quote-photos_contains_img": "PASS (1 img inside quote-photos-*)",
+      "message_contains_'JUNK REMOVAL quote request'": "PASS"
+    },
+    "homepage_nav": {
+      "desktop_nav_order": "PASS (Cleaning → Junk Removal → How it works → Services → Get a Quote)",
+      "nav-junk-removal_href_/junk-removal": "PASS",
+      "mobile-nav-junk-removal_href_/junk-removal": "PASS",
+      "service-card-0_href_/cleaning_anchor": "PASS (A, /cleaning)",
+      "service-card-1_href_#quote_anchor": "PASS (A, #quote)",
+      "service-card-3_href_/junk-removal_anchor": "PASS (A, /junk-removal)"
+    },
+    "regression": {
+      "/fresh-start/_fs-h1": "PASS",
+      "/cleaning/_loads": "PASS (title: 'House Cleaning Services Baltimore & Maryland | HCOB')",
+      "/ops/fresh-start_admin-fresh-start-page": "PASS (after login)",
+      "console_errors": "Only pre-login 401s on /api/auth/me (expected); no runtime JS errors on /junk-removal/, /, /ops/junk-removal"
+    }
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Spec text said 'single-items table (jr-single-items) has 8 rows' and 'comparison table (jr-compare-table) renders 3 columns' but static HTML implements them as styled <div> grids rather than real <table>/<tr>. Content and testids match; this is only a minor semantics/a11y note.",
+    "Spec feature list named stat cards 'Page views ... → Deep Cleaning' as 9 cards. Implemented 9 cards use slightly different labels (Pricing views/Form starts/Completions/Photo-upload rate/Call clicks/Text clicks) instead of 'Quote starts/Quote submits/Submits with photos/SMS clicks'. Functionality is fine but main agent should confirm the renamed labels are intentional vs the build spec."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "test_credentials": "admin@hcobcleaners.com / HcobAdmin2026! — worked",
+  "seed_data_creation": "Submitted one JUNK REMOVAL quote (name 'QA Junk UI', phone 4105550199, ZIP 21204, Furniture, A few items, ASAP, 1 photo). Not deleted per request. Admin tier-price-0 restored to $125.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All iter90 Junk Removal frontend criteria verified against public URL. Sticky bar scroll logic uses section observers; it is correctly hidden over #quote form. Static page CRA-served at trailing slash /junk-removal/. Admin config PUT /junk-removal/admin/config persists and is reflected on public page immediately after reload."
+}
