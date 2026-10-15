@@ -125,12 +125,12 @@ export default function AdminQuotes() {
                       {q.name}
                     </div>
                     <StatusPill status={q.status} />
-                    {q.source === "fresh_start" && (
+                    {["fresh_start", "junk_removal"].includes(q.source) && (
                       <span
-                        data-testid={`quote-fresh-start-badge-${q.quote_id}`}
+                        data-testid={`quote-funnel-badge-${q.quote_id}`}
                         className="inline-flex items-center gap-1 bg-[#1B2A22] px-2 py-0.5 text-[10px] font-bold tracking-widest text-white"
                       >
-                        FRESH START
+                        {q.source === "junk_removal" ? "JUNK REMOVAL" : "FRESH START"}
                       </span>
                     )}
                     {q.fs_flagged && (
@@ -246,13 +246,13 @@ export default function AdminQuotes() {
                       {q.message}
                     </div>
                   )}
-                  {!!(q.fs_photos || []).length && (
+                  {!!(q.photos || q.fs_photos || []).length && (
                     <div className="mt-3" data-testid={`quote-photos-${q.quote_id}`}>
                       <span className="font-mono-label text-[10px] text-[#4B5563]">
-                        Client photos ({q.fs_photos.length})
+                        Client photos ({(q.photos || q.fs_photos).length})
                       </span>
                       <div className="mt-1 flex flex-wrap gap-1.5">
-                        {q.fs_photos.map((p) => (
+                        {(q.photos || q.fs_photos).map((p) => (
                           <a key={p} href={`${BACKEND_URL}/api/files/${p}`} target="_blank" rel="noreferrer">
                             <img
                               src={`${BACKEND_URL}/api/files/${p}`}

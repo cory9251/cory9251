@@ -1397,6 +1397,8 @@ from routes.cleaning import router as cleaning_router  # noqa: E402
 api.include_router(cleaning_router)
 from routes.fresh_start import router as fresh_start_router  # noqa: E402
 api.include_router(fresh_start_router)
+from routes.junk_removal import router as junk_removal_router  # noqa: E402
+api.include_router(junk_removal_router)
 from routes.crm_ai_replies import router as crm_ai_replies_router  # noqa: E402
 api.include_router(crm_ai_replies_router)
 api.include_router(vp_applications_router)

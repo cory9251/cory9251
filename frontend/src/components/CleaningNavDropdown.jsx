@@ -162,7 +162,7 @@ export const MobileNavMenu = ({ open, onClose, anchors }) => {
             <a
               href={a.href}
               onClick={onClose}
-              data-testid={`mobile-nav-${a.href.replace("#", "")}`}
+              data-testid={`mobile-nav-${a.href.replace(/[#/]/g, "")}`}
               className="block py-2.5 text-[15px] font-semibold text-[#1C1A17]/80"
             >
               {a.label}

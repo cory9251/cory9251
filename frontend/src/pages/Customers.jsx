@@ -35,10 +35,11 @@ import {
 const PHONE_DISPLAY = "(410) 870-9347";
 const PHONE_HREF = "tel:+14108709347";
 const NAV_ANCHORS = [
-  { href: "#quote", label: "Get a Quote", primary: true },
+  { href: "/junk-removal", label: "Junk Removal" },
   { href: "#how-it-works", label: "How it works" },
   { href: "#services", label: "Services" },
   { href: "#before-after", label: "Before & After", needsPairs: true },
+  { href: "#quote", label: "Get a Quote", primary: true },
 ];
 
 // ── Palette ────────────────────────────────────────────────────────────────
@@ -51,11 +52,11 @@ const TERRA_DARK = "#A03A24";
 
 // ── Data ───────────────────────────────────────────────────────────────────
 const SERVICES = [
-  { icon: Broom, label: "Residential Cleaning" },
+  { icon: Broom, label: "Residential Cleaning", href: "/cleaning" },
   { icon: Buildings, label: "Commercial Cleaning" },
-  { icon: ArrowsClockwise, label: "Move-Out & Turnover Cleaning" },
-  { icon: Trash, label: "Junk Removal" },
-  { icon: Stack, label: "Estate Cleanouts" },
+  { icon: ArrowsClockwise, label: "Move-Out & Turnover Cleaning", href: "/deep-cleaning" },
+  { icon: Trash, label: "Junk Removal", href: "/junk-removal" },
+  { icon: Stack, label: "Estate Cleanouts", href: "/fresh-start" },
   { icon: Drop, label: "Pressure Washing" },
   { icon: Couch, label: "Carpet Cleaning" },
   { icon: Tree, label: "Landscaping" },
@@ -203,7 +204,7 @@ export default function CustomersPage() {
               <a
                 key={a.href}
                 href={a.href}
-                data-testid={`nav-${a.href.replace("#", "")}`}
+                data-testid={`nav-${a.href.replace(/[#/]/g, "")}`}
                 className={
                   a.primary
                     ? "rounded-sm border border-[#1C1A17] px-3.5 py-2 text-[13px] font-bold text-[#1C1A17] transition-colors hover:bg-[#1C1A17] hover:text-[#F5F4F0]"
@@ -884,8 +885,9 @@ export default function CustomersPage() {
             {SERVICES.map((s, i) => {
               const I = s.icon;
               return (
-                <motion.div
+                <motion.a
                   key={s.label}
+                  href={s.href || "#quote"}
                   data-testid={`service-card-${i}`}
                   variants={fadeUp}
                   className="group relative flex items-start gap-3 bg-[#FBFAF6] p-5 transition-all duration-200 hover:bg-[#F5F4F0]"
@@ -901,10 +903,10 @@ export default function CustomersPage() {
                       {s.label}
                     </div>
                     <div className="font-mono-label mt-1.5 text-[9px] tracking-[0.24em] text-[#1C1A17]/50 opacity-0 transition-opacity group-hover:opacity-100">
-                      Ask about this service →
+                      {s.href ? "See pricing →" : "Ask about this service →"}
                     </div>
                   </div>
-                </motion.div>
+                </motion.a>
               );
             })}
           </motion.div>
