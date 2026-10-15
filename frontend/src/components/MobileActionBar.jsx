@@ -11,7 +11,7 @@ export const MobileActionBar = ({
   primaryLabel,
   primaryHref,
   phoneHref,
-  textBody = "Hi HCOB Network — ",
+  textBody = "Hi HCOB Property Services — ",
   watch = [],
   accent = "#C84B31",
   testid = "mobile-action-bar",

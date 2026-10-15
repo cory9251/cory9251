@@ -55,7 +55,7 @@ const PLATFORM = [
     icon: Broadcast,
     title: "Opportunity Blasts",
     body:
-      "New projects in your trade and area hit your phone through the HCOB Network app. See the scope, the location area, and the payout — then claim it.",
+      "New projects in your trade and area hit your phone through the HCOB Property Services crew app. See the scope, the location area, and the payout — then claim it.",
   },
   {
     icon: Timer,
@@ -97,7 +97,7 @@ export default function Landing() {
     const prevTitle = document.title;
     const desc = document.querySelector('meta[name="description"]');
     const prevDesc = desc?.getAttribute("content");
-    document.title = "Join the HCOB Network | Contractor Jobs in Maryland";
+    document.title = "Join HCOB Property Services | Contractor Jobs in Maryland";
     if (desc) {
       desc.setAttribute(
         "content",
@@ -139,11 +139,11 @@ export default function Landing() {
               <span className="font-display text-[15px] font-black leading-none">H</span>
             </div>
             <div className="leading-none">
-              <div className="font-display text-[18px] font-black tracking-tight">
-                HCOB Network
+              <div className="font-display whitespace-nowrap text-[15px] font-black tracking-tight sm:text-[18px]">
+                HCOB Property Services
               </div>
-              <div className="font-mono-label mt-1 text-[9px] tracking-[0.24em] text-[#1C1A17]/60">
-                Contractor network · Baltimore, MD
+              <div className="font-mono-label mt-1 whitespace-nowrap text-[9px] tracking-[0.24em] text-[#1C1A17]/60">
+                <span className="hidden sm:inline">Contractor network · </span>Baltimore, MD
               </div>
             </div>
           </Link>
@@ -244,7 +244,7 @@ export default function Landing() {
               className="mt-7 max-w-[560px] text-[15px] leading-[1.65] text-[#F5F4F0]/80 md:text-base"
             >
               You didn&rsquo;t get into your trade to chase leads, quote jobs for
-              free, and hunt down payments. The HCOB Network is a{" "}
+              free, and hunt down payments. HCOB Property Services is a{" "}
               <span className="text-[#F5F4F0]">collaboration of specialists</span>{" "}
               — cleaners, painters, junk removal pros, landscapers, handymen and
               more — where we bring the projects and you bring the skill.
@@ -312,7 +312,7 @@ export default function Landing() {
           <div className="relative min-h-[440px] lg:col-span-5 lg:min-h-0">
             <img
               src={CORY_IMG}
-              alt="Cory Clarke — Founder & Lead Project Manager, HCOB Network"
+              alt="Cory Clarke — Founder & Lead Project Manager, HCOB Property Services"
               className="absolute inset-0 h-full w-full object-cover"
               loading="eager"
             />
@@ -344,8 +344,8 @@ export default function Landing() {
                   className="mb-2"
                 />
                 <div className="font-display text-[17px] font-black leading-[1.25] tracking-tight text-[#1C1A17] md:text-[19px]">
-                  We structure the unstructured. That is the true essence of the
-                  HCOB Network.
+                  We structure the unstructured. That is the true essence of
+                  HCOB Property Services.
                 </div>
                 <div className="mt-4 flex items-center gap-3 border-t border-[#1C1A17]/10 pt-3">
                   <div
@@ -419,7 +419,7 @@ export default function Landing() {
                 Every job is a gamble, and you carry all the risk.
               </p>
               <p>
-                We built the HCOB Network differently. Every professional here
+                We built HCOB Property Services differently. Every professional here
                 specializes in something. When a project comes in — a single deep
                 clean or a full multi-trade renovation — the right specialists
                 collaborate on it, coordinated by our project management team.{" "}
@@ -827,7 +827,7 @@ export default function Landing() {
                 negotiation, new risk.
               </p>
               <p>
-                In the HCOB Network,{" "}
+                At HCOB Property Services,{" "}
                 <span className="text-[#F5F4F0]">
                   quality gets rewarded with consistency
                 </span>
@@ -978,7 +978,7 @@ export default function Landing() {
               <span style={{ color: TERRA }}>For the community.</span>
             </h2>
             <p className="mx-auto mt-8 max-w-2xl text-[15px] leading-[1.75] text-[#1C1A17]/78 md:text-base">
-              The HCOB Network is built in Baltimore, by people from here,
+              HCOB Property Services is built in Baltimore, by people from here,
               putting money in the pockets of{" "}
               <span className="font-semibold text-[#1C1A17]">local specialists</span>{" "}
               instead of national platforms. When the network wins a project,
@@ -1047,7 +1047,7 @@ export default function Landing() {
                 </span>
               </div>
               <div className="font-display text-lg font-black tracking-tight">
-                HCOB Network
+                HCOB Property Services
               </div>
             </div>
             <p className="mt-4 max-w-sm text-[13px] leading-relaxed text-[#F5F4F0]/65">
@@ -1090,7 +1090,7 @@ export default function Landing() {
               Services
             </div>
             <nav
-              aria-label="HCOB Network services"
+              aria-label="HCOB Property Services services"
               className="mb-8 flex flex-col gap-3 text-[13px]"
               data-testid="footer-services-nav"
             >
@@ -1166,7 +1166,7 @@ export default function Landing() {
         <div className="border-t border-[#F5F4F0]/10">
           <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-5 py-5 text-[11px] text-[#F5F4F0]/55 md:px-10">
             <div>
-              © {new Date().getFullYear()} HCOB Network · Founded by Cory Clarke
+              © {new Date().getFullYear()} HCOB Property Services · Founded by Cory Clarke
               · Baltimore, MD
             </div>
             <div className="flex flex-wrap gap-x-5 gap-y-1">
@@ -1206,7 +1206,7 @@ export default function Landing() {
         primaryLabel="Apply to Join the Crew"
         primaryHref="/register"
         phoneHref="tel:+14108709347"
-        textBody="Hi HCOB Network — I'm interested in joining the crew. "
+        textBody="Hi HCOB Property Services — I'm interested in joining the crew. "
         watch={["#work-hero"]}
         testid="landing-mobile-bar"
       />

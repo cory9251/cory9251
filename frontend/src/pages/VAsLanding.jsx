@@ -164,13 +164,13 @@ const FAQ = [
 export default function VAsLanding() {
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Virtual Professional Opportunities — HCOB Network";
+    document.title = "Virtual Professional Opportunities — HCOB Property Services";
     const desc = document.querySelector('meta[name="description"]');
     const prevDesc = desc?.getAttribute("content") || "";
     if (desc) {
       desc.setAttribute(
         "content",
-        "Virtual Professional Opportunities — HCOB Network. Commission agent roles and paid virtual gig work. Remote and flexible. Apply today."
+        "Virtual Professional Opportunities — HCOB Property Services. Commission agent roles and paid virtual gig work. Remote and flexible. Apply today."
       );
     }
     return () => {
@@ -189,8 +189,8 @@ export default function VAsLanding() {
               <Lightning weight="fill" size={18} />
             </div>
             <div>
-              <div className="font-display text-lg sm:text-xl font-black tracking-tight leading-none">
-                HCOB Network
+              <div className="font-display whitespace-nowrap text-[15px] sm:text-xl font-black tracking-tight leading-none">
+                HCOB Property Services
               </div>
               <div className="font-mono-label text-[9px] hidden sm:block">
                 Virtual Professional Network
@@ -235,7 +235,7 @@ export default function VAsLanding() {
             <span className="text-[#0044FF]">Multiple Ways to Earn.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-base sm:text-lg text-[#4B5563] leading-relaxed">
-            Join the HCOB Network as a Virtual Professional — earn commissions bringing in
+            Join HCOB Property Services as a Virtual Professional — earn commissions bringing in
             business, get paid for virtual work we bring to you, or do both. Remote. Flexible.
             Uncapped. Built for people who want more than one income stream.
           </p>
@@ -378,12 +378,12 @@ export default function VAsLanding() {
         </div>
       </section>
 
-      {/* 6 — Why the HCOB Network */}
+      {/* 6 — Why HCOB Property Services */}
       <section className="border-b border-[#E5E7EB] bg-[#F9FAFB] px-5 py-16 md:px-8 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="font-mono-label mb-3">Why us</div>
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight">
-            Why Professionals Join the HCOB Network
+            Why Professionals Join HCOB Property Services
           </h2>
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
             {WHY.map((r) => (
@@ -512,7 +512,7 @@ export default function VAsLanding() {
               <Lightning weight="fill" size={14} />
             </div>
             <div className="font-display text-sm font-black">
-              HCOB Network · Virtual Professionals
+              HCOB Property Services · Virtual Professionals
             </div>
           </div>
           <div className="flex items-center gap-4 text-xs text-[#4B5563]">
@@ -524,7 +524,7 @@ export default function VAsLanding() {
               Terms
             </a>
             <span className="text-[#9CA3AF]">·</span>
-            <span>© HCOB Network · Baltimore, MD</span>
+            <span>© HCOB Property Services · Baltimore, MD</span>
           </div>
         </div>
       </footer>

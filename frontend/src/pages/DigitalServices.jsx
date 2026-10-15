@@ -190,7 +190,7 @@ export default function DigitalServices() {
               <Lightning size={18} weight="fill" />
             </div>
             <div>
-              <div className="font-display text-[15px] font-black leading-none tracking-tight">HCOB Network</div>
+              <div className="font-display whitespace-nowrap text-[15px] font-black leading-none tracking-tight">HCOB Property Services</div>
               <div className="font-mono-label mt-1 text-[9px] tracking-[0.28em] text-[#1C1A17]/55">DIGITAL SERVICES</div>
             </div>
           </Link>
@@ -198,9 +198,9 @@ export default function DigitalServices() {
             <Link to="/" className="hidden items-center gap-1 text-[12px] font-bold text-[#1C1A17]/70 hover:text-[#1C1A17] sm:inline-flex" data-testid="digital-back-home">
               <ArrowLeft size={13} /> Main site
             </Link>
-            <a href={PHONE_HREF} data-testid="digital-header-call"
-              className="inline-flex h-10 items-center gap-2 rounded-sm px-4 text-[12px] font-black text-white" style={{ backgroundColor: TERRA }}>
-              <Phone size={13} weight="fill" /> {PHONE_DISPLAY}
+            <a href={PHONE_HREF} data-testid="digital-header-call" aria-label={`Call ${PHONE_DISPLAY}`}
+              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-sm px-3 text-[12px] font-black text-white sm:px-4" style={{ backgroundColor: TERRA }}>
+              <Phone size={14} weight="fill" /> <span className="hidden sm:inline">{PHONE_DISPLAY}</span>
             </a>
           </div>
         </div>
@@ -407,7 +407,7 @@ export default function DigitalServices() {
         <div className="mx-auto flex max-w-[1400px] flex-col items-start gap-2 px-5 md:flex-row md:items-center md:justify-between md:px-10">
           <div className="text-[13px] font-bold">One team. Every business function. Fully managed.</div>
           <div className="text-[12px] text-[#F5F4F0]/70">
-            HCOB Network — Baltimore, Maryland · <a href={PHONE_HREF} className="font-bold text-white">{PHONE_DISPLAY}</a> ·{" "}
+            HCOB Property Services — Baltimore, Maryland · <a href={PHONE_HREF} className="font-bold text-white">{PHONE_DISPLAY}</a> ·{" "}
             <Link to="/" className="underline underline-offset-2">hcobnetwork.com</Link>
           </div>
         </div>
