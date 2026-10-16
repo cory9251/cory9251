@@ -2537,3 +2537,6 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - Static pages (/cleaning, /deep-cleaning, /fresh-start, /fresh-start/thanks, /junk-removal): inline `<details class="site-nav">` markup in header (crawlable, works without JS) + shared `/public/site-nav.css` and `/public/site-nav.js` (hover-open desktop, hover+click keeps open, outside click/Escape/focusout close, arrow keys, aria-current, NEW badge expiry mirrors isFreshStartNew()). Mobile <480px: hamburger icon, full-width panel under header.
 - React: `CLEANING_LINKS` now the shared 6-item Services list (Home, All Cleaning, Deep Cleaning, Fresh Start NEW, Junk Removal, Digital); dropdown label renamed Cleaning→Services (testids unchanged: nav-cleaning-*). `CleaningNavDropdown` got `align="right"` prop + aria-current; added to /digital header with MobileNavMenu. Homepage NAV_ANCHORS: removed duplicate Junk Removal, '#services' label → 'All 13+ Services'.
 - Tested: iteration_91.json (frontend) — all issues fixed and self-verified.
+
+## 2026-06 — Junk Removal thanks page
+- New static `/junk-removal/thanks/` (noindex, gtag, Services menu, Call + Text buttons, photo-count via ?p=&f=). JR form submit now `window.location.href = "/junk-removal/thanks/"` after lead + photo uploads (full page load), matching Fresh Start. Legacy inline #view-thanks left unused.

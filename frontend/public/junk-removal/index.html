@@ -668,12 +668,8 @@
             return uploadPhoto(reqId, token, p).then(function (ok) { if (ok) { sent += 1; p.status = "SENT"; } else { failed += 1; p.status = "FAILED"; } renderThumbs(); return next(); });
           }
           return next().then(function () {
-            prog.classList.add("hide");
-            $("thanks-photos").textContent = S.photos.length
-              ? (sent + " photo" + (sent === 1 ? "" : "s") + " received." + (failed ? " " + failed + " didn't go through — text them to (410) 870-9347." : ""))
-              : "No photos? No problem — text a doorway shot to (410) 870-9347 any time and we'll firm up the number.";
-            $("view-form").classList.add("hide"); $("view-thanks").classList.remove("hide");
-            $("form-card").scrollIntoView({ behavior: "smooth", block: "start" });
+            var q = S.photos.length ? ("?p=" + sent + "&f=" + failed) : "";
+            window.location.href = "/junk-removal/thanks/" + q;
           });
         })
         .catch(function (e) {
