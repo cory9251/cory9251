@@ -2526,3 +2526,8 @@ Terminal off-ramps: `void`, `self_fulfilled`
 ## 2026-06 — Fresh Start: Elfsight Google Reviews widget
 - Added `<section id="reviews">` (Elfsight app ff29c5be…) to `/app/frontend/public/fresh-start/index.html` between the hero and the Before & After gallery. Widget renders its own heading (4.9 ★, 43 reviews). Verified at 390px: no horizontal scroll, order hero → reviews → gallery → real-work.
 - Pending user input: real BEFORE/AFTER photos + real stat values for the launch case study "The Room Nobody Wanted to Walk Into" (upload path: Ops → Fresh Start → Real Work).
+
+## 2026-06 — GA4 tag + Fresh Start thanks page
+- `public/index.html`: gtag G-196EVDC1K2 inserted directly after `<head>` (React app pages). Static funnel pages (/fresh-start, /junk-removal, /deep-cleaning, /cleaning) do NOT include it yet — user said change nothing else.
+- New static page `public/fresh-start/thanks/index.html` (/fresh-start/thanks → 301 → /fresh-start/thanks/): heading "Received — we'll have a number back to you today", call + text buttons, photo-count line from ?p=&f=, noindex, includes gtag.
+- Fresh Start estimate submit now does `window.location.href = "/fresh-start/thanks/"` after lead + photo uploads (full page load). Legacy inline #view-thanks markup left in place, unused.
