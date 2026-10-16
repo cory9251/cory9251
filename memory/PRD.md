@@ -2540,3 +2540,6 @@ Terminal off-ramps: `void`, `self_fulfilled`
 
 ## 2026-06 — Junk Removal thanks page
 - New static `/junk-removal/thanks/` (noindex, gtag, Services menu, Call + Text buttons, photo-count via ?p=&f=). JR form submit now `window.location.href = "/junk-removal/thanks/"` after lead + photo uploads (full page load), matching Fresh Start. Legacy inline #view-thanks left unused.
+
+## 2026-06 — GA4 generate_lead conversion
+- Both thanks pages fire `gtag('event','generate_lead',{currency:'USD',value:0,lead_source:'fresh_start_estimate'|'junk_removal_quote',form_path})` once per submission (sessionStorage guard keyed on path+query prevents double-count on refresh). Verified the POST to /g/collect contains en=generate_lead + ep.lead_source. User must mark `generate_lead` as a key event in GA4 and import it into Google Ads.
