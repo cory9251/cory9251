@@ -23,12 +23,16 @@
   function sync() { summary.setAttribute("aria-expanded", nav.open ? "true" : "false"); }
   nav.addEventListener("toggle", sync); sync();
 
+  var hoverOpened = false;
   if (window.matchMedia("(hover:hover) and (pointer:fine)").matches) {
     var t = null;
-    nav.addEventListener("mouseenter", function () { clearTimeout(t); nav.open = true; });
-    nav.addEventListener("mouseleave", function () { t = setTimeout(function () { nav.open = false; }, 200); });
+    nav.addEventListener("mouseenter", function () { clearTimeout(t); if (!nav.open) { nav.open = true; hoverOpened = true; } });
+    nav.addEventListener("mouseleave", function () { t = setTimeout(function () { nav.open = false; hoverOpened = false; }, 200); });
   }
+  // A click on the label after hover already opened the menu should keep it open, not toggle it shut.
+  summary.addEventListener("click", function (e) { if (nav.open && hoverOpened) { e.preventDefault(); hoverOpened = false; } });
   document.addEventListener("click", function (e) { if (nav.open && !nav.contains(e.target)) nav.open = false; });
+  nav.addEventListener("focusout", function (e) { if (!e.relatedTarget || !nav.contains(e.relatedTarget)) nav.open = false; });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && nav.open) { nav.open = false; summary.focus(); return; }
     if (!nav.open || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;

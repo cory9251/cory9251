@@ -2532,3 +2532,8 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - New static page `public/fresh-start/thanks/index.html` (/fresh-start/thanks → 301 → /fresh-start/thanks/): heading "Received — we'll have a number back to you today", call + text buttons, photo-count line from ?p=&f=, noindex, includes gtag.
 - Fresh Start estimate submit now does `window.location.href = "/fresh-start/thanks/"` after lead + photo uploads (full page load). Legacy inline #view-thanks markup left in place, unused.
 - Follow-up: GA tag added to ALL static customer pages too (cleaning, deep-cleaning, fresh-start, junk-removal, privacy, terms, sms-terms, sms-optin). Every customer-facing route now serves gtag G-196EVDC1K2; verified gtag fires in-browser on /, /fresh-start/, /junk-removal/.
+
+## 2026-06 — Site-wide "Services" dropdown (customer pages)
+- Static pages (/cleaning, /deep-cleaning, /fresh-start, /fresh-start/thanks, /junk-removal): inline `<details class="site-nav">` markup in header (crawlable, works without JS) + shared `/public/site-nav.css` and `/public/site-nav.js` (hover-open desktop, hover+click keeps open, outside click/Escape/focusout close, arrow keys, aria-current, NEW badge expiry mirrors isFreshStartNew()). Mobile <480px: hamburger icon, full-width panel under header.
+- React: `CLEANING_LINKS` now the shared 6-item Services list (Home, All Cleaning, Deep Cleaning, Fresh Start NEW, Junk Removal, Digital); dropdown label renamed Cleaning→Services (testids unchanged: nav-cleaning-*). `CleaningNavDropdown` got `align="right"` prop + aria-current; added to /digital header with MobileNavMenu. Homepage NAV_ANCHORS: removed duplicate Junk Removal, '#services' label → 'All 13+ Services'.
+- Tested: iteration_91.json (frontend) — all issues fixed and self-verified.

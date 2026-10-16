@@ -19,8 +19,8 @@ export const CLEANING_LINKS = [
 export const NewBadge = () => (
   <span
     data-testid="nav-fresh-start-new-badge"
-    className="ml-2 rounded-sm px-1.5 py-0.5 font-mono-label text-[9px] font-bold tracking-[0.18em] text-[#F5F4F0]"
-    style={{ backgroundColor: "#C84B31" }}
+    className="ml-2 rounded-sm px-1.5 py-0.5 font-mono-label text-[9px] font-bold tracking-[0.18em]"
+    style={{ backgroundColor: "#C84B31", color: "#F5F4F0" }}
   >
     NEW
   </span>
@@ -30,7 +30,9 @@ export const NewBadge = () => (
 export const CleaningNavDropdown = ({ linkClass, align = "left" }) => {
   const [open, setOpen] = useState(false);
   const closeTimer = useRef(null);
+  const hoverOpened = useRef(false);
   const btnRef = useRef(null);
+  const path = typeof window !== "undefined" ? window.location.pathname.replace(/\/+$/, "") || "/" : "";
   const itemRefs = useRef([]);
 
   const cancelClose = () => {
@@ -74,8 +76,8 @@ export const CleaningNavDropdown = ({ linkClass, align = "left" }) => {
   return (
     <div
       className="relative"
-      onMouseEnter={() => { cancelClose(); setOpen(true); }}
-      onMouseLeave={scheduleClose}
+      onMouseEnter={() => { cancelClose(); if (!open) { setOpen(true); hoverOpened.current = true; } }}
+      onMouseLeave={() => { hoverOpened.current = false; scheduleClose(); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
       data-testid="nav-cleaning-dropdown"
     >
@@ -86,7 +88,7 @@ export const CleaningNavDropdown = ({ linkClass, align = "left" }) => {
         aria-expanded={open}
         aria-controls="cleaning-menu"
         data-testid="nav-cleaning-toggle"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => { if (open && hoverOpened.current) { hoverOpened.current = false; return; } setOpen((v) => !v); }}
         onKeyDown={onButtonKey}
         className={`${linkClass} inline-flex items-center gap-1 bg-transparent`}
       >
@@ -115,12 +117,14 @@ export const CleaningNavDropdown = ({ linkClass, align = "left" }) => {
             href={l.href}
             role="menuitem"
             tabIndex={open ? 0 : -1}
+            aria-current={l.href === path ? "page" : undefined}
             data-testid={l.testid}
             onKeyDown={(e) => onItemKey(e, i)}
-            className={`flex items-center justify-between gap-3 px-3 py-2.5 text-[13px] font-semibold text-[#1C1A17]/80 outline-none transition-colors hover:bg-[#1B2A22] hover:text-[#F5F4F0] focus-visible:bg-[#1B2A22] focus-visible:text-[#F5F4F0] ${l.sep ? "mt-1 border-t border-[#1C1A17]/10 pt-3" : ""}`}
+            className={`flex items-center justify-between gap-3 px-3 py-2.5 text-[13px] font-semibold text-[#1C1A17]/80 outline-none transition-colors hover:bg-[#1B2A22] hover:text-[#F5F4F0] focus-visible:bg-[#1B2A22] focus-visible:text-[#F5F4F0] ${l.sep ? "mt-1 border-t border-[#1C1A17]/10 pt-3" : ""} ${l.href === path ? "text-[#C84B31]" : ""}`}
           >
             <span className="whitespace-nowrap">{l.label}</span>
             {l.isNew && isFreshStartNew() && <NewBadge />}
+            {l.href === path && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#C84B31]" />}
           </a>
         ))}
       </div>

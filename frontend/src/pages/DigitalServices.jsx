@@ -187,13 +187,13 @@ export default function DigitalServices() {
     <div className="min-h-screen" style={{ backgroundColor: BONE, color: CHAR }} data-testid="digital-page">
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-[#1C1A17]/12 bg-[#F5F4F0]/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-4 md:px-10">
-          <Link to="/" className="flex items-center gap-3" data-testid="digital-brand">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-5 py-4 md:px-10">
+          <Link to="/" className="flex items-center gap-2 sm:gap-3" data-testid="digital-brand">
             <div className="grid h-9 w-9 place-items-center rounded-sm text-white" style={{ backgroundColor: FOREST }}>
               <Lightning size={18} weight="fill" />
             </div>
             <div>
-              <div className="font-display whitespace-nowrap text-[15px] font-black leading-none tracking-tight">HCOB Property Services</div>
+              <div className="font-display whitespace-nowrap text-[14px] font-black leading-none tracking-tight sm:text-[15px]">HCOB Property Services</div>
               <div className="font-mono-label mt-1 text-[9px] tracking-[0.28em] text-[#1C1A17]/55">DIGITAL SERVICES</div>
             </div>
           </Link>

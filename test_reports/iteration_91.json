@@ -1,0 +1,35 @@
+{
+  "summary": "Frontend-only test of the new 'Services' dropdown on /cleaning/, /deep-cleaning/, /fresh-start/, /fresh-start/thanks/, /junk-removal/ (static <details>), /digital and / (React). Most of it works: on every page there are 6 links in the right order with the right hrefs, and aria-current=page is on the right link on the static pages. Hover-open works, Escape closes, arrow keys move focus, and clicking or tapping a link navigates. The call button stays in the header (tel:+14108709347), except on the thanks page, which is expected. Mobile at 360x740 with real touch (has_touch/is_mobile): scrollWidth is 360 on all 7 pages, the hamburger shows, the panel opens with 48px tap targets, and tapping outside closes it. With JS disabled, the native <details> opens and closes and all 6 hrefs are in the server HTML. The /digital menu is right-aligned (right edge 1088 <= 1280). Homepage: Services, How it works, All 13+ Services, Get a Quote; no Before & After link and no duplicate Junk Removal link. Fresh Start regression passed: 1 H1, sections in order hero, reviews, gallery(hidden), real-work, promise; the form submitted and loaded /fresh-start/thanks/ with the expected heading and Call/Text buttons. Found 1 real UX bug (hover then click closes the menu on desktop) and some minor polish issues.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Desktop Services dropdown (static site-nav.js AND React CleaningNavDropdown on / and /digital)", "issue": "Hover then click closes the menu. A real mouse user moves onto 'Services', so mouseenter opens the menu; their click then toggles it closed (static: native <details> toggle; React: setOpen(v=>!v)). Reproduced on /cleaning/, /digital and /: after hover open=true, after click open=false, and a second click reopens it. Most desktop users click the label, so they will see the menu flash open and then close.", "selector": "[data-testid=site-nav-toggle], [data-testid=nav-cleaning-toggle]", "priority": "HIGH"},
+      {"component": "NEW badge (React pages / and /digital, desktop + mobile)", "issue": "The NEW text is gray rgb(75,85,99) on an orange #C84B31 background, which is poor contrast. Cause: the unlayered .font-mono-label rule in src/index.css sets color: var(--gb-text-2), which overrides the Tailwind text-[#F5F4F0] utility on NewBadge. The static pages render it correctly (light text).", "selector": "[data-testid=nav-fresh-start-new-badge]", "priority": "MEDIUM"},
+      {"component": "Static site-nav keyboard", "issue": "When a keyboard user tabs past the last menu link, the menu stays open over the page content. It needs a focusout close; the React version already closes on blur/Tab.", "selector": "details.site-nav", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/cleaning/ mobile 360px", "issues": ["The open menu panel is inset 18px each side (x=18, w=324) because header.top sits inside the padded .wrap. On the other 4 static pages the panel is truly full-width (0 to 360). The look is inconsistent."]},
+      {"screen": "/digital mobile 360px", "issues": ["The brand text 'HCOB Property Services' ends at x=251 and the hamburger starts at x=251, so there is 0px gap and they touch visually."]},
+      {"screen": "/ mobile 360px", "issues": ["The header call button ends at x=351, a 9px right margin against 20px on the left, so the header looks off-balance."]},
+      {"screen": "React dropdown (/digital)", "issues": ["Nothing marks the current page (no aria-current) on the 'Digital Services' item. The static pages do mark it."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix hover+click conflict: on hover-capable devices make click on the toggle a no-op or force open (e.g. in site-nav.js summary click: if opened by hover within last ~400ms, preventDefault; in CleaningNavDropdown, onClick set open=true when it was opened via mouseenter, or ignore mouseenter-open toggle).",
+    "NewBadge: move the text color into the inline style (color:'#F5F4F0') or use !text-[#F5F4F0] so .font-mono-label doesn't override it.",
+    "site-nav.js: add a focusout listener that closes the menu when focus leaves the <details>.",
+    "Optional polish: make the /cleaning/ mobile menu full-bleed, add a gap between the brand and the toggle on /digital mobile, balance the right padding of the homepage mobile header, and add aria-current to the React dropdown items."
+  ],
+  "critical_code_review_comments": [
+    "The static menu markup is duplicated across 5 HTML files. That is acceptable for crawlability, but CLEANING_LINKS in the JSX and the HTML must be kept in sync by hand.",
+    "The NEW badge expiry (LAUNCH 2026-10-10, 60 days) matches between the JS and the JSX; the environment clock is Oct 2026, so the badge currently shows on all pages."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "~90% (1 HIGH UX bug: hover+click closes the menu on desktop; others minor)"},
+  "seed_data_creation": "One Fresh Start lead created: name 'QA Nav Test', phone 4105550123",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use browser.new_context(has_touch=True,is_mobile=True) for mobile static-nav tests (the hover media query becomes false). Reproduce hover+click: mouse.move from outside onto the toggle with steps, wait 600ms, mouse.down/up, then check details.open or aria-expanded. Checking the JS-disabled case with context java_script_enabled=False works."
+}

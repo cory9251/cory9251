@@ -177,7 +177,7 @@ export default function CustomersPage() {
           <a
             href="/"
             data-testid="customers-brand-lockup"
-            className="group flex items-center gap-3"
+            className="group flex items-center gap-2 sm:gap-3"
           >
             <div
               className="grid h-9 w-9 place-items-center rounded-sm text-[#F5F4F0]"
@@ -188,7 +188,7 @@ export default function CustomersPage() {
               </span>
             </div>
             <div className="leading-none">
-              <div className="font-display whitespace-nowrap text-[15px] font-black tracking-tight sm:text-[18px]">
+              <div className="font-display whitespace-nowrap text-[14px] font-black tracking-tight sm:text-[18px]">
                 HCOB Property Services
               </div>
               <div className="font-mono-label mt-1 text-[9px] tracking-[0.24em] text-[#1C1A17]/60">
