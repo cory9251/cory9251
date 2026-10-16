@@ -4,10 +4,12 @@ import { motion } from "framer-motion";
 import axios from "axios";
 import { BACKEND_URL } from "@/lib/api";
 import { MobileActionBar } from "@/components/MobileActionBar";
+import { CleaningNavDropdown, MobileNavMenu } from "@/components/CleaningNavDropdown";
 import {
+  List,
+  X,
   Phone,
   ArrowRight,
-  ArrowLeft,
   CheckCircle,
   Briefcase,
   Globe,
@@ -180,10 +182,11 @@ function StrategyForm() {
 }
 
 export default function DigitalServices() {
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <div className="min-h-screen" style={{ backgroundColor: BONE, color: CHAR }} data-testid="digital-page">
       {/* Header */}
-      <header className="border-b border-[#1C1A17]/12">
+      <header className="sticky top-0 z-40 border-b border-[#1C1A17]/12 bg-[#F5F4F0]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-4 md:px-10">
           <Link to="/" className="flex items-center gap-3" data-testid="digital-brand">
             <div className="grid h-9 w-9 place-items-center rounded-sm text-white" style={{ backgroundColor: FOREST }}>
@@ -195,15 +198,27 @@ export default function DigitalServices() {
             </div>
           </Link>
           <div className="flex items-center gap-3">
-            <Link to="/" className="hidden items-center gap-1 text-[12px] font-bold text-[#1C1A17]/70 hover:text-[#1C1A17] sm:inline-flex" data-testid="digital-back-home">
-              <ArrowLeft size={13} /> Main site
-            </Link>
+            <nav className="hidden items-center md:flex" aria-label="Primary">
+              <CleaningNavDropdown align="right" linkClass="text-[13px] font-semibold text-[#1C1A17]/70 hover:text-[#1C1A17]" />
+            </nav>
+            <button
+              type="button"
+              data-testid="mobile-nav-toggle"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="grid h-10 w-10 place-items-center rounded-sm border border-[#1C1A17]/20 text-[#1C1A17] md:hidden"
+            >
+              {menuOpen ? <X size={18} weight="bold" /> : <List size={18} weight="bold" />}
+            </button>
             <a href={PHONE_HREF} data-testid="digital-header-call" aria-label={`Call ${PHONE_DISPLAY}`}
               className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-sm px-3 text-[12px] font-black text-white sm:px-4" style={{ backgroundColor: TERRA }}>
               <Phone size={14} weight="fill" /> <span className="hidden sm:inline">{PHONE_DISPLAY}</span>
             </a>
           </div>
         </div>
+        <MobileNavMenu open={menuOpen} onClose={() => setMenuOpen(false)} anchors={[]} />
       </header>
 
       {/* Hero */}

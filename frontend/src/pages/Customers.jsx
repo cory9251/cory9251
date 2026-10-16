@@ -35,9 +35,8 @@ import {
 const PHONE_DISPLAY = "(410) 870-9347";
 const PHONE_HREF = "tel:+14108709347";
 const NAV_ANCHORS = [
-  { href: "/junk-removal", label: "Junk Removal" },
   { href: "#how-it-works", label: "How it works" },
-  { href: "#services", label: "Services" },
+  { href: "#services", label: "All 13+ Services" },
   { href: "#before-after", label: "Before & After", needsPairs: true },
   { href: "#quote", label: "Get a Quote", primary: true },
 ];
