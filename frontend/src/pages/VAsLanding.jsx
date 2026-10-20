@@ -1,4 +1,5 @@
-import React, { useEffect } from "react";
+import React from "react";
+import { useSeo } from "@/lib/useSeo";
 import { Link } from "react-router-dom";
 import {
   Lightning,
@@ -162,22 +163,11 @@ const FAQ = [
 ];
 
 export default function VAsLanding() {
-  useEffect(() => {
-    const prevTitle = document.title;
-    document.title = "Virtual Professional Opportunities — HCOB Property Services";
-    const desc = document.querySelector('meta[name="description"]');
-    const prevDesc = desc?.getAttribute("content") || "";
-    if (desc) {
-      desc.setAttribute(
-        "content",
-        "Virtual Professional Opportunities — HCOB Property Services. Commission agent roles and paid virtual gig work. Remote and flexible. Apply today."
-      );
-    }
-    return () => {
-      document.title = prevTitle;
-      if (desc && prevDesc) desc.setAttribute("content", prevDesc);
-    };
-  }, []);
+  useSeo({
+    title: "Virtual Professional Opportunities — HCOB Property Services",
+    description: "Virtual Professional Opportunities — HCOB Property Services. Commission agent roles and paid virtual gig work. Remote and flexible. Apply today.",
+    path: "/vas",
+  });
 
   return (
     <div className="min-h-screen bg-white text-[#030712]" data-testid="vp-landing">

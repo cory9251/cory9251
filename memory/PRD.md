@@ -2543,3 +2543,13 @@ Terminal off-ramps: `void`, `self_fulfilled`
 
 ## 2026-06 — GA4 generate_lead conversion
 - Both thanks pages fire `gtag('event','generate_lead',{currency:'USD',value:0,lead_source:'fresh_start_estimate'|'junk_removal_quote',form_path})` once per submission (sessionStorage guard keyed on path+query prevents double-count on refresh). Verified the POST to /g/collect contains en=generate_lead + ep.lead_source. User must mark `generate_lead` as a key event in GA4 and import it into Google Ads.
+
+## 2026-06 — SEO audit fixes (8 items)
+1. `src/lib/useSeo.js` hook (title/description/canonical/robots per route). Canonicals now self-referencing on /, /work, /vas, /digital; /digital has its own title + description. Replaced ad-hoc document.title effects in Landing/Customers/VAsLanding.
+2. `src/pages/NotFound.jsx` soft-404 at `path="*"` (title "Page not found (404)", noindex, canonical removed, links to all services). NOTE: static SPA hosting always returns HTTP 200 — a true 404 status needs server-side routing we don't control; flagged to user.
+3. noindex,follow on /login (Login.jsx), /crew (WorkerLayout.jsx), privacy/terms/sms-terms/sms-optin .html. Removed those + /crew from sitemap.xml; added /work. /work footer "Contractor Jobs in Maryland" → /work; index.html ItemList → /work.
+4. /cleaning: removed alternateName "HCOB Network" from LocalBusiness schema (all 4 static pages); descriptive gallery alt text with MD towns. "What Clients Say" already hidden when no reviews (admin-managed, production has none).
+5. hcobcleaners.com links removed from homepage footer, /work footer, terms.html; terms.html lists only 410-870-9347. Privacy/SMS pages untouched by request scope.
+6. Hours unified to "Open 24 hours · 7 days a week" (fixed /work footer Mon–Sat and homepage Service schema 08–18 Mon–Sat → 24/7). User's "[hours]" placeholder assumed = Open 24 hours (matches GBP decision).
+7. Areas FAQ (visible + FAQPage JSON-LD) on /cleaning, /fresh-start, /junk-removal: Pikesville, Catonsville, Randallstown, Windsor Mill, Ellicott City, Halethorpe, Stevenson and Baltimore City, and all of Maryland.
+8. Junk single items $95 → $75 (static copy, backend default, startup migration rewrites saved price_anchor). Deep clean: new `deep_min_job` config (default 200) enforced in compute_price + both calculators + admin field — production base_price=100 made 1bd/1ba show $160.

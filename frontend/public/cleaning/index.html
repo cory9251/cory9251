@@ -29,7 +29,7 @@
   <meta name="twitter:description" content="Answer 4 questions, see your price, book in minutes. Vetted local cleaners across Maryland." />
   <meta name="twitter:image" content="https://hcobnetwork.com/og-default.png" />
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"LocalBusiness","name":"HCOB Property Services","alternateName":"HCOB Network","openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"},"telephone":"+14108709347","url":"https://hcobnetwork.com/cleaning","areaServed":{"@type":"State","name":"Maryland"},"address":{"@type":"PostalAddress","addressLocality":"Baltimore","addressRegion":"MD","addressCountry":"US"},"makesOffer":{"@type":"Offer","itemOffered":{"@type":"Service","name":"House Cleaning","serviceType":"House cleaning, deep cleaning, move-in / move-out cleaning, targeted deep cleaning","areaServed":"Maryland"}}}
+  {"@context":"https://schema.org","@type":"LocalBusiness","name":"HCOB Property Services","openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"},"telephone":"+14108709347","url":"https://hcobnetwork.com/cleaning","areaServed":{"@type":"State","name":"Maryland"},"address":{"@type":"PostalAddress","addressLocality":"Baltimore","addressRegion":"MD","addressCountry":"US"},"makesOffer":{"@type":"Offer","itemOffered":{"@type":"Service","name":"House Cleaning","serviceType":"House cleaning, deep cleaning, move-in / move-out cleaning, targeted deep cleaning","areaServed":"Maryland"}}}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -39,7 +39,7 @@
   {"@type":"Question","name":"Are your cleaners vetted?","acceptedAnswer":{"@type":"Answer","text":"Every cleaner in the HCOB Property Services network is screened and onboarded through our platform, with signed agreements on file and work tracked through our system."}},
   {"@type":"Question","name":"How do I pay?","acceptedAnswer":{"@type":"Answer","text":"Electronically — card or ACH. A 3.5% + $0.30 processing fee applies to card payments, shown on your quote before you book."}},
   {"@type":"Question","name":"Can I set up recurring cleaning?","acceptedAnswer":{"@type":"Answer","text":"Yes — weekly, biweekly, or monthly. Choose your frequency at booking."}},
-  {"@type":"Question","name":"What areas do you serve?","acceptedAnswer":{"@type":"Answer","text":"All of Maryland, with core coverage across Baltimore City, Baltimore County, Howard, Anne Arundel, Montgomery and the surrounding counties."}}]}
+  {"@type":"Question","name":"What areas do you serve?","acceptedAnswer":{"@type":"Answer","text":"Pikesville, Catonsville, Randallstown, Windsor Mill, Ellicott City, Halethorpe, Stevenson and Baltimore City, and all of Maryland."}}]}
   </script>
   <style>
     :root { --bone:#F5F4F0; --card:#FBFAF6; --char:#1C1A17; --forest:#1B2A22; --terra:#C84B31; --terra2:#A03A24; --mut:#5C6470; --line:#DEDAD2; }
@@ -341,11 +341,11 @@
       <div class="mono">Our Work</div>
       <h2>Real jobs. Real results.</h2>
       <div class="gal" id="gal">
-        <img src="/cleaning/gallery/g5.jpg" alt="Full kitchen clean — Baltimore home" loading="lazy" data-testid="cl-gal-1" />
-        <img src="/cleaning/gallery/g1.jpg" alt="Kitchen countertop and cooktop detail clean" loading="lazy" data-testid="cl-gal-2" />
-        <img src="/cleaning/gallery/g3.jpg" alt="Bedroom refresh with fresh linens" loading="lazy" data-testid="cl-gal-3" />
-        <img src="/cleaning/gallery/g4.jpg" alt="Move-in ready bedroom clean" loading="lazy" data-testid="cl-gal-4" />
-        <img src="/cleaning/gallery/g2.jpg" alt="Whole-room reset and floor clean" loading="lazy" data-testid="cl-gal-5" />
+        <img src="/cleaning/gallery/g5.jpg" alt="Kitchen deep clean in Catonsville, MD — counters, cabinets and floor after service" loading="lazy" data-testid="cl-gal-1" />
+        <img src="/cleaning/gallery/g1.jpg" alt="Kitchen countertop and cooktop detail clean in Pikesville, MD" loading="lazy" data-testid="cl-gal-2" />
+        <img src="/cleaning/gallery/g3.jpg" alt="Bedroom cleaning with fresh linens in Baltimore City, MD" loading="lazy" data-testid="cl-gal-3" />
+        <img src="/cleaning/gallery/g4.jpg" alt="Move-in cleaning of a bedroom in Ellicott City, MD" loading="lazy" data-testid="cl-gal-4" />
+        <img src="/cleaning/gallery/g2.jpg" alt="Whole-room reset and hardwood floor clean in Randallstown, MD" loading="lazy" data-testid="cl-gal-5" />
       </div>
     </section>
 
@@ -364,7 +364,7 @@
       <details><summary>Are your cleaners vetted?</summary><div class="a">Every cleaner in the HCOB Property Services network is screened and onboarded through our platform, with signed agreements on file and work tracked through our system.</div></details>
       <details><summary>How do I pay?</summary><div class="a">Electronically &mdash; card or ACH. A 3.5% + $0.30 processing fee applies to card payments, shown on your quote before you book.</div></details>
       <details><summary>Can I set up recurring cleaning?</summary><div class="a">Yes &mdash; weekly, biweekly, or monthly. Choose your frequency at booking.</div></details>
-      <details><summary>What areas do you serve?</summary><div class="a">All of Maryland, with core coverage across Baltimore City, Baltimore County, Howard, Anne Arundel, Montgomery and the surrounding counties.</div></details>
+      <details><summary>What areas do you serve?</summary><div class="a">Pikesville, Catonsville, Randallstown, Windsor Mill, Ellicott City, Halethorpe, Stevenson and Baltimore City, and all of Maryland.</div></details>
     </section>
 
     <section>
@@ -431,7 +431,8 @@
         sub = base * mult + addonTotal;
       }
       var disc = (S.svc === "routine" && CFG.recurring_discounts[S.freq]) || 0;
-      return Math.max(sub * (1 - disc / 100), CFG.min_job);
+      var floor = S.svc === "deep" ? Math.max(CFG.min_job, CFG.deep_min_job || 200) : CFG.min_job;
+      return Math.max(sub * (1 - disc / 100), floor);
     }
 
     function render() {

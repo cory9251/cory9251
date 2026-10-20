@@ -45,6 +45,7 @@ DEFAULT_CONFIG = {
     "moveout_multiplier": 1.75,
     "targeted_per_bath": 40.0,
     "min_job": 125.0,
+    "deep_min_job": 200.0,
     "recurring_discounts": {"weekly": 15.0, "biweekly": 10.0, "monthly": 5.0},
     "deposit_pct": 25.0,
     "card_fee_pct": 3.5,
@@ -101,6 +102,8 @@ def compute_price(cfg: dict, *, service_type: str, bedrooms: int, full_baths: in
         discount_pct = float(cfg["recurring_discounts"].get(frequency, 0))
     price = subtotal * (1 - discount_pct / 100)
     price = max(price, float(cfg["min_job"]))
+    if service_type == "deep":
+        price = max(price, float(cfg.get("deep_min_job", 200.0)))
     price = round(price, 2)
     deposit = round(price * float(cfg["deposit_pct"]) / 100, 2)
     card_fee = round(price * float(cfg["card_fee_pct"]) / 100 + float(cfg["card_fee_flat"]), 2)
@@ -572,6 +575,7 @@ class ConfigIn(BaseModel):
     moveout_multiplier: Optional[float] = Field(default=None, ge=0.5, le=5)
     targeted_per_bath: Optional[float] = Field(default=None, ge=0)
     min_job: Optional[float] = Field(default=None, ge=0)
+    deep_min_job: Optional[float] = Field(default=None, ge=0)
     recurring_discounts: Optional[dict] = None
     deposit_pct: Optional[float] = Field(default=None, ge=0, le=100)
     card_fee_pct: Optional[float] = Field(default=None, ge=0, le=20)
@@ -584,7 +588,7 @@ class ConfigIn(BaseModel):
 async def cleaning_admin_config(payload: ConfigIn, admin: dict = Depends(require_admin)):
     updates = {}
     for k in ("base_price", "per_bedroom", "per_full_bath", "per_half_bath", "deep_multiplier",
-              "moveout_multiplier", "targeted_per_bath", "min_job", "deposit_pct",
+              "moveout_multiplier", "targeted_per_bath", "min_job", "deep_min_job", "deposit_pct",
               "card_fee_pct", "card_fee_flat", "show_insured"):
         v = getattr(payload, k)
         if v is not None:

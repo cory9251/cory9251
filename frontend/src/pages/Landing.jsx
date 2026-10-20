@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useSeo } from "@/lib/useSeo";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";
@@ -92,23 +93,11 @@ export default function Landing() {
   const [liveGigs, setLiveGigs] = useState([]);
   const [gigsLoading, setGigsLoading] = useState(true);
 
-  // SEO
-  useEffect(() => {
-    const prevTitle = document.title;
-    const desc = document.querySelector('meta[name="description"]');
-    const prevDesc = desc?.getAttribute("content");
-    document.title = "Join HCOB Property Services | Contractor Jobs in Maryland";
-    if (desc) {
-      desc.setAttribute(
-        "content",
-        "Skilled in a trade? Join a network of specialists in Baltimore. We bring the customers, quotes & payments — you do the work you're great at. Apply today."
-      );
-    }
-    return () => {
-      document.title = prevTitle;
-      if (desc && prevDesc) desc.setAttribute("content", prevDesc);
-    };
-  }, []);
+  useSeo({
+    title: "Join HCOB Property Services | Contractor Jobs in Maryland",
+    description: "Skilled in a trade? Join a network of specialists in Baltimore. We bring the customers, quotes & payments — you do the work you're great at. Apply today.",
+    path: "/work",
+  });
 
   useEffect(() => {
     axios
@@ -1074,7 +1063,7 @@ export default function Landing() {
               {PHONE_DISPLAY}
             </a>
             <div className="mt-3 text-[12px] text-[#F5F4F0]/60">
-              Mon–Sat · Operations team
+              Open 24 hours · 7 days a week
             </div>
             <button
               onClick={() => nav("/register")}
@@ -1103,7 +1092,7 @@ export default function Landing() {
               <a href="/digital" className="text-[#F5F4F0]/85 hover:text-[#F5F4F0]" data-testid="footer-svc-digital">
                 Digital Services — websites, SEO, ads
               </a>
-              <a href="/crew" className="text-[#F5F4F0]/85 hover:text-[#F5F4F0]" data-testid="footer-svc-crew">
+              <a href="/work" className="text-[#F5F4F0]/85 hover:text-[#F5F4F0]" data-testid="footer-svc-crew">
                 Contractor Jobs in Maryland
               </a>
             </nav>
@@ -1142,23 +1131,6 @@ export default function Landing() {
                   className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 />
               </Link>
-              <a
-                href="https://hcobcleaners.com"
-                target="_blank"
-                rel="noreferrer"
-                className="group inline-flex items-center gap-2 text-[#F5F4F0]/85 hover:text-[#F5F4F0]"
-              >
-                <span
-                  className="inline-block h-[6px] w-4"
-                  style={{ backgroundColor: TERRA }}
-                />
-                HCOB Cleaners main site
-                <ArrowUpRight
-                  size={12}
-                  weight="bold"
-                  className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </a>
             </div>
           </div>
         </div>

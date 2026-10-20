@@ -168,6 +168,7 @@ export default function AdminCleaningFunnel() {
             <div><Label>Move-out multiplier</Label><Num step="0.05" value={c.moveout_multiplier} onChange={setNum("moveout_multiplier")} /></div>
             <div><Label>Targeted per-bath rate</Label><Num value={c.targeted_per_bath} onChange={setNum("targeted_per_bath")} /></div>
             <div><Label>Minimum job value</Label><Num value={c.min_job} onChange={setNum("min_job")} /></div>
+            <div><Label>Deep clean minimum</Label><Num value={c.deep_min_job} onChange={setNum("deep_min_job")} testid="cl-cfg-deep-min" /></div>
           </div>
         </Card>
 

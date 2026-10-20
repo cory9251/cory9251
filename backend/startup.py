@@ -245,9 +245,22 @@ async def _reconcile_slot_counts() -> None:
         logger.warning(f"slot-count reconciliation failed (non-fatal): {e}")
 
 
+async def _migrate_junk_price_anchor() -> None:
+    """Single-item junk pricing dropped $95 → $75; rewrite the saved anchor if it still carries the old number."""
+    try:
+        old = "Single items from $95. Truckloads from $125. Most jobs land between $225 and $395."
+        new = "Single items from $75. Truckloads from $125. Most jobs land between $225 and $395."
+        r = await db.junk_removal_settings.update_one({"_id": "junk_removal", "price_anchor": old}, {"$set": {"price_anchor": new}})
+        if r.modified_count:
+            logger.info("Migrated junk_removal price_anchor $95 → $75")
+    except Exception as e:
+        logger.warning("junk price_anchor migration skipped: %s", e)
+
+
 async def run_migrations() -> None:
     """Run every legacy backfill + data healing pass. Each one is its own
     try/except so a failure in one doesn't block the others."""
+    await _migrate_junk_price_anchor()
     await _backfill_gigs()
     await _backfill_scheduled_local()
     await _migrate_truthful_approvals()

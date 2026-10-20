@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
+import { useSeo } from "@/lib/useSeo";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import QuoteRequestForm from "@/components/QuoteRequestForm";
@@ -147,23 +148,11 @@ export default function CustomersPage() {
   const pairs = useFreshStartPairs();
   const hasPairs = !!(pairs && pairs.length);
   const navAnchors = NAV_ANCHORS.filter((a) => !a.needsPairs || hasPairs);
-  useEffect(() => {
-    const prevTitle = document.title;
-    const desc = document.querySelector('meta[name="description"]');
-    const prevDesc = desc?.getAttribute("content");
-    document.title =
-      "HCOB Property Services | One Call, Every Trade — Baltimore & Maryland";
-    if (desc) {
-      desc.setAttribute(
-        "content",
-        "One call, every trade. HCOB Property Services manages your entire project — cleaning, junk removal, painting, roofing & more — with vetted local pros in Maryland."
-      );
-    }
-    return () => {
-      document.title = prevTitle;
-      if (desc && prevDesc) desc.setAttribute("content", prevDesc);
-    };
-  }, []);
+  useSeo({
+    title: "HCOB Property Services | One Call, Every Trade — Baltimore & Maryland",
+    description: "One call, every trade. HCOB Property Services manages your entire project — cleaning, junk removal, painting, roofing & more — with vetted local pros in Maryland.",
+    path: "/",
+  });
 
   return (
     <div
@@ -1123,14 +1112,6 @@ export default function CustomersPage() {
                 className="hover:text-[#F5F4F0]"
               >
                 SMS Terms
-              </a>
-              <a
-                href="https://hcobcleaners.com"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-[#F5F4F0]"
-              >
-                HCOB Cleaners
               </a>
             </div>
           </div>

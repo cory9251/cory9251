@@ -5,6 +5,7 @@ import axios from "axios";
 import { BACKEND_URL } from "@/lib/api";
 import { MobileActionBar } from "@/components/MobileActionBar";
 import { CleaningNavDropdown, MobileNavMenu } from "@/components/CleaningNavDropdown";
+import { useSeo } from "@/lib/useSeo";
 import {
   List,
   X,
@@ -183,6 +184,11 @@ function StrategyForm() {
 
 export default function DigitalServices() {
   const [menuOpen, setMenuOpen] = useState(false);
+  useSeo({
+    title: "Digital Services for Local Businesses | Websites, SEO & Ads — HCOB Property Services",
+    description: "Websites, Google Business Profile setup, local SEO and ad management for Baltimore and Maryland service businesses. Built and managed by HCOB Property Services.",
+    path: "/digital",
+  });
   return (
     <div className="min-h-screen" style={{ backgroundColor: BONE, color: CHAR }} data-testid="digital-page">
       {/* Header */}

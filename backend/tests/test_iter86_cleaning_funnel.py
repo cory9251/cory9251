@@ -65,14 +65,13 @@ class TestStaticPage:
         assert '"@type":"FAQPage"' in html
         assert 'data-testid="cl-calculator"' in html
 
-    def test_no_site_nav_links(self):
+    def test_services_menu_present(self):
+        # Site-wide "Services" dropdown (user request) — crawlable links to every customer page.
         html = requests.get(f"{BASE}/cleaning", allow_redirects=True, timeout=60).text
-        hrefs = re.findall(r'href="([^"]+)"', html)
-        bad = [h for h in hrefs if not (h.startswith("tel:") or h.startswith("#")
-                                        or h.startswith("https://hcobnetwork.com/cleaning")
-                                        or h.startswith("/#") or h.startswith("mailto:")
-                                        or h.endswith(".png") or h.endswith(".ico"))]
-        assert not bad, f"unexpected nav links: {bad}"
+        assert 'class="site-nav"' in html
+        for href in ("/", "/cleaning", "/deep-cleaning", "/fresh-start", "/junk-removal", "/digital"):
+            assert f'href="{href}"' in html, href
+        assert "hcobcleaners.com" not in html
 
 
 # --- pricing API ----------------------------------------------------------

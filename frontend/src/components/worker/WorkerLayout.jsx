@@ -16,6 +16,7 @@ import { useUnreadMessages } from "@/lib/useUnreadMessages";
 import NotificationBell from "@/components/NotificationBell";
 import InstallAppBanner from "@/components/pwa/InstallAppBanner";
 import { registerWorkerServiceWorker } from "@/lib/pwaRegister";
+import { useSeo, NOINDEX } from "@/lib/useSeo";
 
 // Primary tabs shown in the bottom bar (4 slots)
 const primaryTabs = [
@@ -31,6 +32,7 @@ const moreItems = [
 ];
 
 export default function WorkerLayout() {
+  useSeo({ title: "Crew — HCOB", path: "/crew", robots: NOINDEX });
   const { user, logout } = useAuth();
   const nav = useNavigate();
   const location = useLocation();

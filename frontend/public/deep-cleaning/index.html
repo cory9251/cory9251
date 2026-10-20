@@ -29,7 +29,7 @@
   <meta name="twitter:description" content="Baseboards, grout, ceiling fans, cabinet fronts, window tracks. See the full checklist and your price in 30 seconds." />
   <meta name="twitter:image" content="https://hcobnetwork.com/og-default.png" />
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"LocalBusiness","name":"HCOB Property Services","alternateName":"HCOB Network","openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"},"telephone":"+14108709347","url":"https://hcobnetwork.com/deep-cleaning","areaServed":{"@type":"State","name":"Maryland"},"address":{"@type":"PostalAddress","addressLocality":"Baltimore","addressRegion":"MD","addressCountry":"US"},"makesOffer":{"@type":"Offer","priceRange":"$200-$410","itemOffered":{"@type":"Service","name":"Deep House Cleaning","serviceType":"Deep cleaning, one-time deep clean, targeted deep clean","areaServed":"Maryland"}}}
+  {"@context":"https://schema.org","@type":"LocalBusiness","name":"HCOB Property Services","openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"},"telephone":"+14108709347","url":"https://hcobnetwork.com/deep-cleaning","areaServed":{"@type":"State","name":"Maryland"},"address":{"@type":"PostalAddress","addressLocality":"Baltimore","addressRegion":"MD","addressCountry":"US"},"makesOffer":{"@type":"Offer","priceRange":"$200-$410","itemOffered":{"@type":"Service","name":"Deep House Cleaning","serviceType":"Deep cleaning, one-time deep clean, targeted deep clean","areaServed":"Maryland"}}}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -625,7 +625,7 @@
         var mult = CFG.deep_multiplier || 1.6;
         var subtotal = base * mult;
         var addonTotal = S.addons.reduce(function (t, a) { return t + (CFG.addons[a] || 0); }, 0);
-        var total = Math.max(subtotal + addonTotal, CFG.min_job || 0);
+        var total = Math.max(subtotal + addonTotal, CFG.min_job || 0, CFG.deep_min_job || 200);
         return Math.round(total);
       }
 

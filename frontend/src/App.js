@@ -7,6 +7,7 @@ import Landing from "@/pages/Landing";
 import CustomersPage from "@/pages/Customers";
 import VAsLanding from "@/pages/VAsLanding";
 import DigitalServices from "@/pages/DigitalServices";
+import NotFound from "@/pages/NotFound";
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
 import Login from "@/pages/Login";
@@ -274,8 +275,8 @@ function RouterShell() {
       <Route path="/app/accepted" element={<Navigate to="/crew/my-assignments" replace />} />
       <Route path="/app/profile" element={<Navigate to="/crew/me" replace />} />
 
-      {/* Unknown URL → homepage (no blank screens on mistyped or stale links) */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      {/* Unknown URL → soft-404 page (noindex + "not found" title so Google drops it) */}
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

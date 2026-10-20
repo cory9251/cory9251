@@ -6,10 +6,12 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
 import { roleHomePath } from "@/components/ProtectedRoute";
 import { getErr } from "@/lib/api";
+import { useSeo, NOINDEX } from "@/lib/useSeo";
 import { toast } from "sonner";
 import { GoogleLogo, ArrowLeft } from "@phosphor-icons/react";
 
 export default function Login() {
+  useSeo({ title: "Sign in — HCOB", path: "/login", robots: NOINDEX });
   const { login } = useAuth();
   const nav = useNavigate();
   const [email, setEmail] = useState("");

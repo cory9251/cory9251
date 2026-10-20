@@ -59,7 +59,7 @@ DEFAULT_CONFIG = {
         {"item": "Piano, safe, or anything unusually heavy", "price": "Quoted from photos"},
         {"item": "Labor only (we load what you've stacked)", "price": "$150/hr, 1 hour minimum"},
     ],
-    "price_anchor": "Single items from $95. Truckloads from $125. Most jobs land between $225 and $395.",
+    "price_anchor": "Single items from $75. Truckloads from $125. Most jobs land between $225 and $395.",
     "low_price": 125,
     "high_price": 695,
     "plus_tax": False,
