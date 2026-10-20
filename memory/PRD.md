@@ -2556,3 +2556,8 @@ Terminal off-ramps: `void`, `self_fulfilled`
 
 ## 2026-06 — Code review follow-ups
 - Fixed HIGH: deep-cleaning quote card read `q.total` → `$0`; now `q.price`. Booking requires preferred date client-side (backend requires it). index.html Organization alternateName merged into one array (duplicate key) + 'Home Cleaners of Baltimore' typo. robots.txt: dropped /buildday, /crew → /work. generate_lead dedupe key now includes per-submission `?t=` token. site-nav focusout only closes on real keyboard Tab-out (relatedTarget present) — touch-safe. Tests added in test_iter88.
+
+## 2026-06 — Production perf bug: Messages "Loading…" + Blast audience "—"
+- RCA (deployer debug, prod logs): both endpoints returned 200 but took many seconds — N+1 Mongo round-trips (threads: 1+299×3 queries; blast preview: 1+378 queries) × remote managed-DB RTT. No 5xx, no pod issues. Preview was fast only because Mongo is local.
+- Fix: `routes/messages.py` `_unread_counts_bulk` + `_serialize_threads_bulk` (3 queries total; also used by /messages/unread-count). `auth_deps._worker_rating_stats_bulk` single aggregation used in `routes/admin._filter_workers` (feeds /admin/workers + blast preview/send). New indexes in startup.py: gig_acceptances.worker_id, thread_reads(user_id,thread_id), messages(thread_id,created_at). Output verified byte-identical to old implementation on 177 threads / 894 workers.
+- Pre-existing failing tests unrelated (iter16 rating seeds blocked by approval gating, iter65/66/67 chat tokens 410, admin_settings Resend) — reproduce on baseline.

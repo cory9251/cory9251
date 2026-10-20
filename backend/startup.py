@@ -35,6 +35,9 @@ async def ensure_indices() -> None:
     await db.sessions.create_index("session_token", unique=True)
     await db.gigs.create_index("gig_id", unique=True)
     await db.gig_acceptances.create_index([("gig_id", 1), ("worker_id", 1)], unique=True)
+    await db.gig_acceptances.create_index("worker_id")
+    await db.thread_reads.create_index([("user_id", 1), ("thread_id", 1)])
+    await db.messages.create_index([("thread_id", 1), ("created_at", 1)])
     await db.notifications.create_index("user_id")
 
     # Worker agreement audit log — one doc per gig accept submission.

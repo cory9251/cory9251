@@ -210,6 +210,46 @@ async def _unread_count_for_user_in_thread(thread: dict, user_id: str) -> int:
     })
 
 
+async def _unread_counts_bulk(threads: list, user_id: str) -> dict:
+    """{thread_id: unread} for many threads in 2 queries instead of 2 per thread."""
+    ids = [t["thread_id"] for t in threads]
+    if not ids:
+        return {}
+    reads = await db.thread_reads.find(
+        {"user_id": user_id, "thread_id": {"$in": ids}}, {"_id": 0, "thread_id": 1, "last_read_at": 1}
+    ).to_list(length=len(ids))
+    last_read = {r["thread_id"]: r.get("last_read_at") for r in reads}
+    default = "1970-01-01T00:00:00+00:00"
+    pipeline = [
+        {"$match": {
+            "sender_id": {"$ne": user_id},
+            "deleted": {"$ne": True},
+            "$or": [{"thread_id": t, "created_at": {"$gt": last_read.get(t) or default}} for t in ids],
+        }},
+        {"$group": {"_id": "$thread_id", "n": {"$sum": 1}}},
+    ]
+    counts = {t: 0 for t in ids}
+    async for row in db.messages.aggregate(pipeline):
+        counts[row["_id"]] = row["n"]
+    return counts
+
+
+async def _serialize_threads_bulk(threads: list, user_id: str) -> list:
+    """Batch version of _serialize_thread: 3 queries total for the whole list."""
+    unread = await _unread_counts_bulk(threads, user_id)
+    all_ids = sorted({p for t in threads for p in (t.get("participant_ids") or [])})
+    people = {p["user_id"]: p for p in await _participants_summary(all_ids)}
+    out = []
+    for t in threads:
+        d = {k: v for k, v in t.items() if k != "_id"}
+        d["unread_count"] = unread.get(t["thread_id"], 0)
+        d["participants"] = [people[p] for p in (t.get("participant_ids") or []) if p in people]
+        if t.get("type") == "dm":
+            d["other_user"] = next((people[p] for p in (t.get("participant_ids") or []) if p != user_id and p in people), None)
+        out.append(d)
+    return out
+
+
 async def _participants_summary(user_ids: list) -> list:
     """Lightweight participant cards (name, role, avatar) for the thread UI."""
     if not user_ids:
@@ -220,7 +260,7 @@ async def _participants_summary(user_ids: list) -> list:
             "_id": 0, "user_id": 1, "name": 1, "email": 1,
             "role": 1, "avatar_path": 1,
         },
-    ).to_list(length=1000)
+    ).to_list(length=max(1000, len(user_ids)))
     out = []
     for d in docs:
         full = d.get("name") or d.get("email") or "Unknown"
@@ -273,13 +313,10 @@ async def list_my_threads(user: dict = Depends(block_unapproved_va)):
         q = {}
     else:
         q = {"participant_ids": user["user_id"]}
-    cur = db.threads.find(q, {"_id": 0}).sort(
+    threads = await db.threads.find(q, {"_id": 0}).sort(
         [("last_message_at", -1), ("updated_at", -1)]
-    )
-    out = []
-    async for t in cur:
-        out.append(await _serialize_thread(t, user["user_id"]))
-    return out
+    ).to_list(length=5000)
+    return await _serialize_threads_bulk(threads, user["user_id"])
 
 
 @router.get("/messages/unread-count")
@@ -289,11 +326,9 @@ async def messages_unread_count(user: dict = Depends(block_unapproved_va)):
         q = {}
     else:
         q = {"participant_ids": user["user_id"]}
-    threads = await db.threads.find(q, {"_id": 0}).to_list(length=2000)
-    total = 0
-    for t in threads:
-        total += await _unread_count_for_user_in_thread(t, user["user_id"])
-    return {"count": total}
+    threads = await db.threads.find(q, {"_id": 0, "thread_id": 1}).to_list(length=5000)
+    counts = await _unread_counts_bulk(threads, user["user_id"])
+    return {"count": sum(counts.values())}
 
 
 @router.post("/messages/threads/dm")

@@ -139,6 +139,39 @@ async def _worker_rating_stats(user_id: str) -> dict:
     }
 
 
+def _rating_block(admin_stars: list, client_stars: list) -> dict:
+    all_stars = admin_stars + client_stars
+    return {
+        "rating_avg": round(sum(all_stars) / len(all_stars), 2) if all_stars else None,
+        "rating_count": len(all_stars),
+        "admin_rating_avg": round(sum(admin_stars) / len(admin_stars), 2) if admin_stars else None,
+        "admin_rating_count": len(admin_stars),
+        "client_rating_avg": round(sum(client_stars) / len(client_stars), 2) if client_stars else None,
+        "client_rating_count": len(client_stars),
+    }
+
+
+async def _worker_rating_stats_bulk(user_ids: list) -> dict:
+    """{user_id: rating stats} for many workers in ONE aggregation (replaces an N+1)."""
+    stats = {u: _rating_block([], []) for u in user_ids}
+    if not user_ids:
+        return stats
+    pipeline = [
+        {"$match": {"worker_id": {"$in": list(user_ids)}}},
+        {"$project": {
+            "worker_id": 1,
+            "a": {"$cond": [{"$isNumber": "$admin_rating"}, "$admin_rating", None]},
+            "c": {"$cond": [{"$isNumber": "$client_rating"}, "$client_rating", None]},
+        }},
+        {"$group": {"_id": "$worker_id", "admin": {"$push": "$a"}, "client": {"$push": "$c"}}},
+    ]
+    async for row in db.gig_acceptances.aggregate(pipeline):
+        admin_stars = [x for x in row["admin"] if isinstance(x, (int, float)) and not isinstance(x, bool)]
+        client_stars = [x for x in row["client"] if isinstance(x, (int, float)) and not isinstance(x, bool)]
+        stats[row["_id"]] = _rating_block(admin_stars, client_stars)
+    return stats
+
+
 async def _get_user_by_id(user_id: str) -> Optional[dict]:
     user = await db.users.find_one({"user_id": user_id}, {"_id": 0, "password_hash": 0})
     if not user:

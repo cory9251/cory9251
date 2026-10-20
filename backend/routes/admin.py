@@ -30,6 +30,7 @@ from auth_deps import (
     _worker_approval_blockers,
     _worker_is_fully_active,
     _worker_rating_stats,
+    _worker_rating_stats_bulk,
 )
 from constants import (
     WORKER_SKILLS,
@@ -217,15 +218,15 @@ async def _filter_workers(
             w["available_now"] = bool(w.get("available_now"))
             w.setdefault("available_until", None)
 
-    # Enrich with computed profile_complete + missing + rating stats
+    # Enrich with computed profile_complete + missing + rating stats (one aggregation for all workers)
+    ratings = await _worker_rating_stats_bulk([w["user_id"] for w in workers])
     for w in workers:
         miss = _profile_missing_fields(w)
         w["profile_complete"] = len(miss) == 0
         w["profile_missing_fields"] = miss
         w["approval_blockers"] = _worker_approval_blockers(w)
         w["fully_active"] = _worker_is_fully_active(w)
-        stats = await _worker_rating_stats(w["user_id"])
-        w.update(stats)
+        w.update(ratings[w["user_id"]])
 
     if profile_complete is True:
         workers = [w for w in workers if w["profile_complete"]]
