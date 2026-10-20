@@ -672,7 +672,7 @@
           }
           S.quote = q;
           $("quote-stage").classList.remove("hide");
-          $("quote-big").textContent = money(q.total);
+          $("quote-big").textContent = money(q.price);
           var ln = q.service_label + " · " + S.bed + "BR / " + S.fbath + "BA"
             + (S.hbath ? " + " + S.hbath + " half" : "");
           if (S.addons.length) ln += " · " + S.addons.map(function (a) { return ADDON_LABELS[a] || a; }).join(", ");
@@ -708,8 +708,8 @@
       $("do-book").addEventListener("click", function () {
         if (!S.quote) return showMsg("err", "Get your quote first.");
         var body = collectBookingBody();
-        if (!body.name || !body.email || !body.phone || !body.address) {
-          return showMsg("err", "Name, email, phone and address are required to book.");
+        if (!body.name || !body.email || !body.phone || !body.address || !body.preferred_date) {
+          return showMsg("err", "Name, email, phone, address and a preferred date are required to book.");
         }
         this.disabled = true; showMsg("ok", "Booking…");
         fetch("/api/cleaning/book", {

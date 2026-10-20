@@ -2553,3 +2553,6 @@ Terminal off-ramps: `void`, `self_fulfilled`
 6. Hours unified to "Open 24 hours · 7 days a week" (fixed /work footer Mon–Sat and homepage Service schema 08–18 Mon–Sat → 24/7). User's "[hours]" placeholder assumed = Open 24 hours (matches GBP decision).
 7. Areas FAQ (visible + FAQPage JSON-LD) on /cleaning, /fresh-start, /junk-removal: Pikesville, Catonsville, Randallstown, Windsor Mill, Ellicott City, Halethorpe, Stevenson and Baltimore City, and all of Maryland.
 8. Junk single items $95 → $75 (static copy, backend default, startup migration rewrites saved price_anchor). Deep clean: new `deep_min_job` config (default 200) enforced in compute_price + both calculators + admin field — production base_price=100 made 1bd/1ba show $160.
+
+## 2026-06 — Code review follow-ups
+- Fixed HIGH: deep-cleaning quote card read `q.total` → `$0`; now `q.price`. Booking requires preferred date client-side (backend requires it). index.html Organization alternateName merged into one array (duplicate key) + 'Home Cleaners of Baltimore' typo. robots.txt: dropped /buildday, /crew → /work. generate_lead dedupe key now includes per-submission `?t=` token. site-nav focusout only closes on real keyboard Tab-out (relatedTarget present) — touch-safe. Tests added in test_iter88.

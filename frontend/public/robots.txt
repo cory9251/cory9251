@@ -8,10 +8,9 @@ Allow: /
 # blocks them if a broader Disallow ever lands here.
 Allow: /cleaning
 Allow: /deep-cleaning
-Allow: /buildday
 Allow: /digital
 Allow: /vas
-Allow: /crew
+Allow: /work
 
 # Private / authenticated / operational areas — do not index.
 Disallow: /ops/

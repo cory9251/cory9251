@@ -11,7 +11,7 @@
     gtag('config', 'G-196EVDC1K2');
     // Conversion: fire once per submission (guarded so a refresh of this page doesn't double-count).
     (function () {
-      var k = 'hcob_lead_' + location.pathname + location.search;
+      var k = 'hcob_lead_' + location.pathname + location.search; // includes per-submission ?t= token
       try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
       gtag('event', 'generate_lead', { currency: 'USD', value: 0, lead_source: 'junk_removal_quote', form_path: location.pathname });
     })();

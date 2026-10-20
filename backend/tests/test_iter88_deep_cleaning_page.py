@@ -101,3 +101,18 @@ def test_landing_page_served_via_static():
     """Preview environment serves the static file via nginx, so hit it directly."""
     p = pathlib.Path("/app/frontend/public/deep-cleaning/index.html")
     assert p.exists() and p.stat().st_size > 5000
+
+
+def test_quote_card_reads_backend_price_field():
+    # Regression: the quote card once read `q.total` (nonexistent) and rendered "$0".
+    html = PAGE.read_text(encoding="utf-8")
+    assert 'textContent = money(q.price)' in html
+    assert 'money(q.total)' not in html
+    assert 'CFG.deep_min_job || 200' in html
+
+
+def test_deep_clean_floor_holds_when_base_price_is_low(client):
+    from routes.cleaning import compute_price, DEFAULT_CONFIG
+    cfg = {**DEFAULT_CONFIG, "base_price": 100.0}
+    q = compute_price(cfg, service_type="deep", bedrooms=1, full_baths=1, half_baths=0, addons=[], frequency="one_time")
+    assert q["price"] == 200.0

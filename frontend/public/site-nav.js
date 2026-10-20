@@ -32,7 +32,7 @@
   // A click on the label after hover already opened the menu should keep it open, not toggle it shut.
   summary.addEventListener("click", function (e) { if (nav.open && hoverOpened) { e.preventDefault(); hoverOpened = false; } });
   document.addEventListener("click", function (e) { if (nav.open && !nav.contains(e.target)) nav.open = false; });
-  nav.addEventListener("focusout", function (e) { if (!e.relatedTarget || !nav.contains(e.relatedTarget)) nav.open = false; });
+  nav.addEventListener("focusout", function (e) { if (e.relatedTarget && !nav.contains(e.relatedTarget)) nav.open = false; });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && nav.open) { nav.open = false; summary.focus(); return; }
     if (!nav.open || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
