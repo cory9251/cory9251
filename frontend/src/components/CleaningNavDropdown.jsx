@@ -134,6 +134,7 @@ export const CleaningNavDropdown = ({ linkClass, align = "left" }) => {
 
 // Mobile: Services rendered as a non-tappable group heading with its links always visible.
 export const MobileNavMenu = ({ open, onClose, anchors }) => {
+  const path = typeof window !== "undefined" ? window.location.pathname.replace(/\/+$/, "") || "/" : "";
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -171,7 +172,8 @@ export const MobileNavMenu = ({ open, onClose, anchors }) => {
               href={a.href}
               onClick={onClose}
               data-testid={`mobile-nav-${a.href.replace(/[#/]/g, "")}`}
-              className="block py-2.5 text-[15px] font-semibold text-[#1C1A17]/80"
+              aria-current={a.href === path ? "page" : undefined}
+              className={`block py-2.5 text-[15px] font-semibold ${a.href === path ? "text-[#C84B31]" : "text-[#1C1A17]/80"}`}
             >
               {a.label}
             </a>

@@ -103,7 +103,8 @@ export default function ServiceArea() {
 
       {/* ── Hero + ZIP checker ── */}
       <section id="top" data-testid="service-area-hero" className="border-b border-[#182848]/10" style={{ backgroundColor: CREAM }}>
-        <div className="mx-auto max-w-[1200px] px-5 py-14 md:px-10 md:py-24">
+        <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-10 px-5 py-14 md:px-10 md:py-24 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-7">
           <Eyebrow>Service area · Based in Gwynn Oak, MD 21207</Eyebrow>
           <h1 className="font-display mt-4 text-4xl font-black leading-[0.98] tracking-tighter sm:text-5xl lg:text-6xl" style={{ color: NAVY }} data-testid="service-area-h1">
             Where We Work
@@ -115,6 +116,28 @@ export default function ServiceArea() {
           <p className="mt-6 text-[12px] leading-relaxed" style={{ color: SLATE }} data-testid="service-area-trust-strip">
             Based in Gwynn Oak &nbsp;•&nbsp; Serving all of Maryland &nbsp;•&nbsp; Same crews, same prices, wherever you are
           </p>
+          </div>
+          <aside className="hidden lg:col-span-5 lg:block lg:pl-6 lg:pt-10" aria-label="Coverage at a glance" data-testid="service-area-glance">
+            <div className="rounded-sm border bg-white/70 p-6" style={{ borderColor: "rgba(24,40,72,0.15)" }}>
+              <div className="font-mono-label text-[9px] tracking-[0.26em]" style={{ color: ORANGE }}>At a glance</div>
+              <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-6">
+                {[
+                  ["21207", "Home base · Gwynn Oak"],
+                  ["~7 mi", "Core ring around Gwynn Oak"],
+                  [`${groups.reduce((n, g) => n + g.zips.length, 0)}`, "Core ZIP codes"],
+                  ["MD", "Statewide coverage"],
+                ].map(([v, l]) => (
+                  <div key={l}>
+                    <dt className="font-mono-label text-[9px] tracking-[0.22em]" style={{ color: SLATE }}>{l}</dt>
+                    <dd className="font-display mt-1 text-3xl font-black leading-none tracking-tight" style={{ color: NAVY }}>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-6 border-t pt-4 text-[13px] leading-snug" style={{ borderColor: "rgba(24,40,72,0.12)", color: SLATE }}>
+                Baltimore City, Baltimore County and Howard County every day. Everywhere else in Maryland by scheduled booking.
+              </p>
+            </div>
+          </aside>
         </div>
       </section>
 

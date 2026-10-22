@@ -1,0 +1,30 @@
+{
+  "summary": "Frontend-only test of the Service Area feature (iter 92). All requested checks pass. /service-area: 1 h1 'Where We Work', 5 matching h2s, 7 core-area-group cards, 3 tier-rows, 4 service cards with correct hrefs, cta-quote '/#quote', cta-call tel:+14108709347. ZIP checker: '2120' gives the 5-digit error and no result; 21207 gives core (group 'Gwynn Oak & Woodlawn · 21207', quote CTA /?zip=21207#quote); 21401 gives maryland with a CTA; 19104 gives outside with no CTA. The region has aria-live=polite, the input has inputmode=numeric and label[for=sa-zip], letters are stripped as you type, and the final CTA and mobile bar href follow the last serviceable ZIP (back to /#quote after an outside result). /?zip=21207#quote prefills quote-input-address with 21207. Nav: on / at desktop, nav-service-area comes right after the Services dropdown; on /service-area it has aria-current=page. The mobile menu (360px) has a Service Area link. The footer link goes to /service-area on / and /service-area. Static pages /cleaning/, /deep-cleaning/, /fresh-start/, /junk-removal/: site-nav-link-service-area is inside the details dropdown and nap-service-area-link is in the footer. faq-service-area-link (to /service-area) is under 'What areas do you serve?' on cleaning, fresh-start and junk-removal. Responsive at 360x780: scrollWidth is 360 before and after a result, tier rows stack with Tier/Coverage/What you get labels, input and button are 56px tall. SEO: title, canonical and LocalBusiness JSON-LD (name, Gwynn Oak City, Maryland State) are correct; there is no FAQPage and no licensed/bonded/insured text. Admin /ops/service-area: 4 stat tiles, 7 groups, demand and recent tables showing this run's ZIPs, and the CSV export returns 200 text/csv with the correct header. Live edit: adding 'QA Ring' (21701, 21702) showed the toast, 8 cards on /service-area and 21701 as core 'QA Ring · 21701'. Cleanup: removing it and saving brought back 7 groups and 21701 as maryland. I checked the API afterwards: 7 groups, 21 core ZIPs.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SiteHeader mobile menu", "issue": "mobile-nav-service-area has no aria-current='page' on /service-area (the desktop nav-service-area does)", "selector": "[data-testid=mobile-nav-service-area]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/service-area hero (desktop 1280+)", "issues": ["The hero content uses only about the left 640px. The right half of the cream hero is empty, which looks unbalanced. Consider a map or illustration, or a 2-column layout."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "LOW: add aria-current='page' to the mobile Service Area link when the current path is /service-area",
+    "LOW (optional): fill the empty right side of the desktop hero on /service-area"
+  ],
+  "critical_code_review_comments": [
+    "ServiceArea.jsx uses key={g.name} for the core-area cards. If an admin saves two groups with the same name (or two blank names), React will warn about duplicate keys and rendering may break. Use the index as a fallback, or have the backend reject duplicate or blank names.",
+    "AdminServiceArea sends zips:[zipsText] (one raw string) and relies on the backend to split it. That works, but the client-side coreCount counts ZIPs that the backend may drop as invalid, so the '(N ZIPs)' heading can differ until reload.",
+    "The 'Demand outside the core' table labels each ZIP with its historical result. 21701 showed as 'Maryland (non-core)' even while it was temporarily core. This is acceptable, but be aware of it."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "skipped (frontend-only request)", "frontend": "100%"},
+  "test_credentials": "admin@hcobcleaners.com / HcobAdmin2026! (from /app/memory/test_credentials.md) - worked",
+  "seed_data_creation": "Only ZIP check log entries (21207, 21401, 19104, 21701) were created by the checker. The temporary 'QA Ring' group was removed and the config is back to the 7 default groups (21 ZIPs).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The Service Area feature is fully verified in the preview. Admin group inputs use the testids sa-group-{i}-name/-communities/-zips/-remove, and a new group lands at index 7. The static page Services dropdown is a <details>; clicking site-nav-toggle opens it. The toast selector is [data-sonner-toast]."
+}
