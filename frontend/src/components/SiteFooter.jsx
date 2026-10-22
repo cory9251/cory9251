@@ -67,7 +67,7 @@ export const SiteFooter = ({ quoteHref = "#quote" }) => (
 
     <div className="border-t border-[#F5F4F0]/10">
       <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-5 py-5 text-[11px] text-[#F5F4F0]/55 md:px-10">
-        <div>© {new Date().getFullYear()} HCOB Property Services · part of HCOB Network · hcobnetwork.com</div>
+        <div>© {new Date().getFullYear()} HCOB Property Services · Gwynn Oak, MD · hcobnetwork.com</div>
         <div className="flex flex-wrap gap-x-5 gap-y-1">
           <a href="/privacy.html" data-testid="footer-privacy-link" className="hover:text-[#F5F4F0]">Privacy</a>
           <a href="/terms.html" data-testid="footer-terms-link" className="hover:text-[#F5F4F0]">Terms</a>

@@ -1,0 +1,53 @@
+{
+  "summary": "Frontend-only e2e of the restructured homepage (/), new /property-managers page, nav, quote-form select/deep links, mobile sticky-header overlap bug and /ops/homepage live admin edit. Almost every item passes. The mobile overlap bug is FIXED. One spec deviation: 'HCOB Network' text shows on /property-managers (and /) through the shared SiteFooter copyright line. The footer also says 'Open 24 hours · 7 days a week', which is close to the banned '24-hour' claim.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SiteFooter (shared, renders on /property-managers)", "issue": "The spec says /property-managers must contain no 'HCOB Network' text, but the footer copyright reads '© 2026 HCOB Property Services · part of HCOB Network · hcobnetwork.com' (SiteFooter.jsx line 70). The same text is on /.", "selector": "footer", "priority": "MEDIUM"},
+      {"component": "SiteFooter", "issue": "footer-nap-hours shows 'Open 24 hours · 7 days a week' on / and /property-managers. It is not the literal string '24-hour', but it is the same kind of availability claim the spec bans. Main agent / product should confirm.", "selector": "[data-testid=footer-nap-hours]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/ hero stat row", "issues": ["Stat labels (TRADE SERVICES etc.) are 10px text at white/65 opacity on navy with wide letter-spacing. Contrast is weak, especially on desktop."]},
+      {"screen": "/property-managers hero (1440)", "issues": ["The right half of the hero is empty navy space. There is no visual or stat panel, so it looks unbalanced next to the homepage hero."]}
+    ]
+  },
+  "passed_checks": [
+    "/ at 1440x900: exactly 1 h1 'Cleaned Out, Cleaned Up, Done Right.'; hero-quote-cta '#quote' 'Get My Free Quote'; hero-call-cta tel:+14108709347 'Call or Text (410) 870-9347'; trust strip text; stats 13+/1/MD",
+    "core-services-grid top = 787.5px (< 900) at 1440x900",
+    "Six cards in order with correct titles; price badges only on junk-removal (From $125) and deep-cleaning (From $200); link hrefs /junk-removal,/deep-cleaning,/cleaning,/fresh-start x3",
+    "Clicking the card body (mouse click on the title area) navigates to /deep-cleaning/",
+    "core-card-quote-* hrefs /?service=<slug>#quote; clicking carpet-cleaning pre-selects it, URL updates, no reload (window marker kept)",
+    "Grid columns 3/2/1 at 1440/820/360; Tab #11 reaches core-card-link-junk-removal and the card shows an orange focus-within ring",
+    "how-it-works-section directly follows the cards; heading text correct; svg diagram has a <title>",
+    "Why-us heading, 4 cards and tagline correct",
+    "Capability strip: 13 chips in spec order, all hrefs /?service=<slug>#quote, all 48px tall; roofing-windows chip and Ask link pre-select correctly",
+    "quote-service-select: exactly 20 options in spec order; deep link /?service=drywall#quote pre-selects drywall",
+    "Quote submit: POST /api/public/quote-requests 200, quote-form-success shown (lead 'QA Homepage Test', quote_id qr_0866f6b023b5)",
+    "Section order correct; no before-after section (no pairs); service-area CTA goes to /service-area; PM callout heading and link correct",
+    "/ contains none of: Lead-Gen Sites, second job, recycling operation, Three steps, licensed, bonded, insured, same day, 24-hour",
+    "/property-managers: single h1, pm-sub, pm-hero-cta 'Set Up a Property Account' href #quote scrolls to the #quote form (top 72.5 = header bottom); problem/process (3 steps)/multi-trade/comparison (6 rows)/case-study (4 metrics) content correct; no licensed/bonded/insured/same day/24-hour",
+    "Nav: nav-service-area then nav-property-managers; aria-current=page on /property-managers; mobile menu at 360 contains 'For Property Managers'; /cleaning/ static page has site-nav-link-property-managers -> /property-managers",
+    "MOBILE BUG FIXED at 360x780: hero-stat-row scrollIntoView top 73.39 >= header bottom 73; values 13+/1/MD pass elementFromPoint; /#services top 73.39 and /#quote top 72.66 vs header 73 (sub-pixel); scroll-padding-top 73px; scrollWidth 360 on / and /property-managers",
+    "Admin /ops/homepage: 6 card editors, 20 services; live edit (carpet href /service-area, junk price cleared, 'Gutter Cleaning' added in strip) shows on / straight after save (chip + select option, 14 chips/21 options); cleanup restored defaults, verified via GET /api/site/homepage and on / (13 chips, 20 options)"
+  ],
+  "test_report_links": [],
+  "action_items": [
+    "Decide on the 'part of HCOB Network · hcobnetwork.com' footer line (SiteFooter.jsx:70). The spec says /property-managers has no 'HCOB Network' text, so either hide it on that page or reword it.",
+    "Review 'Open 24 hours · 7 days a week' in the footer (footer-nap-hours) against the ban on 24-hour claims",
+    "Delete the test lead 'QA Homepage Test' (phone 4105550000, quote_id qr_0866f6b023b5) from quote requests/leads",
+    "Optional: improve contrast of the hero stat labels; balance the empty right side of the /property-managers hero"
+  ],
+  "critical_code_review_comments": [
+    "jumpToQuote uses history.replaceState, so the URL updates without a popstate/hashchange event. That is fine, but QuoteRequestForm then depends on the custom event, and serviceParam is read only once per render. A Back/Forward between ?service= URLs will not re-sync the select. Minor.",
+    "useHomepageConfig keeps a module-level cache. After an admin save in the same SPA session, other pages already mounted keep the old config until a full reload. Acceptable for public visitors, but the admin preview inside the SPA can go stale.",
+    "AdminHomepage removeService allows deleting the 'Other' entry and entries that core cards reference by slug, with no guard. A core card slug can end up pointing to a service that no longer exists in the select (the deep link then fails to pre-select silently).",
+    "Stretched-link card: the 'See details' span is not focusable and the whole card is a single empty <a> with aria-label. Fine for accessibility, but the description text cannot be selected or copied."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "~97% (1 spec deviation from the shared footer text)"},
+  "seed_data_creation": "Created quote lead 'QA Homepage Test' / 4105550000 (qr_0866f6b023b5) — main agent to remove. Admin homepage config was edited and then restored to defaults (verified).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The homepage config is shared through GET /api/site/homepage (restored to defaults). Card body clicks must use mouse coordinates, because the stretched <a> intercepts Playwright locator clicks on inner elements. /cleaning/ page load does not reach networkidle; use domcontentloaded. Login testids: login-email/login-password/login-submit."
+}

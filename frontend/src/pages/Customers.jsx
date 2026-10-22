@@ -133,7 +133,7 @@ export default function CustomersPage() {
             ].map((s) => (
               <div key={s.l} data-testid={`hero-stat-${s.l.toLowerCase().replace(/\s+/g, "-")}`}>
                 <div className="font-display text-3xl font-black leading-none tracking-tight lg:text-4xl" style={{ color: ORANGE }}>{s.k}</div>
-                <div className="font-mono-label mt-2 text-[10px] tracking-[0.22em] text-white/65">{s.l}</div>
+                <div className="font-mono-label mt-2 text-[10px] tracking-[0.22em] text-white/80">{s.l}</div>
               </div>
             ))}
           </motion.div>

@@ -73,7 +73,8 @@ export default function PropertyManagers() {
 
       {/* ── Hero ── */}
       <section id="top" data-testid="pm-hero" style={{ backgroundColor: NAVY, color: WHITE }}>
-        <motion.div initial="hidden" animate="show" variants={stagger} className="mx-auto max-w-[1400px] px-5 py-16 md:px-10 md:py-24 lg:py-28">
+        <motion.div initial="hidden" animate="show" variants={stagger} className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-5 py-14 md:px-10 md:py-16 lg:grid-cols-12 lg:items-end lg:py-20">
+          <div className="lg:col-span-8">
           <motion.div variants={fadeUp} className="font-mono-label flex items-center gap-2 text-[10px] tracking-[0.26em] text-white/70">
             <Buildings size={14} weight="duotone" style={{ color: ORANGE }} /> For property managers · Baltimore &amp; all of Maryland
           </motion.div>
@@ -90,6 +91,15 @@ export default function PropertyManagers() {
             <a href={PHONE_HREF} data-testid="pm-hero-call" className="inline-flex h-14 items-center justify-center gap-2 rounded-sm border border-white/30 px-6 text-[13px] font-bold text-white hover:bg-white/10">
               <Phone size={16} weight="fill" /> Call or Text {PHONE_DISPLAY}
             </a>
+          </motion.div>
+          </div>
+          <motion.div variants={fadeUp} className="grid grid-cols-3 gap-6 border-t border-white/15 pt-8 lg:col-span-4 lg:grid-cols-1 lg:gap-7 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0" data-testid="pm-stat-row">
+            {[["1", "Point of contact per portfolio"], ["13+", "Trades on call"], ["MD", "Statewide coverage"]].map(([k, l]) => (
+              <div key={l}>
+                <div className="font-display text-3xl font-black leading-none tracking-tight lg:text-4xl" style={{ color: ORANGE }}>{k}</div>
+                <div className="font-mono-label mt-2 text-[10px] tracking-[0.22em] text-white/80">{l}</div>
+              </div>
+            ))}
           </motion.div>
         </motion.div>
       </section>
