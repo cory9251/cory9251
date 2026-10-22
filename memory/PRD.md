@@ -2567,3 +2567,9 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - Removed HERO_IMG (Unsplash villa) + overlay caption. TEAM_IMG elsewhere untouched.
 - Sticky header overlap: Customers.jsx measures header height → `--site-header-h`; index.css `html{scroll-padding-top}` + `section[id]{scroll-margin-top}`. Verified #quote lands exactly at header bottom (73px).
 - Caveat: homepage is client-rendered React, so diagram text is in the rendered DOM (indexed by Google) but not in the raw static HTML.
+
+## 2026-06 — Homepage SSG pre-render (no-JS crawlability)
+- `yarn build` = `craco build && node scripts/prerender.js`. Script bundles `scripts/ssr-entry.jsx` with esbuild (alias @→src, css empty, images dataurl) and `renderToString`s the Customers page inside `StaticRouter` (from `react-router` v7), injecting ~81 KB of markup into `build/index.html` `<div id="root" data-prerendered="/">`, plus a sync guard script that clears the markup when pathname != "/" (index.html is the SPA fallback) and a `<noscript>` style undoing framer-motion's initial opacity:0. NON-FATAL: failures log and exit 0.
+- index.js keeps `createRoot` (replaces markup; no hydration-mismatch risk). Verified with production build served on :3000: JS-off shows full hero/diagram/stats text (1123 words, h1 opacity 1), JS-on mounts normally, guard clears on /index.html, static funnels unaffected.
+- /cleaning, /deep-cleaning, /fresh-start, /junk-removal were already static HTML. /service-area does NOT exist (user listed it) — flagged, not created.
+- Admin-editable content: visitors always get live API data; raw-HTML snapshot refreshes on deploy (Deploy button; no API to trigger).
