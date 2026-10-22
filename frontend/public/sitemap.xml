@@ -39,6 +39,11 @@
   <!-- Community / events -->
   <!-- (Build Day removed) -->
 
+  <url>
+    <loc>https://hcobnetwork.com/service-area</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
   <!-- Recruiting / onboarding -->
   <url>
     <loc>https://hcobnetwork.com/work</loc>

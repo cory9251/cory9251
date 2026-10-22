@@ -1,17 +1,16 @@
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import { useSeo } from "@/lib/useSeo";
 import { HowItWorksDiagram } from "@/components/HowItWorksDiagram";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import QuoteRequestForm from "@/components/QuoteRequestForm";
-import { CleaningNavDropdown, MobileNavMenu } from "@/components/CleaningNavDropdown";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 import { MobileActionBar } from "@/components/MobileActionBar";
 import { BeforeAfterSlideshow, useFreshStartPairs } from "@/components/BeforeAfterSlideshow";
 import { unsplashSet } from "@/lib/img";
 import {
   Phone,
-  List,
-  X,
   ArrowRight,
   ArrowUpRight,
   PaperPlaneTilt,
@@ -143,18 +142,7 @@ const stagger = {
 
 // ── Page ───────────────────────────────────────────────────────────────────
 export default function CustomersPage() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const pairs = useFreshStartPairs();
-  const headerRef = useRef(null);
-  useEffect(() => {
-    const el = headerRef.current;
-    if (!el) return;
-    const apply = () => document.documentElement.style.setProperty("--site-header-h", `${el.offsetHeight}px`);
-    apply();
-    const ro = new ResizeObserver(apply);
-    ro.observe(el);
-    return () => { ro.disconnect(); document.documentElement.style.removeProperty("--site-header-h"); };
-  }, []);
 
   const hasPairs = !!(pairs && pairs.length);
   const navAnchors = NAV_ANCHORS.filter((a) => !a.needsPairs || hasPairs);
@@ -170,85 +158,7 @@ export default function CustomersPage() {
       className="min-h-screen bg-[#F5F4F0] text-[#1C1A17] antialiased"
       style={{ backgroundColor: BONE, color: CHAR }}
     >
-      {/* ── Header ────────────────────────────────────────────────────── */}
-      <header ref={headerRef} className="sticky top-0 z-40 border-b border-[#1C1A17]/12 bg-[#F5F4F0]/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-5 py-4 md:px-10">
-          <a
-            href="/"
-            data-testid="customers-brand-lockup"
-            className="group flex items-center gap-2 sm:gap-3"
-          >
-            <div
-              className="grid h-9 w-9 place-items-center rounded-sm text-[#F5F4F0]"
-              style={{ backgroundColor: FOREST }}
-            >
-              <span className="font-display text-[15px] font-black leading-none">
-                H
-              </span>
-            </div>
-            <div className="leading-none">
-              <div className="font-display whitespace-nowrap text-[14px] font-black tracking-tight sm:text-[18px]">
-                HCOB Property Services
-              </div>
-              <div className="font-mono-label mt-1 text-[9px] tracking-[0.24em] text-[#1C1A17]/60">
-                Baltimore · Maryland
-              </div>
-            </div>
-          </a>
-
-          <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
-            <CleaningNavDropdown linkClass="text-[13px] font-semibold text-[#1C1A17]/70 hover:text-[#1C1A17]" />
-            {navAnchors.map((a) => (
-              <a
-                key={a.href}
-                href={a.href}
-                data-testid={`nav-${a.href.replace(/[#/]/g, "")}`}
-                className={
-                  a.primary
-                    ? "rounded-sm border border-[#1C1A17] px-3.5 py-2 text-[13px] font-bold text-[#1C1A17] transition-colors hover:bg-[#1C1A17] hover:text-[#F5F4F0]"
-                    : "text-[13px] font-semibold text-[#1C1A17]/70 hover:text-[#1C1A17]"
-                }
-              >
-                {a.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              data-testid="mobile-nav-toggle"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-nav"
-              onClick={() => setMenuOpen((v) => !v)}
-              className="grid h-10 w-10 place-items-center rounded-sm border border-[#1C1A17]/20 text-[#1C1A17] md:hidden"
-            >
-              {menuOpen ? <X size={18} weight="bold" /> : <List size={18} weight="bold" />}
-            </button>
-            <a
-              data-testid="header-phone-cta"
-              href={PHONE_HREF}
-              className="hidden sm:inline-flex items-center gap-2 rounded-sm px-4 py-2.5 text-[13px] font-bold text-[#F5F4F0] transition-transform hover:scale-[1.02]"
-              style={{ backgroundColor: TERRA }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = TERRA_DARK)}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = TERRA)}
-            >
-              <Phone size={14} weight="fill" /> {PHONE_DISPLAY}
-            </a>
-            <a
-              data-testid="header-phone-cta-mobile"
-              href={PHONE_HREF}
-              aria-label={`Call ${PHONE_DISPLAY}`}
-              className="grid h-10 w-10 place-items-center rounded-sm text-[#F5F4F0] sm:hidden"
-              style={{ backgroundColor: TERRA }}
-            >
-              <Phone size={16} weight="fill" />
-            </a>
-          </div>
-        </div>
-        <MobileNavMenu open={menuOpen} onClose={() => setMenuOpen(false)} anchors={navAnchors} />
-      </header>
+      <SiteHeader anchors={navAnchors} />
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}
       <section id="top" data-testid="customers-hero" className="border-b border-[#1C1A17]/12">
@@ -983,138 +893,7 @@ export default function CustomersPage() {
       </section>
 
       {/* ── Footer ────────────────────────────────────────────────────── */}
-      <footer style={{ backgroundColor: CHAR, color: BONE }}>
-        <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-5 py-14 md:grid-cols-12 md:px-10">
-          <div className="md:col-span-5">
-            <div className="flex items-center gap-3">
-              <div
-                className="grid h-9 w-9 place-items-center rounded-sm"
-                style={{ backgroundColor: TERRA }}
-              >
-                <span className="font-display text-[15px] font-black leading-none text-[#F5F4F0]">
-                  H
-                </span>
-              </div>
-              <div className="font-display text-lg font-black tracking-tight">
-                HCOB Property Services
-              </div>
-            </div>
-            <p className="mt-4 max-w-sm text-[13px] leading-relaxed text-[#F5F4F0]/65">
-              A project management company connecting customers with trusted
-              service professionals across Baltimore and all of Maryland.
-            </p>
-            <p
-              className="mt-5 font-display text-[13px] font-bold italic"
-              style={{ color: TERRA }}
-            >
-              By the Community. For the Community.
-            </p>
-          </div>
-
-          <div className="md:col-span-3">
-            <div className="font-mono-label mb-4 text-[10px] tracking-[0.28em] text-[#F5F4F0]/50">
-              Contact
-            </div>
-            <a
-              href={PHONE_HREF}
-              className="block font-display text-2xl font-black hover:opacity-75"
-              style={{ color: BONE }}
-              data-testid="footer-nap-phone"
-            >
-              {PHONE_DISPLAY}
-            </a>
-            <address className="mt-3 space-y-1 not-italic text-[12px] text-[#F5F4F0]/60" data-testid="footer-nap">
-              <div className="font-bold text-[#F5F4F0]/80">HCOB Property Services</div>
-              <div data-testid="footer-nap-hours">Open 24 hours · 7 days a week</div>
-              <div data-testid="footer-nap-area">Baltimore, MD · Serving all of Maryland</div>
-              <a
-                href="https://hcobnetwork.com"
-                className="inline-flex min-h-[32px] items-center font-bold text-[#F5F4F0]/80 hover:text-[#F5F4F0]"
-                data-testid="footer-nap-website"
-              >
-                hcobnetwork.com
-              </a>
-            </address>
-            <a
-              href="#quote"
-              className="mt-5 inline-flex items-center gap-1 text-[13px] font-bold hover:opacity-75"
-              style={{ color: TERRA }}
-            >
-              Request a quote <ArrowRight size={14} />
-            </a>
-          </div>
-
-          <div className="md:col-span-4">
-            <div className="font-mono-label mb-4 text-[10px] tracking-[0.28em] text-[#F5F4F0]/50">
-              Also on the network
-            </div>
-            <div className="flex flex-col gap-3 text-[13px]">
-              <a
-                data-testid="footer-contractors-link"
-                href="/work"
-                className="group inline-flex items-center gap-2 text-[#F5F4F0]/85 hover:text-[#F5F4F0]"
-              >
-                <span
-                  className="inline-block h-[6px] w-4"
-                  style={{ backgroundColor: TERRA }}
-                />
-                For contractors — join the crew
-                <ArrowUpRight
-                  size={12}
-                  weight="bold"
-                  className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </a>
-              <a
-                href="/vas"
-                className="group inline-flex items-center gap-2 text-[#F5F4F0]/85 hover:text-[#F5F4F0]"
-              >
-                <span
-                  className="inline-block h-[6px] w-4"
-                  style={{ backgroundColor: TERRA }}
-                />
-                Refer leads · earn commissions
-                <ArrowUpRight
-                  size={12}
-                  weight="bold"
-                  className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div className="border-t border-[#F5F4F0]/10">
-          <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-5 py-5 text-[11px] text-[#F5F4F0]/55 md:px-10">
-            <div>
-              © {new Date().getFullYear()} HCOB Property Services · part of HCOB Network · hcobnetwork.com
-            </div>
-            <div className="flex flex-wrap gap-x-5 gap-y-1">
-              <a
-                href="/privacy.html"
-                data-testid="footer-privacy-link"
-                className="hover:text-[#F5F4F0]"
-              >
-                Privacy
-              </a>
-              <a
-                href="/terms.html"
-                data-testid="footer-terms-link"
-                className="hover:text-[#F5F4F0]"
-              >
-                Terms
-              </a>
-              <a
-                href="/sms-terms.html"
-                data-testid="footer-sms-terms-link"
-                className="hover:text-[#F5F4F0]"
-              >
-                SMS Terms
-              </a>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
       <MobileActionBar
         primaryLabel="Get a Free Quote"
         primaryHref="#quote"

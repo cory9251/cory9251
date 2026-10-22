@@ -38,13 +38,14 @@ const PHONE_DISPLAY = "(410) 870-9347";
 
 export default function QuoteRequestForm() {
   const apiBase = BACKEND_URL;
+  const zipParam = typeof window !== "undefined" ? (new URLSearchParams(window.location.search).get("zip") || "").replace(/\D/g, "").slice(0, 5) : "";
   const [f, setF] = useState({
     name: "",
     phone: "",
     email: "",
     services: [], // multi-select
     timeline: "",
-    address: "",
+    address: zipParam, // carried over from the Service Area ZIP checker
     message: "",
     website: "", // honeypot
   });

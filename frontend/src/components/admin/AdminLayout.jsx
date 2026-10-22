@@ -34,6 +34,7 @@ import {
   Coins,
   UserPlus,
   ShieldCheck,
+  MapPin,
 } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
@@ -85,6 +86,7 @@ const groups = [
       { to: "/ops/cleaning-funnel", label: "Cleaning Funnel", icon: Sparkle, end: false },
       { to: "/ops/fresh-start", label: "Fresh Start", icon: Sparkle, end: false },
       { to: "/ops/junk-removal", label: "Junk Removal", icon: Sparkle, end: false },
+      { to: "/ops/service-area", label: "Service Area", icon: MapPin, end: false },
       { to: "/ops/reports", label: "Reports", icon: ChartBar, end: false },
     ],
   },

@@ -1401,6 +1401,8 @@ from routes.fresh_start_case_studies import router as fresh_start_cs_router  # n
 api.include_router(fresh_start_cs_router)
 from routes.junk_removal import router as junk_removal_router  # noqa: E402
 api.include_router(junk_removal_router)
+from routes.service_area import router as service_area_router  # noqa: E402
+api.include_router(service_area_router)
 from routes.crm_ai_replies import router as crm_ai_replies_router  # noqa: E402
 api.include_router(crm_ai_replies_router)
 api.include_router(vp_applications_router)
