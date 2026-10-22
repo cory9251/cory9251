@@ -2561,3 +2561,9 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - RCA (deployer debug, prod logs): both endpoints returned 200 but took many seconds — N+1 Mongo round-trips (threads: 1+299×3 queries; blast preview: 1+378 queries) × remote managed-DB RTT. No 5xx, no pod issues. Preview was fast only because Mongo is local.
 - Fix: `routes/messages.py` `_unread_counts_bulk` + `_serialize_threads_bulk` (3 queries total; also used by /messages/unread-count). `auth_deps._worker_rating_stats_bulk` single aggregation used in `routes/admin._filter_workers` (feeds /admin/workers + blast preview/send). New indexes in startup.py: gig_acceptances.worker_id, thread_reads(user_id,thread_id), messages(thread_id,created_at). Output verified byte-identical to old implementation on 177 threads / 894 workers.
 - Pre-existing failing tests unrelated (iter16 rating seeds blocked by approval gating, iter65/66/67 chat tokens 410, admin_settings Resend) — reproduce on baseline.
+
+## 2026-06 — Homepage: stock villa photo → inline "How it works" SVG diagram
+- `src/components/HowItWorksDiagram.jsx` (inline SVG, viewBox 800x822, <title>/<desc>, role=img, no aria-hidden; recreated from the user's PNG preview because the .svg file was not attached). Rendered in the hero right column (`data-testid=how-it-works-section`) on cream #FDF3EA with eyebrow HOW IT WORKS + H2 "You don't hire four contractors. You hire one outcome." + kept "01" numeral. 48px vertical padding on mobile, max-width 720px, no h-scroll at 360.
+- Removed HERO_IMG (Unsplash villa) + overlay caption. TEAM_IMG elsewhere untouched.
+- Sticky header overlap: Customers.jsx measures header height → `--site-header-h`; index.css `html{scroll-padding-top}` + `section[id]{scroll-margin-top}`. Verified #quote lands exactly at header bottom (73px).
+- Caveat: homepage is client-rendered React, so diagram text is in the rendered DOM (indexed by Google) but not in the raw static HTML.

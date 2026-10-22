@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useSeo } from "@/lib/useSeo";
+import { HowItWorksDiagram } from "@/components/HowItWorksDiagram";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import QuoteRequestForm from "@/components/QuoteRequestForm";
@@ -123,8 +124,6 @@ const COMPARISON_ROWS = [
 ];
 
 // Image URLs from design_guidelines.json
-const HERO_IMG =
-  "https://images.unsplash.com/photo-1613490493576-7fde63acd811?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MTJ8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBob21lJTIwcmVub3ZhdGlvbiUyMGNvbnN0cnVjdGlvbnxlbnwwfHx8fDE3ODM5OTk5NTJ8MA&ixlib=rb-4.1.0&q=85";
 const TEAM_IMG =
   "https://images.unsplash.com/photo-1694521787193-9293daeddbaa?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDF8MHwxfHNlYXJjaHwzfHxjb250cmFjdG9yJTIwdGVhbSUyMHdvcmtpbmd8ZW58MHx8fHwxNzgzOTk5OTUyfDA&ixlib=rb-4.1.0&q=85";
 
@@ -146,6 +145,17 @@ const stagger = {
 export default function CustomersPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pairs = useFreshStartPairs();
+  const headerRef = useRef(null);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const apply = () => document.documentElement.style.setProperty("--site-header-h", `${el.offsetHeight}px`);
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => { ro.disconnect(); document.documentElement.style.removeProperty("--site-header-h"); };
+  }, []);
+
   const hasPairs = !!(pairs && pairs.length);
   const navAnchors = NAV_ANCHORS.filter((a) => !a.needsPairs || hasPairs);
   useSeo({
@@ -161,7 +171,7 @@ export default function CustomersPage() {
       style={{ backgroundColor: BONE, color: CHAR }}
     >
       {/* ── Header ────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-40 border-b border-[#1C1A17]/12 bg-[#F5F4F0]/85 backdrop-blur-xl">
+      <header ref={headerRef} className="sticky top-0 z-40 border-b border-[#1C1A17]/12 bg-[#F5F4F0]/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-5 py-4 md:px-10">
           <a
             href="/"
@@ -346,36 +356,24 @@ export default function CustomersPage() {
             </motion.div>
           </motion.div>
 
-          {/* Right: Image */}
-          <div className="relative min-h-[320px] lg:col-span-5 lg:min-h-0">
-            <img
-              {...unsplashSet(HERO_IMG)}
-              sizes="(min-width: 1024px) 40vw, 100vw"
-              alt="Modern construction site — HCOB Property Services manages multi-trade property projects across Maryland"
-              className="absolute inset-0 h-full w-full object-cover"
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-            />
-            {/* Editorial overlay label */}
-            <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between gap-4">
-              <div
-                className="max-w-[240px] rounded-sm px-4 py-3 text-[11px] leading-snug text-[#1C1A17] shadow-lg"
-                style={{ backgroundColor: BONE }}
-              >
-                <div className="font-mono-label text-[9px] tracking-[0.28em] text-[#1C1A17]/60">
-                  Multi-trade · sequenced
-                </div>
-                <div className="mt-1 font-display text-[13px] font-bold">
-                  Roof, windows, carpet, admin — one crew of crews.
-                </div>
-              </div>
-              <div
-                className="font-display text-4xl font-black leading-none text-[#F5F4F0] drop-shadow-lg sm:text-5xl"
-                aria-hidden
-              >
-                01
-              </div>
+          {/* Right: How it works diagram (replaces the stock hero photo) */}
+          <div
+            className="relative lg:col-span-5 px-5 py-12 md:px-10 md:py-16 lg:py-20"
+            style={{ backgroundColor: "#FDF3EA", color: "#182848" }}
+            data-testid="how-it-works-section"
+          >
+            <div
+              className="font-display absolute right-5 top-6 text-4xl font-black leading-none text-[#182848]/15 sm:text-5xl md:right-10"
+              aria-hidden
+            >
+              01
+            </div>
+            <div className="font-mono-label text-[10px] tracking-[0.26em] text-[#EE7623]">How it works</div>
+            <h2 className="font-display mt-3 max-w-[520px] text-2xl font-black leading-[1.05] tracking-tight sm:text-3xl" data-testid="how-it-works-heading">
+              You don't hire four contractors. You hire one outcome.
+            </h2>
+            <div className="mt-8">
+              <HowItWorksDiagram />
             </div>
           </div>
         </div>
