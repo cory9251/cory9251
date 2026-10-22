@@ -9,6 +9,7 @@ import VAsLanding from "@/pages/VAsLanding";
 import DigitalServices from "@/pages/DigitalServices";
 import NotFound from "@/pages/NotFound";
 import ServiceArea from "@/pages/ServiceArea";
+import PropertyManagers from "@/pages/PropertyManagers";
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
 import Login from "@/pages/Login";
@@ -36,6 +37,7 @@ import AdminCleaningFunnel from "@/pages/admin/AdminCleaningFunnel";
 import AdminFreshStart from "@/pages/admin/AdminFreshStart";
 import AdminJunkRemoval from "@/pages/admin/AdminJunkRemoval";
 import AdminServiceArea from "@/pages/admin/AdminServiceArea";
+import AdminHomepage from "@/pages/admin/AdminHomepage";
 import AdminVAOverview from "@/pages/admin/AdminVAOverview";
 import AdminVAAnalytics from "@/pages/admin/AdminVAAnalytics";
 import AdminVAPipeline from "@/pages/admin/AdminVAPipeline";
@@ -134,6 +136,7 @@ function RouterShell() {
       <Route path="/vas" element={<VAsLanding />} />
       <Route path="/digital" element={<DigitalServices />} />
       <Route path="/service-area" element={<ServiceArea />} />
+      <Route path="/property-managers" element={<PropertyManagers />} />
       <Route path="/earn" element={<VAsLanding />} />
       <Route path="/work-with-us" element={<VAsLanding />} />
       <Route path="/virtual-professionals" element={<VAsLanding />} />
@@ -176,6 +179,7 @@ function RouterShell() {
         <Route path="fresh-start" element={<AdminFreshStart />} />
         <Route path="junk-removal" element={<AdminJunkRemoval />} />
         <Route path="service-area" element={<AdminServiceArea />} />
+        <Route path="homepage" element={<AdminHomepage />} />
         <Route path="reports" element={<AdminReports />} />
         <Route path="email-blast" element={<AdminEmailBlast />} />
         <Route path="sms-consent" element={<AdminSMSConsent />} />

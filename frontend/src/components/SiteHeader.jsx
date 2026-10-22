@@ -9,7 +9,10 @@ const TERRA_DARK = "#A03A24";
 export const PHONE_DISPLAY = "(410) 870-9347";
 export const PHONE_HREF = "tel:+14108709347";
 
-const TOP_LINKS = [{ href: "/service-area", label: "Service Area", testid: "nav-service-area" }];
+const TOP_LINKS = [
+  { href: "/service-area", label: "Service Area", testid: "nav-service-area" },
+  { href: "/property-managers", label: "For Property Managers", testid: "nav-property-managers" },
+];
 
 // Full site header (brand, Services dropdown, Service Area, page anchors, call). Shared by / and /service-area.
 export const SiteHeader = ({ anchors = [], brandTestId = "customers-brand-lockup" }) => {

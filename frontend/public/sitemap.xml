@@ -44,6 +44,11 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://hcobnetwork.com/property-managers</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
   <!-- Recruiting / onboarding -->
   <url>
     <loc>https://hcobnetwork.com/work</loc>

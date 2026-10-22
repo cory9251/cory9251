@@ -1,907 +1,367 @@
 import React from "react";
 import { useSeo } from "@/lib/useSeo";
-import { HowItWorksDiagram } from "@/components/HowItWorksDiagram";
-import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import QuoteRequestForm from "@/components/QuoteRequestForm";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
-import { MobileActionBar } from "@/components/MobileActionBar";
-import { BeforeAfterSlideshow, useFreshStartPairs } from "@/components/BeforeAfterSlideshow";
-import { unsplashSet } from "@/lib/img";
 import {
-  Phone,
   ArrowRight,
-  ArrowUpRight,
+  Phone,
   PaperPlaneTilt,
-  CheckCircle,
-  XCircle,
-  Broom,
-  Buildings,
-  ArrowsClockwise,
-  Trash,
-  Stack,
-  Drop,
-  Couch,
-  Tree,
-  Wrench,
-  PaintBrushHousehold,
-  HardHat,
-  Sparkle,
-  Laptop,
-  House,
   ShieldCheck,
+  UsersThree,
+  Headset,
+  Tag,
+  Wrench,
+  Truck,
+  Sparkle,
+  Broom,
+  Couch,
+  House,
+  Stack,
+  MapPin,
+  Buildings,
 } from "@phosphor-icons/react";
+import QuoteRequestForm from "@/components/QuoteRequestForm";
+import { BeforeAfterSlideshow, useFreshStartPairs } from "@/components/BeforeAfterSlideshow";
+import { MobileActionBar } from "@/components/MobileActionBar";
+import { HowItWorksDiagram } from "@/components/HowItWorksDiagram";
+import { SiteHeader, PHONE_DISPLAY, PHONE_HREF } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { useHomepageConfig, quoteHrefForService, jumpToQuote } from "@/config/homepage";
 
-const PHONE_DISPLAY = "(410) 870-9347";
-const PHONE_HREF = "tel:+14108709347";
+// ── Brand palette ──────────────────────────────────────────────────────────
+const NAVY = "#182848";
+const ORANGE = "#EE7623";
+const ORANGE_DARK = "#D4651C";
+const SLATE = "#4A5A72";
+const CREAM = "#FDF3EA";
+const WHITE = "#FFFFFF";
+const LINE = "rgba(24,40,72,0.14)";
+
 const NAV_ANCHORS = [
+  { href: "#services", label: "What we do" },
   { href: "#how-it-works", label: "How it works" },
-  { href: "#services", label: "All 13+ Services" },
   { href: "#before-after", label: "Before & After", needsPairs: true },
   { href: "#quote", label: "Get a Quote", primary: true },
 ];
 
-// ── Palette ────────────────────────────────────────────────────────────────
-// Warm bone background · charcoal text · deep forest primary · terracotta accent
-const BONE = "#F5F4F0";
-const CHAR = "#1C1A17";
-const FOREST = "#1B2A22";
-const TERRA = "#C84B31";
-const TERRA_DARK = "#A03A24";
-
-// ── Data ───────────────────────────────────────────────────────────────────
-const SERVICES = [
-  { icon: Broom, label: "Residential Cleaning", href: "/cleaning" },
-  { icon: Buildings, label: "Commercial Cleaning" },
-  { icon: ArrowsClockwise, label: "Move-Out & Turnover Cleaning", href: "/deep-cleaning" },
-  { icon: Trash, label: "Junk Removal", href: "/junk-removal" },
-  { icon: Stack, label: "Estate Cleanouts", href: "/fresh-start" },
-  { icon: Drop, label: "Pressure Washing" },
-  { icon: Couch, label: "Carpet Cleaning" },
-  { icon: Tree, label: "Landscaping" },
-  { icon: Wrench, label: "Handyman Services" },
-  { icon: PaintBrushHousehold, label: "Painting" },
-  { icon: HardHat, label: "Property Maintenance" },
-  { icon: House, label: "Roofing & Windows" },
-  { icon: Sparkle, label: "Specialty Property Services" },
-  { icon: Laptop, label: "Virtual & Admin Services" },
-];
-
-const STEPS = [
-  {
-    n: "01",
-    title: "Tell Us the Project",
-    body:
-      "One conversation covers everything — whether it's a single deep clean or a full multi-trade renovation. We scope it, price it, and hand you one clear quote.",
-  },
-  {
-    n: "02",
-    title: "We Dispatch Vetted Pros",
-    body:
-      "Every professional in our network is vetted and managed by our operations team. Crews clock in with GPS verification, work from a custom checklist built for your exact job, and answer to us — not to chance.",
-  },
-  {
-    n: "03",
-    title: "One Team Manages It Start to Finish",
-    body:
-      "We sequence the trades, coordinate the schedules, handle the crews, and keep you updated through one point of contact. You review the finished work. That's your whole job.",
-  },
-];
-
-const COMPARISON_ROWS = [
-  {
-    dim: "Professionals",
-    hcob: "Vetted, managed local crews",
-    leadGen: "Anyone who paid for a listing",
-  },
-  {
-    dim: "Coordination",
-    hcob: "One point of contact for the entire project",
-    leadGen: "You chase 4 different strangers",
-  },
-  {
-    dim: "Project Management",
-    hcob: "Multi-trade projects sequenced and coordinated for you",
-    leadGen: "One trade at a time — you are the project manager",
-  },
-  {
-    dim: "Accountability",
-    hcob: "GPS-verified clock-in and platform-tracked work",
-    leadGen: "Hope they show up",
-  },
-  {
-    dim: "Billing",
-    hcob: "One quote, one invoice, one accountable team",
-    leadGen: "4 quotes, 4 contracts, 4 chances for surprises",
-  },
-  {
-    dim: "Problem Resolution",
-    hcob: "Problems fixed by us — accountability is built in",
-    leadGen: "Disputes are between you and the contractor",
-  },
-];
-
-// Image URLs from design_guidelines.json
-const TEAM_IMG =
-  "https://images.unsplash.com/photo-1694521787193-9293daeddbaa?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDF8MHwxfHNlYXJjaHwzfHxjb250cmFjdG9yJTIwdGVhbSUyMHdvcmtpbmd8ZW58MHx8fHwxNzgzOTk5OTUyfDA&ixlib=rb-4.1.0&q=85";
-
-// ── Motion helpers ─────────────────────────────────────────────────────────
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
-  },
+const CARD_ICONS = {
+  "junk-removal": Truck,
+  "deep-cleaning": Sparkle,
+  "move-out-cleaning": Broom,
+  "carpet-cleaning": Couch,
+  "whole-house-cleanout": House,
+  declutter: Stack,
 };
-const stagger = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
-};
+
+const WHY_US = [
+  { Icon: UsersThree, title: "Vetted, Managed Crews", body: "Every crew in our network is screened and works under our operations team. Not whoever answered the phone." },
+  { Icon: Headset, title: "One Point of Contact", body: "One call, one quote, one invoice — even when a job needs four different trades. You never chase anybody." },
+  { Icon: Tag, title: "Real Prices, Published", body: "Our rates are on this site. No booking a visit just to find out what something costs." },
+  { Icon: Wrench, title: "We Can Fix What's Underneath", body: "Clearing a space usually reveals the next job — carpet that should go, walls that need paint, a floor that needs repair. Most cleaning and hauling companies hand you a list of other people to call. We just handle it." },
+];
+
+const fadeUp = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } } };
+const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } } };
+
+const Eyebrow = ({ children, light }) => (
+  <div className="font-mono-label text-[10px] tracking-[0.28em]" style={{ color: light ? "rgba(255,255,255,0.7)" : ORANGE }}>{children}</div>
+);
+const H2 = ({ children, testid, light }) => (
+  <h2 className="font-display mt-4 font-black leading-[1.02] tracking-tighter" style={{ color: light ? WHITE : NAVY, fontSize: "clamp(30px, 4vw, 52px)" }} data-testid={testid}>{children}</h2>
+);
 
 // ── Page ───────────────────────────────────────────────────────────────────
 export default function CustomersPage() {
   const pairs = useFreshStartPairs();
+  const { services, core_services: coreServices } = useHomepageConfig();
+  const strip = services.filter((s) => s.strip);
 
   const hasPairs = !!(pairs && pairs.length);
   const navAnchors = NAV_ANCHORS.filter((a) => !a.needsPairs || hasPairs);
   useSeo({
-    title: "HCOB Property Services | One Call, Every Trade — Baltimore & Maryland",
-    description: "One call, every trade. HCOB Property Services manages your entire project — cleaning, junk removal, painting, roofing & more — with vetted local pros in Maryland.",
+    title: "Junk Removal, Deep Cleaning & Cleanouts in Baltimore | HCOB Property Services",
+    description: "Junk removal, deep cleaning, carpet care and whole-home cleanouts across Baltimore and all of Maryland — vetted local crews, one point of contact, real published prices.",
     path: "/",
   });
 
   return (
-    <div
-      data-testid="customers-page"
-      className="min-h-screen bg-[#F5F4F0] text-[#1C1A17] antialiased"
-      style={{ backgroundColor: BONE, color: CHAR }}
-    >
+    <div data-testid="customers-page" className="min-h-screen antialiased" style={{ backgroundColor: WHITE, color: NAVY }}>
       <SiteHeader anchors={navAnchors} />
 
-      {/* ── Hero ──────────────────────────────────────────────────────── */}
-      <section id="top" data-testid="customers-hero" className="border-b border-[#1C1A17]/12">
-        <div className="mx-auto grid max-w-[1400px] grid-cols-1 lg:grid-cols-12">
-          {/* Left: Forest panel */}
-          <motion.div
-            initial="hidden"
-            animate="show"
-            variants={stagger}
-            className="lg:col-span-7 px-5 py-16 md:px-10 md:py-20 lg:py-28"
-            style={{ backgroundColor: FOREST, color: BONE }}
-          >
-            <motion.div
-              variants={fadeUp}
-              className="font-mono-label flex items-center gap-2 text-[10px] tracking-[0.26em] text-[#F5F4F0]/70"
-            >
-              <span
-                className="inline-block h-1.5 w-6"
-                style={{ backgroundColor: TERRA }}
-              />
+      {/* ── 1. Hero ──────────────────────────────────────────────────── */}
+      <section id="top" data-testid="customers-hero" style={{ backgroundColor: NAVY, color: WHITE }}>
+        <motion.div initial="hidden" animate="show" variants={stagger} className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-5 py-14 md:px-10 md:py-16 lg:grid-cols-12 lg:items-end lg:py-20">
+          <div className="lg:col-span-8">
+            <motion.div variants={fadeUp} className="font-mono-label flex items-center gap-2 text-[10px] tracking-[0.26em] text-white/70">
+              <span className="inline-block h-1.5 w-6" style={{ backgroundColor: ORANGE }} />
               Baltimore, MD · Serving all of Maryland
             </motion.div>
-
-            <motion.h1
-              data-testid="customers-hero-title"
-              variants={fadeUp}
-              className="font-display mt-8 text-5xl font-black leading-[0.94] tracking-tighter sm:text-6xl lg:text-[76px]"
-            >
-              One&nbsp;call.
-              <br />
-              Every&nbsp;trade.
-              <br />
-              <span style={{ color: TERRA }}>Fully&nbsp;managed.</span>
+            <motion.h1 data-testid="customers-hero-title" variants={fadeUp} className="font-display mt-7 text-4xl font-black leading-[0.96] tracking-tighter sm:text-5xl lg:text-[64px]">
+              Cleaned Out, Cleaned Up,
+              <br className="hidden sm:block" />{" "}
+              <span style={{ color: ORANGE }}>Done Right.</span>
             </motion.h1>
-
-            <motion.p
-              variants={fadeUp}
-              className="mt-7 max-w-[560px] text-[15px] leading-[1.65] text-[#F5F4F0]/80 md:text-base"
-            >
-              HCOB Property Services connects you with{" "}
-              <span className="text-[#F5F4F0]">vetted local professionals</span>{" "}
-              across 13+ services — cleaning, junk removal, painting, landscaping,
-              handyman work and more — all coordinated by one project management
-              team. You get one point of contact, one plan, and a finished project.
-              No chasing. No guesswork.
+            <motion.p variants={fadeUp} className="mt-6 max-w-[620px] text-[15px] leading-[1.65] text-white/80 md:text-base" data-testid="hero-subheadline">
+              Junk removal, deep cleaning, carpet care and whole-home cleanouts across Baltimore and all of Maryland — handled by vetted local crews under one point of contact. Real prices, no walkthrough required.
             </motion.p>
-
-            <motion.div
-              variants={fadeUp}
-              className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center"
-            >
+            <motion.div variants={fadeUp} className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
                 data-testid="hero-quote-cta"
                 href="#quote"
-                className="group inline-flex h-14 items-center justify-center gap-2 rounded-sm px-7 text-[14px] font-bold text-[#F5F4F0] transition-all"
-                style={{ backgroundColor: TERRA }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = TERRA_DARK)}
-                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = TERRA)}
+                className="group inline-flex h-14 items-center justify-center gap-2 rounded-sm px-7 text-[14px] font-black text-white transition-colors"
+                style={{ backgroundColor: ORANGE }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = ORANGE_DARK)}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = ORANGE)}
               >
-                <PaperPlaneTilt size={16} weight="fill" />
-                Get Your Free Project Quote
-                <ArrowRight
-                  size={16}
-                  className="transition-transform group-hover:translate-x-1"
-                />
+                <PaperPlaneTilt size={16} weight="fill" /> Get My Free Quote
+                <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
               </a>
-              <a
-                data-testid="hero-call-cta"
-                href={PHONE_HREF}
-                className="inline-flex h-14 items-center justify-center gap-2 rounded-sm border border-[#F5F4F0]/25 px-6 text-[13px] font-semibold text-[#F5F4F0] hover:bg-[#F5F4F0]/8"
-              >
-                <Phone size={16} weight="fill" /> Or call {PHONE_DISPLAY}
+              <a data-testid="hero-call-cta" href={PHONE_HREF} className="inline-flex h-14 items-center justify-center gap-2 rounded-sm border border-white/30 px-6 text-[13px] font-bold text-white hover:bg-white/10">
+                <Phone size={16} weight="fill" /> Call or Text {PHONE_DISPLAY}
               </a>
             </motion.div>
-
-            <motion.p
-              variants={fadeUp}
-              className="mt-5 text-[12px] text-[#F5F4F0]/55"
-            >
-              Talk to a real project coordinator today.
+            <motion.p variants={fadeUp} className="mt-5 text-[12px] text-white/60" data-testid="hero-trust-strip">
+              Vetted local crews &nbsp;•&nbsp; Prices published, not negotiated &nbsp;•&nbsp; Based in Gwynn Oak, serving all of Maryland
             </motion.p>
+          </div>
 
-            {/* Signature strip */}
-            <motion.div
-              variants={fadeUp}
-              className="mt-14 grid grid-cols-3 gap-6 border-t border-[#F5F4F0]/15 pt-8"
-            >
-              {[
-                { k: "13+", l: "Trade services" },
-                { k: "1", l: "Point of contact" },
-                { k: "MD", l: "Statewide coverage" },
-              ].map((s) => (
-                <div key={s.l}>
-                  <div
-                    className="font-display text-3xl font-black leading-none tracking-tight"
-                    style={{ color: TERRA }}
-                  >
-                    {s.k}
-                  </div>
-                  <div className="font-mono-label mt-2 text-[10px] tracking-[0.22em] text-[#F5F4F0]/60">
-                    {s.l}
-                  </div>
-                </div>
-              ))}
-            </motion.div>
+          {/* Stat row — horizontal on mobile, stacked panel on desktop */}
+          <motion.div variants={fadeUp} className="grid grid-cols-3 gap-6 border-t border-white/15 pt-8 lg:col-span-4 lg:grid-cols-1 lg:gap-7 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0" data-testid="hero-stat-row">
+            {[
+              { k: "13+", l: "Trade services" },
+              { k: "1", l: "Point of contact" },
+              { k: "MD", l: "Statewide coverage" },
+            ].map((s) => (
+              <div key={s.l} data-testid={`hero-stat-${s.l.toLowerCase().replace(/\s+/g, "-")}`}>
+                <div className="font-display text-3xl font-black leading-none tracking-tight lg:text-4xl" style={{ color: ORANGE }}>{s.k}</div>
+                <div className="font-mono-label mt-2 text-[10px] tracking-[0.22em] text-white/65">{s.l}</div>
+              </div>
+            ))}
           </motion.div>
+        </motion.div>
+      </section>
 
-          {/* Right: How it works diagram (replaces the stock hero photo) */}
-          <div
-            className="relative lg:col-span-5 px-5 py-12 md:px-10 md:py-16 lg:py-20"
-            style={{ backgroundColor: "#FDF3EA", color: "#182848" }}
-            data-testid="how-it-works-section"
-          >
-            <div
-              className="font-display absolute right-5 top-6 text-4xl font-black leading-none text-[#182848]/15 sm:text-5xl md:right-10"
-              aria-hidden
-            >
-              01
+      {/* ── 2. Six core services ─────────────────────────────────────── */}
+      <section id="services" data-testid="customers-core-services" className="border-b" style={{ backgroundColor: WHITE, borderColor: LINE }}>
+        <div className="mx-auto max-w-[1400px] px-5 py-12 md:px-10 md:py-16">
+          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div>
+              <Eyebrow>01 · What we do</Eyebrow>
+              <h2 className="font-display mt-3 text-2xl font-black leading-[1.05] tracking-tight sm:text-3xl" style={{ color: NAVY }} data-testid="core-services-heading">Six things we do every week.</h2>
             </div>
-            <div className="font-mono-label text-[10px] tracking-[0.26em] text-[#EE7623]">How it works</div>
-            <h2 className="font-display mt-3 max-w-[520px] text-2xl font-black leading-[1.05] tracking-tight sm:text-3xl" data-testid="how-it-works-heading">
-              You don't hire four contractors. You hire one outcome.
-            </h2>
-            <div className="mt-8">
-              <HowItWorksDiagram />
-            </div>
+            <p className="max-w-[420px] text-[14px] leading-relaxed" style={{ color: SLATE }}>Pick a service to see real prices, or ask for a quote on anything else below.</p>
+          </div>
+          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3" data-testid="core-services-grid">
+            {coreServices.map((c) => {
+              const Icon = CARD_ICONS[c.slug] || Sparkle;
+              return (
+                <article
+                  key={c.slug}
+                  data-testid={`core-card-${c.slug}`}
+                  className="group relative flex flex-col justify-between rounded-sm border p-7 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_-20px_rgba(24,40,72,0.45)] focus-within:ring-2 focus-within:ring-[#EE7623] focus-within:ring-offset-2"
+                  style={{ borderColor: LINE, backgroundColor: CREAM }}
+                >
+                  {/* Stretched link: whole card goes to the editable destination */}
+                  <a href={c.href} data-testid={`core-card-link-${c.slug}`} className="absolute inset-0 z-[1] rounded-sm outline-none" aria-label={`${c.title} — see details`} />
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="grid h-12 w-12 place-items-center rounded-sm" style={{ backgroundColor: NAVY, color: WHITE }}>
+                        <Icon size={24} weight="duotone" />
+                      </div>
+                      {c.price ? (
+                        <span className="rounded-sm px-2.5 py-1 font-mono-label text-[10px] font-bold tracking-[0.14em] text-white" style={{ backgroundColor: ORANGE }} data-testid={`core-card-price-${c.slug}`}>
+                          {c.price}
+                        </span>
+                      ) : null}
+                    </div>
+                    <h3 className="font-display mt-6 text-[22px] font-black leading-tight tracking-tight" style={{ color: NAVY }}>{c.title}</h3>
+                    <p className="mt-3 text-[14.5px] leading-[1.6]" style={{ color: SLATE }}>{c.desc}</p>
+                  </div>
+                  <div className="mt-7 flex items-center justify-between gap-3 border-t pt-4" style={{ borderColor: LINE }}>
+                    <span className="inline-flex items-center gap-1 text-[13px] font-bold" style={{ color: NAVY }}>
+                      See details <ArrowRight size={14} weight="bold" className="transition-transform group-hover:translate-x-1" />
+                    </span>
+                    <a
+                      href={quoteHrefForService(c.slug)}
+                      onClick={(e) => jumpToQuote(e, c.slug)}
+                      data-testid={`core-card-quote-${c.slug}`}
+                      className="relative z-[2] inline-flex min-h-[44px] items-center rounded-sm px-3 text-[12px] font-black underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#EE7623]"
+                      style={{ color: ORANGE }}
+                    >
+                      Quick quote →
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* ── Quote form ────────────────────────────────────────────────── */}
-      <section
-        id="quote"
-        data-testid="customers-quote"
-        className="border-b border-[#1C1A17]/12"
-      >
-        <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-5 py-14 md:grid-cols-12 md:px-10 md:py-28">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.55 }}
-            className="md:col-span-5"
-          >
-            <div className="font-mono-label text-[10px] tracking-[0.28em] text-[#1C1A17]/55">
-              02 · Get a quote
-            </div>
-            <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
-              Send us the basics.
-              <br />
-              <span style={{ color: TERRA }}>We&apos;ll text you back.</span>
-            </h2>
-            <p className="mt-6 text-[15px] leading-relaxed text-[#1C1A17]/75">
-              Tell us what you need and we&apos;ll line up the right pro. No
-              accounts, no logins, no spam — just a quick reply from a real
-              person.
+      {/* ── 3. How it works diagram ──────────────────────────────────── */}
+      <section id="how-it-works" data-testid="how-it-works-section" className="border-b" style={{ backgroundColor: CREAM, color: NAVY, borderColor: LINE }}>
+        <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-5 py-14 md:px-10 md:py-24 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-4">
+            <Eyebrow>02 · How it works</Eyebrow>
+            <H2 testid="how-it-works-heading">You don't hire four contractors. You hire one outcome.</H2>
+            <p className="mt-5 text-[15px] leading-[1.65] md:text-base" style={{ color: SLATE }}>
+              One call. We scope it, price it, send the right crews in the right order, and hand you one finished result.
             </p>
-
-            <ul className="mt-8 space-y-4">
-              {[
-                "Reply usually within the hour during business hours",
-                "Free estimates · no obligation",
-                "One point of contact for every service",
-              ].map((t) => (
-                <li
-                  key={t}
-                  className="flex items-start gap-3 text-[14px] text-[#1C1A17]"
-                >
-                  <span
-                    className="mt-[9px] inline-block h-[6px] w-8 shrink-0"
-                    style={{ backgroundColor: TERRA }}
-                  />
-                  {t}
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-10 rounded-sm border border-[#1C1A17]/15 bg-[#FBFAF6] p-5">
-              <div className="flex items-center gap-2">
-                <ShieldCheck size={16} weight="fill" style={{ color: FOREST }} />
-                <div className="font-mono-label text-[10px] tracking-[0.24em] text-[#1C1A17]/60">
-                  We never share your info
-                </div>
-              </div>
-              <div className="mt-2 text-[13px] text-[#1C1A17]/75">
-                Or dial{" "}
-                <a
-                  href={PHONE_HREF}
-                  className="font-bold text-[#1C1A17] underline underline-offset-2"
-                >
-                  {PHONE_DISPLAY}
-                </a>{" "}
-                and talk to a coordinator directly.
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.55, delay: 0.1 }}
-            className="order-first md:order-none md:col-span-7"
-          >
-            <div className="rounded-sm border border-[#1C1A17]/15 bg-[#FBFAF6] p-4 md:p-6">
-              <QuoteRequestForm />
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── Problem ───────────────────────────────────────────────────── */}
-      <section
-        data-testid="customers-problem"
-        className="border-b border-[#1C1A17]/12"
-      >
-        <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-5 py-20 md:grid-cols-12 md:px-10 md:py-28">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="md:col-span-5 md:sticky md:top-24 md:self-start"
-          >
-            <div className="font-mono-label text-[10px] tracking-[0.28em] text-[#1C1A17]/55">
-              03 · The problem
-            </div>
-            <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
-              Managing contractors
-              <br />
-              shouldn&apos;t be a
-              <br />
-              <span style={{ color: TERRA }}>second job.</span>
-            </h2>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="md:col-span-7"
-          >
-            <p className="font-display text-[22px] leading-[1.5] tracking-tight text-[#1C1A17] md:text-[26px]">
-              <span
-                className="float-left mr-3 mt-1 font-display text-[72px] font-black leading-[0.8]"
-                style={{ color: TERRA }}
-                aria-hidden
-              >
-                “
-              </span>
-              Finding reliable help means searching, calling, comparing quotes,
-              and hoping the person who shows up is the person you vetted.
-            </p>
-            <div className="mt-6 space-y-5 text-[15px] leading-[1.75] text-[#1C1A17]/78 md:text-base">
-              <p>
-                Multiply that by every trade your project needs, and you&apos;ve
-                become an unpaid project manager. One no-show throws off the whole
-                timeline. One miscommunication means paying twice for the same
-                work.
-              </p>
-              <p>
-                And when something goes wrong, every contractor points at the
-                other one.
-              </p>
-              <p className="font-display text-lg font-bold text-[#1C1A17]">
-                There&apos;s a better way to get things done.
-              </p>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── How it works ──────────────────────────────────────────────── */}
-      <section
-        id="how-it-works"
-        data-testid="customers-process"
-        className="border-b border-[#1C1A17]/12"
-      >
-        <div className="mx-auto max-w-[1400px] px-5 py-20 md:px-10 md:py-28">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-2xl">
-              <div className="font-mono-label text-[10px] tracking-[0.28em] text-[#1C1A17]/55">
-                04 · How the network works
-              </div>
-              <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
-                Three steps. Zero contractor juggling.
-              </h2>
-            </div>
-            <a
-              href="#quote"
-              className="hidden md:inline-flex items-center gap-2 text-[13px] font-bold hover:opacity-70"
-              style={{ color: TERRA }}
-            >
-              Skip ahead — get a quote <ArrowUpRight size={14} weight="bold" />
+            <a href="#quote" data-testid="how-it-works-quote-link" className="mt-6 inline-flex min-h-[44px] items-center gap-1 text-[13px] font-bold" style={{ color: ORANGE }}>
+              Start with a quote <ArrowRight size={14} weight="bold" />
             </a>
           </div>
-
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={stagger}
-            className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-3"
-          >
-            {STEPS.map((s, i) => (
-              <motion.div
-                key={s.n}
-                data-testid={`process-step-${s.n}`}
-                variants={fadeUp}
-                className="group relative flex flex-col justify-between rounded-sm border border-[#1C1A17]/15 bg-[#FBFAF6] p-7 transition-all hover:border-[#1C1A17]/40 hover:-translate-y-1"
-              >
-                <div>
-                  <div
-                    className="font-display text-[68px] font-black leading-none tracking-tighter"
-                    style={{ color: TERRA }}
-                  >
-                    {s.n}
-                  </div>
-                  <div className="mt-6 font-display text-xl font-black tracking-tight">
-                    {s.title}
-                  </div>
-                  <p className="mt-3 text-[14px] leading-[1.65] text-[#1C1A17]/75">
-                    {s.body}
-                  </p>
-                </div>
-                {i < STEPS.length - 1 && (
-                  <div className="mt-6 hidden items-center gap-2 text-[10px] font-mono-label tracking-[0.28em] text-[#1C1A17]/40 md:flex">
-                    NEXT <ArrowRight size={12} />
-                  </div>
-                )}
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── Multi-trade narrative ─────────────────────────────────────── */}
-      <section
-        data-testid="customers-multi-trade"
-        className="border-b border-[#1C1A17]/12"
-      >
-        <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-5 py-20 md:grid-cols-12 md:px-10 md:py-28">
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="md:col-span-5"
-          >
-            <div className="relative">
-              <img
-                {...unsplashSet(TEAM_IMG)}
-                sizes="(min-width: 768px) 40vw, 100vw"
-                alt="HCOB Property Services coordinated contractor team on a multi-trade job"
-                className="w-full rounded-sm object-cover"
-                style={{ aspectRatio: "4/5" }}
-                loading="lazy"
-                decoding="async"
-              />
-              <div
-                className="absolute -bottom-6 -right-4 max-w-[220px] rounded-sm p-4 text-[#F5F4F0] shadow-lg sm:-right-6"
-                style={{ backgroundColor: TERRA }}
-              >
-                <div className="font-mono-label text-[9px] tracking-[0.26em] text-[#F5F4F0]/85">
-                  One outcome
-                </div>
-                <div className="mt-1 font-display text-[15px] font-bold leading-snug">
-                  You don&apos;t hire four contractors — you hire one outcome.
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.55, delay: 0.1 }}
-            className="md:col-span-7"
-          >
-            <div className="font-mono-label text-[10px] tracking-[0.28em] text-[#1C1A17]/55">
-              05 · Multi-trade projects
-            </div>
-            <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
-              One project. Every trade.
-              <br />
-              <span style={{ color: TERRA }}>One point of accountability.</span>
-            </h2>
-
-            <div className="mt-8 space-y-5 text-[15px] leading-[1.75] text-[#1C1A17]/78 md:text-base">
-              <p>
-                Say your property needs a new roof, window installation, carpet
-                cleaning, and someone to handle the admin work behind it all. On a
-                lead-gen site, that&apos;s four separate searches, four vetting
-                processes, four contracts — and you personally coordinating the
-                sequence so the roofer finishes before the window crew arrives and
-                the carpets get cleaned last.
-              </p>
-              <p className="border-l-2 pl-4" style={{ borderColor: TERRA }}>
-                If one contractor flakes, your whole timeline collapses, and nobody
-                is accountable.
-              </p>
-              <p>
-                With HCOB Property Services, it&apos;s one call. We scope the full project,
-                sequence every trade in the right order, manage every crew on
-                site, and deliver a finished project — with{" "}
-                <span className="font-semibold text-[#1C1A17]">
-                  better combined value than piecing it together yourself
-                </span>
-                , because one coordinated team means no overlap costs, no re-dos,
-                and no paying twice for miscommunication.
-              </p>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── Comparison ledger ─────────────────────────────────────────── */}
-      <section
-        id="comparison"
-        data-testid="customers-comparison"
-        className="border-b border-[#1C1A17]/12"
-      >
-        <div className="mx-auto max-w-[1400px] px-5 py-20 md:px-10 md:py-28">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.55 }}
-            className="max-w-3xl"
-          >
-            <div className="font-mono-label text-[10px] tracking-[0.28em] text-[#1C1A17]/55">
-              06 · The comparison
-            </div>
-            <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
-              HCOB Property Services vs. Lead-Gen Sites
-            </h2>
-            <p className="mt-4 text-[16px] leading-relaxed text-[#1C1A17]/70">
-              Lead-gen sites sell you contacts.{" "}
-              <span
-                className="font-display font-bold"
-                style={{ color: TERRA }}
-              >
-                We deliver outcomes.
-              </span>
-            </p>
-          </motion.div>
-
-          {/* Ledger */}
-          <div className="mt-12 overflow-hidden rounded-sm border border-[#1C1A17]/15">
-            {/* Header row */}
-            <div className="grid grid-cols-12 border-b border-[#1C1A17]/15 bg-[#FBFAF6]">
-              <div className="col-span-3 px-5 py-4 font-mono-label text-[10px] tracking-[0.26em] text-[#1C1A17]/60 md:px-8">
-                Dimension
-              </div>
-              <div
-                className="col-span-5 px-5 py-4 text-[#F5F4F0] md:col-span-5 md:px-8"
-                style={{ backgroundColor: FOREST }}
-              >
-                <div className="font-mono-label text-[10px] tracking-[0.26em] text-[#F5F4F0]/70">
-                  HCOB
-                </div>
-                <div className="mt-0.5 font-display text-[13px] font-bold">
-                  Managed outcome
-                </div>
-              </div>
-              <div className="col-span-4 px-5 py-4 font-mono-label text-[10px] tracking-[0.26em] text-[#1C1A17]/60 md:px-8">
-                Lead-gen sites
-                <div className="mt-0.5 font-display text-[13px] font-bold normal-case tracking-normal text-[#1C1A17]/70">
-                  (Angi, Thumbtack, Facebook)
-                </div>
-              </div>
-            </div>
-
-            {COMPARISON_ROWS.map((r, i) => (
-              <motion.div
-                key={r.dim}
-                data-testid={`comparison-row-${r.dim.toLowerCase().replace(/\s+/g, "-")}`}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.4, delay: i * 0.05 }}
-                className={`grid grid-cols-12 ${
-                  i !== COMPARISON_ROWS.length - 1 ? "border-b border-[#1C1A17]/10" : ""
-                }`}
-              >
-                <div className="col-span-3 px-5 py-6 md:px-8">
-                  <div className="font-display text-[15px] font-bold tracking-tight">
-                    {r.dim}
-                  </div>
-                </div>
-                <div
-                  className="col-span-5 flex items-start gap-3 px-5 py-6 md:col-span-5 md:px-8"
-                  style={{ backgroundColor: "rgba(27, 42, 34, 0.06)" }}
-                >
-                  <CheckCircle
-                    size={18}
-                    weight="fill"
-                    className="mt-[3px] shrink-0"
-                    style={{ color: FOREST }}
-                  />
-                  <div className="text-[14px] leading-[1.55] text-[#1C1A17] md:text-[15px]">
-                    {r.hcob}
-                  </div>
-                </div>
-                <div className="col-span-4 flex items-start gap-3 px-5 py-6 md:px-8">
-                  <XCircle
-                    size={18}
-                    weight="fill"
-                    className="mt-[3px] shrink-0 text-[#1C1A17]/35"
-                  />
-                  <div className="text-[13px] leading-[1.55] text-[#1C1A17]/60 md:text-[14px]">
-                    {r.leadGen}
-                  </div>
-                </div>
-              </motion.div>
-            ))}
+          <div className="lg:col-span-8">
+            <HowItWorksDiagram />
           </div>
         </div>
       </section>
 
-      {/* ── Before & After (Fresh Start gallery slideshow) ───────────── */}
+      {/* ── 4. Why us ────────────────────────────────────────────────── */}
+      <section id="why-us" data-testid="customers-why-us" className="border-b" style={{ backgroundColor: WHITE, borderColor: LINE }}>
+        <div className="mx-auto max-w-[1400px] px-5 py-14 md:px-10 md:py-24">
+          <Eyebrow>03 · Why us</Eyebrow>
+          <H2 testid="why-us-heading">What Makes Us Different</H2>
+          <motion.div initial="hidden" whileInView="show" viewport={{ once: true, margin: "-60px" }} variants={stagger} className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+            {WHY_US.map(({ Icon, title, body }) => (
+              <motion.div key={title} variants={fadeUp} className="rounded-sm border p-6" style={{ borderColor: LINE }} data-testid={`why-us-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
+                <Icon size={26} weight="duotone" style={{ color: ORANGE }} />
+                <h3 className="font-display mt-4 text-[17px] font-black uppercase leading-tight tracking-[0.04em]" style={{ color: NAVY }}>{title}</h3>
+                <p className="mt-3 text-[14px] leading-[1.65]" style={{ color: SLATE }}>{body}</p>
+              </motion.div>
+            ))}
+          </motion.div>
+          <p className="font-mono-label mt-10 text-[11px] tracking-[0.3em]" style={{ color: ORANGE }} data-testid="why-us-tagline">
+            By the Community. For the Community.
+          </p>
+        </div>
+      </section>
+
+      {/* ── 5. Full capability strip ─────────────────────────────────── */}
+      <section id="all-services" data-testid="customers-capability-strip" className="border-b" style={{ backgroundColor: CREAM, borderColor: LINE }}>
+        <div className="mx-auto max-w-[1400px] px-5 py-12 md:px-10 md:py-20">
+          <Eyebrow>04 · And 13+ more trades</Eyebrow>
+          <H2 testid="capability-heading">And Everything Else a Property Needs</H2>
+          <p className="mt-4 max-w-[600px] text-[15px] leading-relaxed" style={{ color: SLATE }}>
+            The six above are what we're known for. They're not the whole list.
+          </p>
+          <ul className="mt-8 flex flex-wrap gap-2" data-testid="capability-chips" aria-label="All services">
+            {strip.map((s) => (
+              <li key={s.slug}>
+                <a
+                  href={quoteHrefForService(s.slug)}
+                  onClick={(e) => jumpToQuote(e, s.slug)}
+                  data-testid={`capability-chip-${s.slug}`}
+                  className="inline-flex min-h-[48px] items-center rounded-sm border bg-white px-4 text-[13px] font-semibold transition-colors hover:border-[#182848] hover:bg-[#182848] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#EE7623]"
+                  style={{ borderColor: LINE, color: NAVY }}
+                >
+                  {s.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-[14px]" style={{ color: SLATE }}>
+            Don't see what you need?{" "}
+            <a href={quoteHrefForService("other")} onClick={(e) => jumpToQuote(e, "other")} className="font-bold underline underline-offset-2" style={{ color: NAVY }} data-testid="capability-ask-link">Ask</a>{" "}
+            — we probably handle it.
+          </p>
+        </div>
+      </section>
+
+      {/* ── 6. Proof (before/after) ──────────────────────────────────── */}
       {hasPairs && (
-        <section
-          id="before-after"
-          data-testid="customers-before-after"
-          className="relative overflow-hidden"
-          style={{ backgroundColor: FOREST, color: BONE }}
-        >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-[0.06]"
-            style={{
-              backgroundImage: "radial-gradient(#F5F4F0 1px, transparent 1px)",
-              backgroundSize: "22px 22px",
-            }}
-          />
-          <div className="relative mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-5 py-16 md:grid-cols-12 md:px-10 md:py-28">
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.55 }}
-              className="md:col-span-5"
-            >
-              <div className="font-mono-label text-[11px] tracking-[0.28em] text-[#F5F4F0]/60">
-                07 · Before &amp; after
-              </div>
-              <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
-                Real homes.
-                <br />
-                <span style={{ color: TERRA }}>Real resets.</span>
-              </h2>
-              <p className="mt-6 text-[15px] leading-[1.75] text-[#F5F4F0]/78 md:text-base">
-                Deep clean, junk and clutter removal, and carpet treatment — one
-                crew, one visit. Every photo here is a Maryland home, shared with
-                the owner&apos;s permission.
+        <section id="before-after" data-testid="customers-before-after" className="relative overflow-hidden" style={{ backgroundColor: NAVY, color: WHITE }}>
+          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.06]" style={{ backgroundImage: "radial-gradient(#FFFFFF 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
+          <div className="relative mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-5 py-16 md:grid-cols-12 md:px-10 md:py-24">
+            <div className="md:col-span-5">
+              <Eyebrow light>05 · Before &amp; after</Eyebrow>
+              <H2 light>Real homes. <span style={{ color: ORANGE }}>Real resets.</span></H2>
+              <p className="mt-6 text-[15px] leading-[1.75] text-white/80 md:text-base">
+                Deep clean, junk and clutter removal, and carpet treatment — one crew, one visit. Every photo here is a Maryland home, shared with the owner's permission.
               </p>
-              <a
-                href="/fresh-start"
-                data-testid="before-after-cta"
-                className="mt-8 inline-flex h-12 items-center gap-2 rounded-sm px-6 text-[13px] font-black text-white transition-opacity hover:opacity-90"
-                style={{ backgroundColor: TERRA }}
-              >
+              <a href="/fresh-start" data-testid="before-after-cta" className="mt-8 inline-flex h-12 items-center gap-2 rounded-sm px-6 text-[13px] font-black text-white transition-opacity hover:opacity-90" style={{ backgroundColor: ORANGE }}>
                 See the Fresh Start program <ArrowRight size={15} />
               </a>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="md:col-span-7"
-            >
-              <BeforeAfterSlideshow pairs={pairs} accent={TERRA} />
-            </motion.div>
+            </div>
+            <div className="md:col-span-7">
+              <BeforeAfterSlideshow pairs={pairs} accent={ORANGE} />
+            </div>
           </div>
         </section>
       )}
 
-      {/* ── Services ──────────────────────────────────────────────────── */}
-      <section
-        id="services"
-        data-testid="customers-services"
-        className="border-b border-[#1C1A17]/12"
-      >
-        <div className="mx-auto max-w-[1400px] px-5 py-20 md:px-10 md:py-28">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-2xl">
-              <div className="font-mono-label text-[10px] tracking-[0.28em] text-[#1C1A17]/55">
-                08 · Services
+      {/* ── 7. Service area teaser ───────────────────────────────────── */}
+      <section id="service-area" data-testid="customers-service-area" className="border-b" style={{ backgroundColor: WHITE, borderColor: LINE }}>
+        <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-8 px-5 py-14 md:grid-cols-12 md:items-center md:px-10 md:py-20">
+          <div className="md:col-span-8">
+            <Eyebrow>06 · Where we work</Eyebrow>
+            <H2 testid="service-area-teaser-heading">Based in Gwynn Oak. Working all of Maryland.</H2>
+            <p className="mt-4 max-w-[640px] text-[15px] leading-relaxed md:text-base" style={{ color: SLATE }}>
+              Our crews are in Pikesville, Catonsville, Randallstown, Windsor Mill, Ellicott City and Baltimore City most days of the week — and we take jobs across the whole state. Check your ZIP in seconds.
+            </p>
+          </div>
+          <div className="md:col-span-4 md:text-right">
+            <a href="/service-area" data-testid="service-area-teaser-cta" className="inline-flex h-14 items-center gap-2 rounded-sm border-2 px-6 text-[14px] font-black transition-colors hover:bg-[#182848] hover:text-white" style={{ borderColor: NAVY, color: NAVY }}>
+              <MapPin size={16} weight="fill" /> Check my ZIP <ArrowRight size={16} weight="bold" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 8. Property manager callout ──────────────────────────────── */}
+      <section id="property-managers" data-testid="customers-pm-callout" className="border-b" style={{ backgroundColor: CREAM, borderColor: LINE }}>
+        <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-8 px-5 py-14 md:grid-cols-12 md:items-center md:px-10 md:py-20">
+          <div className="md:col-span-8">
+            <Eyebrow>07 · For property managers</Eyebrow>
+            <H2 testid="pm-callout-heading">Manage Properties?</H2>
+            <p className="mt-4 max-w-[640px] text-[15px] leading-relaxed md:text-base" style={{ color: SLATE }}>
+              Turnovers, eviction cleanouts and multi-unit programs, run as one managed job instead of three vendors.
+            </p>
+          </div>
+          <div className="md:col-span-4 md:text-right">
+            <a href="/property-managers" data-testid="pm-callout-link" className="inline-flex min-h-[48px] items-center gap-2 text-[15px] font-black underline-offset-4 hover:underline" style={{ color: NAVY }}>
+              <Buildings size={18} weight="duotone" style={{ color: ORANGE }} /> See how we work with property managers <ArrowRight size={16} weight="bold" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 9. Quote form ────────────────────────────────────────────── */}
+      <section id="quote" data-testid="customers-quote" style={{ backgroundColor: WHITE }}>
+        <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-5 py-14 md:grid-cols-12 md:px-10 md:py-24">
+          <div className="md:col-span-5">
+            <Eyebrow>08 · Get a quote</Eyebrow>
+            <H2>Send us the basics. <span style={{ color: ORANGE }}>We'll text you back.</span></H2>
+            <p className="mt-6 text-[15px] leading-relaxed" style={{ color: SLATE }}>
+              Tell us what you need and we'll line up the right crew. No accounts, no logins, no spam — just a quick reply from a real person.
+            </p>
+            <ul className="mt-8 space-y-4">
+              {["Free estimates · no obligation", "Prices published on this site", "One point of contact for every service"].map((t) => (
+                <li key={t} className="flex items-start gap-3 text-[14px]" style={{ color: NAVY }}>
+                  <span className="mt-[9px] inline-block h-[6px] w-8 shrink-0" style={{ backgroundColor: ORANGE }} />
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-10 rounded-sm border p-5" style={{ borderColor: LINE, backgroundColor: CREAM }}>
+              <div className="flex items-center gap-2">
+                <ShieldCheck size={16} weight="fill" style={{ color: NAVY }} />
+                <div className="font-mono-label text-[10px] tracking-[0.24em]" style={{ color: SLATE }}>We never share your info</div>
               </div>
-              <h2 className="font-display mt-4 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl">
-                13+ Services.
-                <br />
-                <span style={{ color: TERRA }}>One network.</span>
-              </h2>
-              <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-[#1C1A17]/70">
-                Serving Baltimore and the entire state of Maryland. Property
-                managers: ask about multi-unit and recurring service programs.
-              </p>
+              <div className="mt-2 text-[13px]" style={{ color: SLATE }}>
+                Or dial <a href={PHONE_HREF} className="font-bold underline underline-offset-2" style={{ color: NAVY }}>{PHONE_DISPLAY}</a> and talk to a coordinator directly.
+              </div>
             </div>
-            <a
-              data-testid="services-call-cta"
-              href={PHONE_HREF}
-              className="inline-flex h-12 items-center gap-2 rounded-sm border border-[#1C1A17]/30 bg-transparent px-5 text-[13px] font-bold text-[#1C1A17] hover:bg-[#1C1A17] hover:text-[#F5F4F0]"
-            >
-              <Phone size={14} weight="fill" /> Call to scope a service
-            </a>
           </div>
-
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: "-60px" }}
-            variants={stagger}
-            className="mt-14 grid grid-cols-2 gap-px border border-[#1C1A17]/15 bg-[#1C1A17]/15 sm:grid-cols-3 lg:grid-cols-4"
-          >
-            {SERVICES.map((s, i) => {
-              const I = s.icon;
-              return (
-                <motion.a
-                  key={s.label}
-                  href={s.href || "#quote"}
-                  data-testid={`service-card-${i}`}
-                  variants={fadeUp}
-                  className="group relative flex items-start gap-3 bg-[#FBFAF6] p-5 transition-all duration-200 hover:bg-[#F5F4F0]"
-                >
-                  <div
-                    className="grid h-10 w-10 shrink-0 place-items-center rounded-sm border border-[#1C1A17]/15 bg-[#F5F4F0] transition-all group-hover:scale-110 group-hover:border-[#C84B31]"
-                    style={{ color: FOREST }}
-                  >
-                    <I size={20} weight="duotone" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-display text-[14px] font-black leading-tight tracking-tight">
-                      {s.label}
-                    </div>
-                    <div className="font-mono-label mt-1.5 text-[9px] tracking-[0.24em] text-[#1C1A17]/50 opacity-0 transition-opacity group-hover:opacity-100">
-                      {s.href ? "See pricing →" : "Ask about this service →"}
-                    </div>
-                  </div>
-                </motion.a>
-              );
-            })}
-          </motion.div>
-
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-dashed border-[#1C1A17]/30 bg-[#FBFAF6] px-5 py-4">
-            <div className="text-[13px] text-[#1C1A17]/70">
-              Don&apos;t see your service?{" "}
-              <strong className="text-[#1C1A17]">We probably handle it.</strong>
+          <div className="order-first md:order-none md:col-span-7">
+            <div className="rounded-sm border bg-white p-4 md:p-6" style={{ borderColor: LINE }}>
+              <QuoteRequestForm />
             </div>
-            <a
-              href="#quote"
-              className="inline-flex min-h-[44px] items-center text-[13px] font-bold hover:opacity-75"
-              style={{ color: TERRA }}
-            >
-              Ask us in the quote form →
-            </a>
           </div>
         </div>
       </section>
 
-      {/* ── Digital services strip ─────────────────────────────────────── */}
-      <section
-        data-testid="customers-digital-strip"
-        className="border-b border-[#F5F4F0]/10"
-        style={{ backgroundColor: FOREST, color: BONE }}
-      >
-        <div className="mx-auto flex max-w-[1400px] flex-col gap-5 px-5 py-10 md:flex-row md:items-center md:justify-between md:px-10">
-          <div className="max-w-2xl">
-            <div className="font-mono-label text-[10px] tracking-[0.28em]" style={{ color: TERRA }}>
-              NEW · HCOB DIGITAL SERVICES
-            </div>
-            <div className="font-display mt-2 text-2xl font-black leading-tight tracking-tight">
-              One team. Every business function. Fully managed.
-            </div>
-            <p className="mt-2 text-[13px] leading-relaxed text-[#F5F4F0]/75">
-              Websites, lead generation, appointment setting, bookkeeping, social media, and executive
-              virtual assistance — a coordinated digital team under one clear plan.
-            </p>
-          </div>
-          <Link
-            to="/digital"
-            data-testid="customers-digital-cta"
-            className="inline-flex h-12 shrink-0 items-center gap-2 rounded-sm px-6 text-[13px] font-black text-white transition-opacity hover:opacity-90"
-            style={{ backgroundColor: TERRA }}
-          >
-            Explore Digital Services <ArrowRight size={15} />
-          </Link>
-        </div>
-      </section>
-
-      {/* ── Final CTA ─────────────────────────────────────────────────── */}
-      <section
-        data-testid="customers-cta"
-        className="relative"
-        style={{ backgroundColor: TERRA, color: BONE }}
-      >
-        <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-8 px-5 py-20 md:grid-cols-12 md:px-10 md:py-24">
-          <div className="md:col-span-7">
-            <div className="font-mono-label text-[10px] tracking-[0.28em] text-[#F5F4F0]/70">
-              Ready when you are
-            </div>
-            <h2 className="font-display mt-3 text-4xl font-black leading-[1.02] tracking-tighter sm:text-5xl lg:text-6xl">
-              Ready to hand off the headache?
-            </h2>
-            <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-[#F5F4F0]/85 md:text-base">
-              Tell us what your property needs. We&apos;ll handle everything else
-              — one quote, one team, one finished project.
-            </p>
-          </div>
-          <div className="flex flex-col items-start justify-end gap-3 md:col-span-5 md:items-end">
-            <a
-              data-testid="footer-quote-cta"
-              href="#quote"
-              className="inline-flex h-14 items-center gap-2 rounded-sm px-7 text-[14px] font-bold text-[#C84B31] transition-transform hover:scale-[1.02]"
-              style={{ backgroundColor: BONE }}
-            >
-              <PaperPlaneTilt size={16} weight="fill" /> Get Your Free Project Quote
-            </a>
-            <a
-              data-testid="footer-call-cta"
-              href={PHONE_HREF}
-              className="inline-flex h-14 items-center gap-2 rounded-sm border border-[#F5F4F0]/40 px-6 text-[13px] font-bold text-[#F5F4F0] hover:bg-[#F5F4F0]/10"
-            >
-              <Phone size={16} weight="fill" /> Call {PHONE_DISPLAY}
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Footer ────────────────────────────────────────────────────── */}
       <SiteFooter />
-      <MobileActionBar
-        primaryLabel="Get a Free Quote"
-        primaryHref="#quote"
-        phoneHref={PHONE_HREF}
-        textBody="Hi HCOB Property Services — I'd like a quote for "
-        watch={["#top", "#quote"]}
-        testid="customers-mobile-bar"
-      />
+      <MobileActionBar primaryLabel="Get My Free Quote" primaryHref="#quote" phoneHref={PHONE_HREF} textBody="Hi HCOB Property Services — I'd like a quote for " watch={["#top", "#quote"]} accent={ORANGE} testid="customers-mobile-bar" />
     </div>
   );
 }
