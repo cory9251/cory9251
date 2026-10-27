@@ -2619,3 +2619,10 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - Photos: West Baltimore basement before/after reused (renamed); no garage/truck photos exist yet → job card 2 omitted; reviews via Elfsight widget; water-damage bullet left out (unconfirmed).
 - Site-wide: "Basement & Garage Cleanouts" directly under Junk Removal in all menus (9 static + React + NotFound/ServiceArea), /junk-removal WHOLE SPACES links + "Basement cleanouts →" on the three-quarter tier (static + config re-render), sitemap, homepage schema.
 - Tests: `backend/tests/test_iter97_basement_garage.py` 28/28; frontend flows 100% (iteration_97.json).
+
+## 2026-10-27 — /carpet-cleaning launch (iter 98)
+- New static SEO page `frontend/public/carpet-cleaning/index.html` (~1,400 words; 1 H1 / 11 H2; Service with 8 Offers 199/149/55/50/25/45/35/25 / BreadcrumbList Home>Cleaning>Carpet / FAQPage). Carpet facts applied (hot-water extraction, 4–6h dry, light furniture moved, no upholstery/new flooring/IICRC/photo-report lines).
+- Form: junk-removal photo form with carpet fields (rooms, stairs flights, pets/odor, carpet removal, junk/deep add-on) → `POST /api/junk-removal/quote` carpet branch (service_tag 'Carpet cleaning' → "CARPET CLEANING — 3 rooms + 1 flight of stairs + …", `carpet{}` sub-doc). Thanks page now swaps eyebrow/lead/back-link per `svc` (basement, carpet).
+- Photos: West Baltimore basement carpet-removal before/after reused as the only real carpet job card (framed as carpet removal). Reviews via Elfsight widget.
+- Site-wide: "Carpet Cleaning" after Deep Cleaning in all menus (10 static + React + NotFound/ServiceArea), homepage Carpet card → /carpet-cleaning (+ link migration), first "carpet" mention linked on /fresh-start, /move-out-cleaning, /hoarding-cleanup, /basement-garage-cleanout, /landlord-turnover (none on /deep-cleaning; /estate-cleanout doesn't exist), sitemap, homepage schema.
+- Tests: `backend/tests/test_iter98_carpet_cleaning.py` 35/35; frontend flows 100% (iteration_98.json).

@@ -118,8 +118,16 @@
   <script>
     (function () {
       var q = new URLSearchParams(window.location.search);
-      if (q.get("svc") === "basement") { var b = document.querySelector("[data-testid='jr-thanks-back']"); if (b) { b.href = "/basement-garage-cleanout/"; b.innerHTML = "&larr; Back to Basement &amp; Garage Cleanouts"; } }
-      if (q.get("svc") === "carpet") { var c = document.querySelector("[data-testid='jr-thanks-back']"); if (c) { c.href = "/carpet-cleaning/"; c.innerHTML = "&larr; Back to Carpet Cleaning"; } }
+      var SVC = {
+        basement: { back: "/basement-garage-cleanout/", label: "Back to Basement &amp; Garage Cleanouts", eyebrow: "BASEMENT &amp; GARAGE CLEANOUTS · MARYLAND", lead: null },
+        carpet: { back: "/carpet-cleaning/", label: "Back to Carpet Cleaning", eyebrow: "CARPET CLEANING · MARYLAND", lead: "We're pricing it from your photos now and will text you the number. Your quote is the price — if the carpet turns out to need removal instead of cleaning, we tell you before any work starts." }
+      };
+      var svc = SVC[q.get("svc")];
+      if (svc) {
+        var b = document.querySelector("[data-testid='jr-thanks-back']"); if (b) { b.href = svc.back; b.innerHTML = "&larr; " + svc.label; }
+        var e = document.querySelector(".brand small"); if (e) { e.innerHTML = svc.eyebrow; }
+        var l = document.querySelector(".lead"); if (l && svc.lead) { l.textContent = svc.lead; }
+      }
       var el = document.getElementById("thanks-photos");
       if (!q.has("p")) { el.textContent = "No photos? No problem \u2014 text a doorway shot to (410) 870-9347 any time and we'll firm up the number."; return; }
       var sent = parseInt(q.get("p"), 10) || 0, failed = parseInt(q.get("f"), 10) || 0;

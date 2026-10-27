@@ -1,0 +1,27 @@
+{
+  "summary": "Iteration 98 — /carpet-cleaning static page + carpet branch of POST /api/junk-removal/quote + site-wide nav/cross-links/homepage card/sitemap. Backend pytest 35/35 passed (SEO, title/meta/canonical, 1 h1, 11 h2, no placeholders/IICRC/new flooring, JSON-LD @graph with 8 offers 199/149/55/50/25/45/35/25 USD, breadcrumb Home>Cleaning>Carpet Cleaning, FAQ 8, no ratings; visible price tables match; 2 webp images 200 with width/height/alt/lazy; 7 internal links 200; carpet 'scope from photos' path; rooms=60 -> 422; regression for untagged junk quotes; /api/site/homepage carpet card href /carpet-cleaning; nav order on 10 static pages; 4 static cross-links; sitemap; homepage JSON-LD offer). UI: defaults rooms=3/stairs=None/pets=No; submitting without consent shows jr-error and sends no request; full submit with 4 rooms + 1 flight + pets yes + removal redirects to /junk-removal/thanks/?t=..&svc=carpet; back link reads '← Back to Carpet Cleaning' and points to /carpet-cleaning/. Mongo checks: service 'CARPET CLEANING — 4 rooms + 1 flight of stairs + pet/odor treatment + carpet removal', message has 'Carpet scope:' and no 'Roughly how much'; carpet sub-doc matches (rooms 4, stairs 1, pets_odor true, carpet_removal true, extra_services false). React nav-cleaning-carpet comes right after nav-cleaning-deep on /, /service-area, /property-managers and /landlord-turnover; lt-carpet-link href is /carpet-cleaning; the homepage core-card-link-carpet-cleaning href is /carpet-cleaning. Mobile 390px: no horizontal overflow, sticky bar hidden at the hero, shown mid-page and hidden at #quote, FAQ toggles, chips are tappable (about 38x46px). All test data cleaned up. Used 3 quote submissions.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/junk-removal/thanks?svc=carpet", "issues": ["Header still says 'JUNK REMOVAL · MARYLAND' and the copy talks about the 'load' being bigger than the photos showed. For carpet this is junk-specific wording. Optional: swap the copy when svc=carpet (same issue as svc=basement)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter98_carpet_cleaning.py", "/app/test_reports/pytest/pytest_iter98.xml"],
+  "action_items": [
+    "Optional: carpet-specific copy and eyebrow on the thanks page when svc=carpet",
+    "Optional: the '6+' rooms and '3+' stairs chips are sent as 6 and 3, so the admin summary reads '6 rooms' and '3 flights of stairs'. Consider adding a '+' marker"
+  ],
+  "critical_code_review_comments": [
+    "carpet-cleaning form JS: on a 422 response res.d.detail is an array, so the error message renders as '[object Object]'. Not reachable with the current chip values, but handle Array.isArray(detail).",
+    "junk_quote: the carpet branch also writes a 'How soon: Flexible' line that is always hardcoded from the page. Harmless.",
+    "Tests found no lead docs matching name ^TEST_iter98 (the CRM mirror may key the name differently). Cleanup by name works for quote_requests and junk_removal_requests."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter98_carpet_cleaning.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None persisted; TEST_iter98* docs cleaned up",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use test_iter98_carpet_cleaning.py as the regression suite. It makes 2 quote POSTs (+1 that returns 422); the rate limit is 5/IP/hour on quote_requests source=junk_removal. Homepage API has two slug='carpet-cleaning' objects: a services label chip without href, and the core_services card with href. Filter on 'desc'."
+}

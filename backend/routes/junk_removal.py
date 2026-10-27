@@ -147,9 +147,9 @@ SERVICE_TAGS = {"basement / garage cleanout": "BASEMENT / GARAGE CLEANOUT", "car
 def _carpet_summary(p: "QuoteIn") -> List[str]:
     parts = []
     if p.rooms:
-        parts.append(f"{p.rooms} room{'s' if p.rooms != 1 else ''}")
+        parts.append(f"{p.rooms}{'+' if p.rooms >= 6 else ''} room{'s' if p.rooms != 1 else ''}")
     if p.stairs_flights:
-        parts.append(f"{p.stairs_flights} flight{'s' if p.stairs_flights != 1 else ''} of stairs")
+        parts.append(f"{p.stairs_flights}{'+' if p.stairs_flights >= 3 else ''} flight{'s' if p.stairs_flights != 1 else ''} of stairs")
     if p.pets_odor:
         parts.append("pet/odor treatment")
     if p.carpet_removal:

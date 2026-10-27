@@ -654,7 +654,7 @@
         })
       }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
         .then(function (res) {
-          if (!res.ok) { throw new Error((res.d && res.d.detail) || "Something went wrong."); }
+          if (!res.ok) { var dt = res.d && res.d.detail; throw new Error(Array.isArray(dt) ? "Please check the form and try again." : (dt || "Something went wrong.")); }
           var reqId = res.d.request_id, token = res.d.upload_token;
           var sent = 0, failed = 0, i = 0;
           function next() {
