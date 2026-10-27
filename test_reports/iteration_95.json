@@ -1,0 +1,24 @@
+{
+  "summary": "Tested the /move-out-cleaning launch on backend and frontend. Backend: 20/20 pytest pass. Checked: title, canonical, single H1, JSON-LD (Service + 5 offers + provider @id + areaServed, BreadcrumbList Home>Cleaning>Move-Out Cleaning, FAQPage with 7 questions, no AggregateRating or Review), baked prices 175/210/288.75/350/402.50 matching the JSON-LD, 5 webp images returning 200 image/webp, every img tag has width/height/alt/loading=lazy, /api/cleaning/track with and without page (page over 40 chars returns 422), moveout quote and booking, out-of-area quote routing to callback, callback endpoint, nav order on all 8 static pages, homepage config href, sitemap entry, and the /cleaning and /deep-cleaning links. Frontend: after JS runs, the table and the in-DOM #ld-main offers re-sync to the preview config (base 125, mult 1.75): 218.75/253.75/332.50/393.75/446.25, matching the formula exactly. The service shows as locked. ZIP 123 shows mo-calc-error with no quote request sent. 3 bed / 2 full bath with ZIP 21207 gives a live price of $332.50 and the same final price from the API. The booking form leads to mo-thanks, and the doc is in quote_requests plus a cleaning_quotes doc with service_type moveout and booked=true. ZIP 10001 opens mo-callback and the callback form submits OK. The 6+ bedrooms pill opens the callback view. React homepage dropdown lists nav-cleaning-move-out right after Deep Cleaning, and core-card-link-move-out-cleaning goes to /move-out-cleaning. /cleaning: clicking the card title selects it ('svc on'), and cl-svc-moveout-link goes to /move-out-cleaning. /deep-cleaning: dc-trigger-move-out is an <a> to /move-out-cleaning and the other 5 trigger cards render. Mobile 390px: no horizontal overflow, checklist is a single column, sticky price bar (position: sticky; bottom: 0) is visible in the calculator.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/move-out-cleaning gallery", "issues": ["The same image, move-out-cleaning-empty-room-hardwood-floor-after-baltimore.webp, is used twice (hero pair around line 266 and floors card around line 323). There are 6 <img> tags but only 5 unique files. Optional: use a distinct photo for the floors card."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter95_move_out_cleaning.py", "/app/test_reports/pytest/pytest_iter95.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "syncTable() maps data-row cells to JSON-LD offers by index. This is correct today because the order matches, but it will break silently if the table rows or offers are reordered. Consider matching by offer name or a data attribute.",
+    "The booking flow writes to quote_requests and cleaning_quotes (booked=true). There is no 'cleaning_bookings' collection, despite what the review request says. This is not a bug.",
+    "index.html is 757 lines with the CSS, markup and calculator JS inline. This follows the same pattern as the sibling static pages. The calculator JS largely duplicates /cleaning; a shared static JS module would be better for DRY."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter95_move_out_cleaning.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None persisted. TEST_iter95* docs in quote_requests and cleaning_quotes were cleaned up after the tests.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Preview cleaning config: base_price 125, per_bedroom 20, per_full_bath 25, per_half_bath 15, moveout_multiplier 1.75, min_job 125. The baked HTML prices are production rates (base 100). Use wait_until='load' on static pages. Rate limits: quote 20/hr and book 5/hr per IP. This run used 2 quotes and 2 bookings."
+}

@@ -2597,3 +2597,11 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - Site-wide: "Hoarding Cleanup" in Services menu after Fresh Start (6 static pages + React dropdown), homepage Declutter card → /hoarding-cleanup (default + Mongo link migration in GET /api/site/homepage), /fresh-start title + FAQ link, sitemap, homepage schema makesOffer, NotFound/ServiceArea lists, thanks page back-link via `svc=hoarding`.
 - Content decisions pending owner input: biohazard/mold listed under Not included; second job card and plain-text reviews omitted (Elfsight Google Reviews widget used instead).
 - Tests: `backend/tests/test_iter94_hoarding_cleanup.py` 22/22; frontend flows 100% (report iteration_94.json).
+
+## 2026-10-27 — /move-out-cleaning launch (iter 95)
+- New static SEO page `frontend/public/move-out-cleaning/index.html` (~1,280 words body; one H1, H2 per section; Service + 5 Offers (production rates 175/210/288.75/350/402.50) / BreadcrumbList Home>Cleaning>Move-Out / FAQPage JSON-LD; LocalBusiness @id reference; no rating schema).
+- Embedded /cleaning calculator locked to `moveout`, no add-ons/frequency; talks to existing /api/cleaning/* endpoints. Table + in-DOM JSON-LD offers re-sync from GET /api/cleaning/config on load (matched by row label), so admin rate changes never drift.
+- Real photos from the production cleaning gallery exported as WebP (6 imgs, bathroom cropped to remove mirror reflection); neighborhoods unknown → alt says "Baltimore, MD".
+- Site-wide: Services menu "Move-Out Cleaning" after Deep Cleaning (8 static pages + React dropdown + NotFound/ServiceArea lists), homepage Move-Out card → /move-out-cleaning (default + link migration), /cleaning Move-In/Move-Out option link to checklist, /deep-cleaning trigger card → /move-out-cleaning, sitemap, homepage schema makesOffer. `/api/cleaning/track` accepts optional `page`.
+- Content decisions pending owner: job cards omitted (no verified move-out job), reviews via Elfsight widget, checklist kept in full with fridge/oven/baseboards/walls treated as INCLUDED (no add-ons in this calculator).
+- Tests: `backend/tests/test_iter95_move_out_cleaning.py` 20/20; frontend flows 100% (iteration_95.json).

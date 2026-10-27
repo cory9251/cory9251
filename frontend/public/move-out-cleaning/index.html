@@ -320,7 +320,7 @@
           </div>
         </div>
         <div class="col">
-          <img src="/move-out-cleaning/img/move-out-cleaning-empty-room-hardwood-floor-after-baltimore.webp" width="1200" height="900" alt="Vacuumed and mopped hardwood floor edges and corners after a move-out cleaning in Baltimore, MD" loading="lazy" decoding="async" />
+          <img src="/move-out-cleaning/img/cleaning-dining-room-hardwood-floor-after-baltimore.webp" width="1200" height="900" alt="Dining room hardwood floor vacuumed and mopped to the edges after an HCOB cleaning in Baltimore, MD" loading="lazy" decoding="async" />
           <div class="in">
             <h3>Throughout</h3>
             <ul>
@@ -623,11 +623,12 @@
       var ld = $("ld-main"), data = null;
       try { data = JSON.parse(ld.textContent); } catch (e) {}
       var svc = data && data["@graph"] ? data["@graph"].filter(function (n) { return n["@type"] === "Service"; })[0] : null;
-      document.querySelectorAll("[data-row]").forEach(function (td, i) {
+      document.querySelectorAll("[data-row]").forEach(function (td) {
         var parts = td.getAttribute("data-row").split("-").map(Number);
         var price = moveoutPrice(parts[0], parts[1], parts[2]);
         td.textContent = money(price);
-        if (svc && svc.offers && svc.offers[i]) svc.offers[i].price = price.toFixed(price % 1 ? 2 : 0);
+        var label = td.parentNode.querySelector(".k").textContent.trim();
+        if (svc && svc.offers) svc.offers.forEach(function (o) { if (o.name && o.name.indexOf(label) >= 0) o.price = price.toFixed(price % 1 ? 2 : 0); });
       });
       if (data) ld.textContent = JSON.stringify(data);
     }
