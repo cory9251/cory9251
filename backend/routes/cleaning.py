@@ -211,6 +211,7 @@ async def cleaning_save_email(quote_id: str, payload: SaveEmailIn):
 
 class TrackIn(BaseModel):
     event: str
+    page: Optional[str] = Field(default=None, max_length=40)
 
 
 @router.post("/track")
@@ -218,7 +219,7 @@ async def cleaning_track(payload: TrackIn, request: Request):
     if payload.event not in TRACK_EVENTS:
         raise HTTPException(400, "Unknown event")
     await db.cleaning_events.insert_one({
-        "event": payload.event, "at": _now_iso(),
+        "event": payload.event, "at": _now_iso(), "page": payload.page or "cleaning",
         "ip": (request.client.host if request.client else "") or "unknown",
     })
     return {"ok": True}

@@ -63,6 +63,7 @@ const TIERS = [
 const SERVICES = [
   { label: "Junk Removal", href: "/junk-removal", Icon: Truck, blurb: "Single items to full cleanouts — quoted from your photos." },
   { label: "Deep Cleaning", href: "/deep-cleaning", Icon: Sparkle, blurb: "Top-to-bottom reset for kitchens, baths and every room." },
+  { label: "Move-Out Cleaning", href: "/move-out-cleaning", Icon: Broom, blurb: "Deposit-ready: inside cabinets, inside appliances, every surface." },
   { label: "Routine Cleaning", href: "/cleaning", Icon: Broom, blurb: "Weekly, biweekly or monthly — your checklist, your schedule." },
   { label: "Fresh Start Cleanouts", href: "/fresh-start", Icon: Recycle, blurb: "Deep clean + junk removal + carpet care in one visit." },
   { label: "Hoarding Cleanup", href: "/hoarding-cleanup", Icon: Recycle, blurb: "Judgment-free clear-out, deep clean and odor treatment — quoted from photos." },
