@@ -31,6 +31,7 @@ export const NAV_GROUPS = [
       { href: "/fresh-start", label: "Whole House Cleanout", testid: "nav-cleaning-fresh-start", isNew: true },
       { href: "/hoarding-cleanup", label: "Hoarding Cleanup", testid: "nav-cleaning-hoarding-cleanup" },
       { href: "/basement-garage-cleanout", label: "Basement & Garage", testid: "nav-cleaning-basement-garage" },
+      { href: "/estate-cleanout", label: "Estate Cleanouts", testid: "nav-cleaning-estate-cleanout" },
     ],
   },
   {

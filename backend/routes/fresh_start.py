@@ -184,7 +184,8 @@ async def fresh_start_estimate(payload: EstimateIn, request: Request):
     notes = (payload.notes or "").strip()
     reasons = _flag_reasons(payload.volume, notes)
     svc_labels = [SERVICES[s] for s in services]
-    funnel = "HOARDING CLEANUP" if (payload.service_tag or "").strip().lower() == "hoarding cleanup" else "FRESH START"
+    _tag = (payload.service_tag or "").strip().lower()
+    funnel = {"hoarding cleanup": "HOARDING CLEANUP", "estate cleanout": "ESTATE CLEANOUT"}.get(_tag, "FRESH START")
     request_id = f"fs_{uuid.uuid4().hex[:12]}"
     quote_req_id = f"qr_{uuid.uuid4().hex[:12]}"
     upload_token = secrets.token_urlsafe(24)
@@ -236,7 +237,7 @@ async def fresh_start_estimate(payload: EstimateIn, request: Request):
         "email": email,
         "address": qr_doc["address"],
         "services": services,
-        "service_tag": "Hoarding cleanup" if funnel == "HOARDING CLEANUP" else None,
+        "service_tag": {"HOARDING CLEANUP": "Hoarding cleanup", "ESTATE CLEANOUT": "Estate cleanout"}.get(funnel),
         "volume": payload.volume,
         "timeline": payload.timeline,
         "notes": notes,

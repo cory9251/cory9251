@@ -263,8 +263,8 @@ export default function CustomersPage() {
             {strip.map((s) => (
               <li key={s.slug}>
                 <a
-                  href={quoteHrefForService(s.slug)}
-                  onClick={(e) => jumpToQuote(e, s.slug)}
+                  href={s.slug === "estate-cleanouts" ? "/estate-cleanout" : quoteHrefForService(s.slug)}
+                  onClick={s.slug === "estate-cleanouts" ? undefined : (e) => jumpToQuote(e, s.slug)}
                   data-testid={`capability-chip-${s.slug}`}
                   className="inline-flex min-h-[48px] items-center rounded-sm border bg-white px-4 text-[13px] font-semibold transition-colors hover:border-[#182848] hover:bg-[#182848] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#EE7623]"
                   style={{ borderColor: LINE, color: NAVY }}

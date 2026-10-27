@@ -3,14 +3,14 @@ import re
 
 STATIC_ORDER = [
     "deep-cleaning", "carpet-cleaning", "move-out-cleaning", "cleaning",
-    "junk-removal", "fresh-start", "hoarding-cleanup", "basement-garage-cleanout",
+    "junk-removal", "fresh-start", "hoarding-cleanup", "basement-garage-cleanout", "estate-cleanout",
     "landlord-turnover", "property-managers",
     "service-area", "how-it-works", "digital",
 ]
 STATIC_HREFS = {
     "deep-cleaning": "/deep-cleaning", "carpet-cleaning": "/carpet-cleaning", "move-out-cleaning": "/move-out-cleaning",
     "cleaning": "/cleaning", "junk-removal": "/junk-removal", "fresh-start": "/fresh-start",
-    "hoarding-cleanup": "/hoarding-cleanup", "basement-garage-cleanout": "/basement-garage-cleanout",
+    "hoarding-cleanup": "/hoarding-cleanup", "basement-garage-cleanout": "/basement-garage-cleanout", "estate-cleanout": "/estate-cleanout",
     "landlord-turnover": "/landlord-turnover", "property-managers": "/property-managers",
     "service-area": "/service-area", "how-it-works": "/#how-it-works", "digital": "/digital",
 }

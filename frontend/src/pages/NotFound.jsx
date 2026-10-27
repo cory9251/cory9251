@@ -12,6 +12,7 @@ const LINKS = [
   { to: "/landlord-turnover", label: "Rental Turnovers" },
   { to: "/fresh-start", label: "Fresh Start Transformation" },
   { to: "/hoarding-cleanup", label: "Hoarding Cleanup" },
+  { to: "/estate-cleanout", label: "Estate Cleanouts" },
   { to: "/junk-removal", label: "Junk Removal" },
   { to: "/basement-garage-cleanout", label: "Basement & Garage Cleanouts" },
   { to: "/digital", label: "Digital Services" },
