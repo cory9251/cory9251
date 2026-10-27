@@ -114,6 +114,7 @@
   <script>
     (function () {
       var q = new URLSearchParams(window.location.search);
+      if (q.get("svc") === "hoarding") { var b = document.querySelector("[data-testid='fs-thanks-back']"); if (b) { b.href = "/hoarding-cleanup/"; b.innerHTML = "&larr; Back to Hoarding Cleanup"; } }
       var el = document.getElementById("thanks-photos");
       if (!q.has("p")) { el.textContent = "No photos? No problem \u2014 a coordinator will reach out to talk through what you need."; return; }
       var sent = parseInt(q.get("p"), 10) || 0, failed = parseInt(q.get("f"), 10) || 0;

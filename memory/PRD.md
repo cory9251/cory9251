@@ -2589,3 +2589,11 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - Prices kept ('From $125' junk, 'From $200' deep) because both are already published on the live funnel pages; blank = omitted. Capability list editable (Cory to confirm staffing).
 - Footer copyright no longer says 'part of HCOB Network'. index.html title/description/OG updated to new positioning.
 - Tests: backend test_iter93_homepage.py 7/7; frontend iteration_93.json pass (mobile header overlap bug verified FIXED; footer 'HCOB Network' fixed after report; PM hero stat panel added).
+
+## 2026-10-27 — /hoarding-cleanup launch (iter 94)
+- New static SEO page `frontend/public/hoarding-cleanup/index.html` (same design/header/nav/footer as /fresh-start; ~1,640 words body copy; one H1, H2 per section; Service+5 Offers/BreadcrumbList/FAQPage JSON-LD referencing site-wide LocalBusiness @id; no rating schema).
+- Real job photos (West Baltimore basement, from the production case study) exported as WebP to `hoarding-cleanup/img/`, width/height set, lazy-loaded; possible document blurred.
+- Estimate form reused; sends `service_tag: "Hoarding cleanup"` → `POST /api/fresh-start/estimate` labels the lead "HOARDING CLEANUP — …" (allowlisted). `/api/fresh-start/track` accepts optional `page`.
+- Site-wide: "Hoarding Cleanup" in Services menu after Fresh Start (6 static pages + React dropdown), homepage Declutter card → /hoarding-cleanup (default + Mongo link migration in GET /api/site/homepage), /fresh-start title + FAQ link, sitemap, homepage schema makesOffer, NotFound/ServiceArea lists, thanks page back-link via `svc=hoarding`.
+- Content decisions pending owner input: biohazard/mold listed under Not included; second job card and plain-text reviews omitted (Elfsight Google Reviews widget used instead).
+- Tests: `backend/tests/test_iter94_hoarding_cleanup.py` 22/22; frontend flows 100% (report iteration_94.json).

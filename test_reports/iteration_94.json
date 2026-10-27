@@ -1,0 +1,34 @@
+{
+  "summary": "Tested /hoarding-cleanup launch end to end. Backend pytest: 22 of 22 pass (page SEO, title, canonical, single H1, JSON-LD Service/BreadcrumbList/FAQPage with offers 125/225/375/525/695 USD, no rating or review schema, webp images, price table, estimate service_tag on and off with Mongo checks, track with and without page, homepage declutter href, fresh-start title and FAQ link, sitemap, nav order on 7 static pages). Frontend Playwright passes: Services menu on 5 static pages has Hoarding Cleanup right after Fresh Start; form submit sends service_tag 'Hoarding cleanup' and redirects to /fresh-start/thanks/?t=..&svc=hoarding; Mongo service is 'HOARDING CLEANUP — ...'; React dropdown on /, /service-area and /property-managers is in the right order; the Declutter card goes to /hoarding-cleanup; at 390px there is no horizontal scroll, images load, and the sticky CTA shows after the hero.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/fresh-start/estimate", "issue": "service_tag is free text (max 60), not an allowlist. A client can put any label into the quote_requests service and the admin email funnel label, e.g. 'URGENT — ...'. Suggest an allowlist such as {'Hoarding cleanup'}."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Hoarding form -> thanks page", "issue": "The svc=hoarding query param is ignored by /fresh-start/thanks/. Hoarding leads still see '← Back to Fresh Start' (fs-thanks-back links to /fresh-start/). Optional: read svc and point the back link to /hoarding-cleanup/.", "affected_selectors": ["[data-testid='fs-thanks-back']"]}
+    ],
+    "design_issues": [
+      {"screen": "React NotFound and ServiceArea service lists", "issues": ["NotFound.jsx quick links and the ServiceArea.jsx services list do not include /hoarding-cleanup. Optional, for consistency."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter94_hoarding_cleanup.py", "/app/test_reports/pytest/iter94.xml"],
+  "action_items": [
+    "Optional: allowlist service_tag values in EstimateIn",
+    "Optional: make the /fresh-start/thanks/ back link use svc=hoarding",
+    "Optional: add Hoarding Cleanup to the NotFound and ServiceArea service lists"
+  ],
+  "critical_code_review_comments": [
+    "service_tag is uppercased into the funnel label with no allowlist (fresh_start.py line 187)",
+    "Hoarding page tracks only page_view, form_start, call_click and text_click. form_complete and photo_upload are in TRACK_EVENTS but this page never sends them, so funnel analytics for hoarding will be incomplete (check whether /fresh-start sends them)"
+  ],
+  "updated_files": ["/app/backend/tests/test_iter94_hoarding_cleanup.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "Test docs named TEST_iter94* in quote_requests and fresh_start_requests. All deleted (the module fixture cleans up, and the UI-created doc was deleted by hand).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Static pages need wait_until='load'. The thanks pages are /fresh-start/thanks and /junk-removal/thanks; there is no /cleaning/thanks. The estimate endpoint is rate-limited to 5 per hour per IP for source fresh_start, so clean up test docs between runs."
+}

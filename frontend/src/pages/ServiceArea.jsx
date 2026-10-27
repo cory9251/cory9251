@@ -65,6 +65,7 @@ const SERVICES = [
   { label: "Deep Cleaning", href: "/deep-cleaning", Icon: Sparkle, blurb: "Top-to-bottom reset for kitchens, baths and every room." },
   { label: "Routine Cleaning", href: "/cleaning", Icon: Broom, blurb: "Weekly, biweekly or monthly — your checklist, your schedule." },
   { label: "Fresh Start Cleanouts", href: "/fresh-start", Icon: Recycle, blurb: "Deep clean + junk removal + carpet care in one visit." },
+  { label: "Hoarding Cleanup", href: "/hoarding-cleanup", Icon: Recycle, blurb: "Judgment-free clear-out, deep clean and odor treatment — quoted from photos." },
 ];
 
 const NAV_ANCHORS = [

@@ -8,6 +8,7 @@ const LINKS = [
   { to: "/cleaning", label: "House Cleaning" },
   { to: "/deep-cleaning", label: "Deep Cleaning" },
   { to: "/fresh-start", label: "Fresh Start Transformation" },
+  { to: "/hoarding-cleanup", label: "Hoarding Cleanup" },
   { to: "/junk-removal", label: "Junk Removal" },
   { to: "/digital", label: "Digital Services" },
 ];
