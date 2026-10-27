@@ -5,6 +5,7 @@ import re
 
 import pytest
 import requests
+from nav_expectations import assert_static_nav
 from pymongo import MongoClient
 
 
@@ -160,12 +161,5 @@ class TestSiteWide:
                                       "/deep-cleaning/", "/fresh-start/thanks/", "/junk-removal/thanks/"])
     def test_static_nav_order(self, path):
         r = requests.get(BASE_URL + path, timeout=30)
-        if r.status_code == 404:
-            pytest.skip(f"{path} not found")
-        html = r.text
-        testids = re.findall(r'data-testid="(site-nav-link-[a-z0-9-]+)"', html)
-        assert "site-nav-link-hoarding-cleanup" in testids, f"{path}: {testids}"
-        i = testids.index("site-nav-link-fresh-start")
-        assert testids[i + 1] == "site-nav-link-hoarding-cleanup"
-        assert re.search(r'data-testid="site-nav-link-hoarding-cleanup"[^>]*>\s*Hoarding Cleanup', html) or \
-            re.search(r'href="/hoarding-cleanup"[^>]*data-testid="site-nav-link-hoarding-cleanup"[^>]*>\s*Hoarding Cleanup', html)
+        assert r.status_code == 200
+        assert_static_nav(r.text, path)

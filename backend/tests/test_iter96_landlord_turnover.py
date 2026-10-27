@@ -5,6 +5,7 @@ import re
 
 import pytest
 import requests
+from nav_expectations import assert_static_nav
 from pymongo import MongoClient
 
 
@@ -81,13 +82,7 @@ class TestSiteLinks:
     def test_static_nav_order(self, path):
         r = requests.get(BASE_URL + path, timeout=30)
         assert r.status_code == 200
-        ids = re.findall(r'data-testid="site-nav-link-([a-z-]+)"', r.text)
-        assert "landlord-turnover" in ids, (path, ids)
-        assert ids[ids.index("move-out-cleaning") + 1] == "landlord-turnover", (path, ids)
-        m = re.search(r'<a[^>]*href="([^"]+)"[^>]*data-testid="site-nav-link-landlord-turnover"[^>]*>(.*?)</a>', r.text, re.S)
-        assert m, path
-        assert m.group(1) == "/landlord-turnover"
-        assert "Rental Turnovers" in re.sub(r"<[^>]+>", "", m.group(2))
+        assert_static_nav(r.text, path)
 
     def test_junk_removal_links(self):
         t = requests.get(f"{BASE_URL}/junk-removal", timeout=30).text

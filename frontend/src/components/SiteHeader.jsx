@@ -30,7 +30,7 @@ export const SiteHeader = ({ anchors = [], brandTestId = "customers-brand-lockup
     return () => { ro.disconnect(); document.documentElement.style.removeProperty("--site-header-h"); };
   }, []);
 
-  const mobileAnchors = [...TOP_LINKS.map((l) => ({ href: l.href, label: l.label })), ...anchors];
+  const mobileAnchors = anchors;
 
   return (
     <header ref={headerRef} className="sticky top-0 z-40 border-b border-[#1C1A17]/12 bg-[#F5F4F0]/85 backdrop-blur-xl">

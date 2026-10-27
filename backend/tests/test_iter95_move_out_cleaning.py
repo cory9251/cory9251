@@ -6,6 +6,7 @@ from datetime import date, timedelta
 
 import pytest
 import requests
+from nav_expectations import assert_static_nav
 from pymongo import MongoClient
 
 
@@ -157,13 +158,7 @@ class TestSiteLinks:
     def test_nav_order(self, path):
         r = requests.get(BASE_URL + path, timeout=30)
         assert r.status_code == 200
-        ids = re.findall(r'data-testid="site-nav-link-([a-z-]+)"', r.text)
-        want = ["deep-cleaning", "move-out-cleaning", "fresh-start", "hoarding-cleanup", "junk-removal"]
-        assert all(w in ids for w in want), (path, ids)
-        idx = [ids.index(w) for w in want]
-        # iter96 inserted "landlord-turnover" right after move-out-cleaning
-        assert idx == sorted(idx) and idx[-1] - idx[0] == 5, (path, ids)
-        assert 'href="/move-out-cleaning" data-testid="site-nav-link-move-out-cleaning"' in r.text
+        assert_static_nav(r.text, path)
 
     def test_homepage_config(self):
         r = requests.get(f"{BASE_URL}/api/site/homepage", timeout=20)
