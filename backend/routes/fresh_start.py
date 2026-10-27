@@ -120,6 +120,7 @@ async def fresh_start_gallery_image(photo_id: str):
 
 class TrackIn(BaseModel):
     event: str
+    page: Optional[str] = Field(default=None, max_length=40)
 
 
 @router.post("/track")
@@ -127,6 +128,7 @@ async def fresh_start_track(payload: TrackIn, request: Request):
     if payload.event not in TRACK_EVENTS:
         raise HTTPException(400, "Unknown event")
     await db.fresh_start_events.insert_one({
+        "page": payload.page or "fresh_start",
         "event": payload.event, "at": _now_iso(),
         "ip": (request.client.host if request.client else "") or "unknown",
     })
@@ -144,6 +146,7 @@ class EstimateIn(BaseModel):
     timeline: str = "flexible"
     sms_consent: bool = False
     website: Optional[str] = None  # honeypot
+    service_tag: Optional[str] = Field(default=None, max_length=60)  # e.g. "Hoarding cleanup" from /hoarding-cleanup
 
 
 def _flag_reasons(volume: str, notes: str) -> List[str]:
@@ -181,12 +184,13 @@ async def fresh_start_estimate(payload: EstimateIn, request: Request):
     notes = (payload.notes or "").strip()
     reasons = _flag_reasons(payload.volume, notes)
     svc_labels = [SERVICES[s] for s in services]
+    funnel = (payload.service_tag or "").strip().upper() or "FRESH START"
     request_id = f"fs_{uuid.uuid4().hex[:12]}"
     quote_req_id = f"qr_{uuid.uuid4().hex[:12]}"
     upload_token = secrets.token_urlsafe(24)
 
     detail_lines = [
-        "FRESH START estimate request (photo-based — no walkthrough)",
+        f"{funnel} estimate request (photo-based — no walkthrough)",
         f"Services: {', '.join(svc_labels)}",
         f"How much: {VOLUMES[payload.volume]}",
         f"Timeline: {TIMELINES[payload.timeline]}",
@@ -201,7 +205,7 @@ async def fresh_start_estimate(payload: EstimateIn, request: Request):
         "name": payload.name.strip(),
         "phone": payload.phone.strip(),
         "email": email,
-        "service": "FRESH START — " + " + ".join(svc_labels),
+        "service": f"{funnel} — " + " + ".join(svc_labels),
         "timeline": TIMELINES[payload.timeline],
         "message": "\n".join(detail_lines),
         "address": (payload.address or "").strip() or None,
@@ -232,6 +236,7 @@ async def fresh_start_estimate(payload: EstimateIn, request: Request):
         "email": email,
         "address": qr_doc["address"],
         "services": services,
+        "service_tag": (payload.service_tag or "").strip() or None,
         "volume": payload.volume,
         "timeline": payload.timeline,
         "notes": notes,
@@ -254,7 +259,7 @@ async def fresh_start_estimate(payload: EstimateIn, request: Request):
 
     flag_txt = " · ⚠ REVIEW" if reasons else ""
     await notify_admins(
-        f"FRESH START estimate: {payload.name.strip()}{flag_txt}",
+        f"{funnel} estimate: {payload.name.strip()}{flag_txt}",
         f"{' + '.join(svc_labels)} · {VOLUMES[payload.volume]} · {payload.phone.strip()}",
         url="/ops/quotes",
     )

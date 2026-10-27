@@ -35,9 +35,12 @@ DEFAULT_CONFIG = {
         {"slug": "move-out-cleaning", "title": "Move-Out Cleaning", "desc": "Deposit-ready. Inside cabinets, inside appliances, every surface, top to bottom.", "price": "", "href": "/cleaning"},
         {"slug": "carpet-cleaning", "title": "Carpet Cleaning", "desc": "Deep extraction, stain treatment, and odor elimination — including pet and smoke odor.", "price": "", "href": "/fresh-start"},
         {"slug": "whole-house-cleanout", "title": "Whole House Cleanout", "desc": "Clear it out, deep clean it, treat the carpets. One crew, usually one day.", "price": "", "href": "/fresh-start"},
-        {"slug": "declutter", "title": "Declutter", "desc": "Judgment-free help getting a space back. You decide what stays, we handle the rest.", "price": "", "href": "/fresh-start"},
+        {"slug": "declutter", "title": "Declutter", "desc": "Judgment-free help getting a space back. You decide what stays, we handle the rest.", "price": "", "href": "/hoarding-cleanup"},
     ],
 }
+
+# One-time link migration for configs saved before /hoarding-cleanup existed.
+LINK_MIGRATIONS = {"declutter": ("/fresh-start", "/hoarding-cleanup")}
 
 
 class ServiceIn(BaseModel):
@@ -62,7 +65,16 @@ async def get_homepage_config() -> dict:
     doc = await db.site_settings.find_one({"_id": SETTINGS_ID}, {"_id": 0})
     if not doc:
         return {**DEFAULT_CONFIG, "updated_at": None}
-    return {"services": doc.get("services") or DEFAULT_CONFIG["services"], "core_services": doc.get("core_services") or DEFAULT_CONFIG["core_services"], "updated_at": doc.get("updated_at")}
+    cards = doc.get("core_services") or DEFAULT_CONFIG["core_services"]
+    migrated = False
+    for c in cards:
+        old, new = LINK_MIGRATIONS.get(c.get("slug"), (None, None))
+        if old and c.get("href") == old:
+            c["href"] = new
+            migrated = True
+    if migrated:
+        await db.site_settings.update_one({"_id": SETTINGS_ID}, {"$set": {"core_services": cards}})
+    return {"services": doc.get("services") or DEFAULT_CONFIG["services"], "core_services": cards, "updated_at": doc.get("updated_at")}
 
 
 @router.get("/homepage")
