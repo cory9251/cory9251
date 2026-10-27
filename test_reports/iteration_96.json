@@ -1,0 +1,48 @@
+{
+  "summary": "Iteration 96: tested the new /landlord-turnover page and its site-wide wiring. Backend pytest: 18/18 passed. Frontend checks: everything requested works — SEO, the route JSON-LD (LocalBusiness, Service with 5 offers at 125/225/375/525/695 USD, BreadcrumbList with 3 items, FAQPage with 7 questions, no AggregateRating or Review), exactly 1 h1 and 10 h2s, the price table, all 3 webp images, the quote form with the locked service, validation, the /property-managers and homepage regressions, the React nav dropdown order on 4 pages, header anchors, all 16 internal links, the FAQ, and mobile at 390px (no overflow, action bar shows and hides correctly). One real design bug: the .font-mono-label class overrides Tailwind text-white/* utilities, so three navy-background labels render gray (#4B5563) and have low contrast.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/public/quote-requests", "issue": "The rate limit keys on request.client.host. Stored IPs are internal ingress addresses (10.208.x.x), so the limit of 5 per IP per hour is effectively shared by all visitors going through the same ingress pod. It should use X-Forwarded-For (first hop) or X-Real-IP. This is not new in this iteration."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/landlord-turnover hero and pricing", "issues": [
+        "Low contrast: elements with className 'font-mono-label ... text-white/70' or 'text-white/80' compute to rgb(75,85,99), gray on navy #182848 (about 2:1). Cause: the unlayered .font-mono-label rule in index.css sets color: var(--gb-text-2), which beats the layered Tailwind utilities. Affected: [data-testid=lt-label], [data-testid=lt-trust-strip], and the 'Junk removal · published load prices' header bar above lt-price-table (nearly unreadable). Fix: use inline style={{color:'rgba(255,255,255,0.8)'}} like Eyebrow already does, use the important modifier (!text-white/80), or move .font-mono-label into @layer components. PropertyManagers.jsx lines 78, 103 and 187 use the same pattern and probably have the same problem."
+      ]},
+      {"screen": "/landlord-turnover quote form", "issues": [
+        "The shared QuoteRequestForm submit button is bright blue and the form has a black border with a tactile shadow. Both look off-brand on the navy/orange page, and the extra bordered wrapper creates a double box. Consider accent props for the form."
+      ]},
+      {"screen": "/landlord-turnover copy", "issues": [
+        "lt-bulk-note says 'City and County rules as of October 2026', which is later than the current date (Jan 2026). Check the date.",
+        "The hero label says 'Baltimore & Baltimore County' while the hero answer says City, County and Howard County. This is inconsistent.",
+        "'Not included: paint, …' sits next to the 'Painting' service under 'Fix it'. Say 'leftover paint cans' or 'hazardous paint' to avoid confusion."
+      ]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter96_landlord_turnover.py", "/app/test_reports/pytest/pytest_iter96.xml"],
+  "action_items": [
+    "Fix the .font-mono-label color override on navy backgrounds (lt-label, lt-trust-strip, price-table header bar; also check the PM page)",
+    "Fix the 'as of October 2026' date in lt-bulk-note",
+    "Optional: brand the QuoteRequestForm submit button and border for navy/orange pages",
+    "Optional: make the quote rate limit use the X-Forwarded-For client IP"
+  ],
+  "critical_code_review_comments": [
+    "QuoteRequestForm fixedService implementation is clean: the deep-link effect is skipped, the label is sent as service, and the hidden input is present. Verified the Mongo doc service == 'Rental turnover / eviction cleanout'.",
+    "Leaving the canonical URL without a trailing slash is fine. The preview 301s to /landlord-turnover/ only because public/landlord-turnover/ exists; prerender emits index.html there in prod.",
+    "The CRM mirror stores prospect_name, not name, in va_leads. The cleanup filters in the iter96 test use prospect_name."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter96_landlord_turnover.py (new)",
+    "/app/backend/tests/test_iter95_move_out_cleaning.py (nav-order span assertion 4→5 to account for the inserted landlord-turnover link)"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "95% (functional 100%; 1 contrast design bug)"},
+  "seed_data_creation": "3 quote_requests created (API: TEST_iter96 Turnover; UI: TEST_iter96 UI Turnover; PM: TEST_iter96 PM Regress). All deleted from quote_requests and va_leads.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest /app/backend/tests/test_iter96_landlord_turnover.py (1 POST to quote-requests; rate limit is 5/hour per ingress IP). Static pages need wait_until='load'. React nav dropdown ids: nav-cleaning-deep, -move-out, -landlord-turnover, -fresh-start. Timeline testid: quote-timeline-asap-/-same-week.",
+  "rca of the issue": "Contrast bug: the CSS cascade. Tailwind utilities live in @layer utilities, and the unlayered .font-mono-label (index.css line 37) wins regardless of specificity, so its color var(--gb-text-2)=#4B5563 overrides text-white/70 and text-white/80."
+}

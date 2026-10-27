@@ -2605,3 +2605,11 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - Site-wide: Services menu "Move-Out Cleaning" after Deep Cleaning (8 static pages + React dropdown + NotFound/ServiceArea lists), homepage Move-Out card → /move-out-cleaning (default + link migration), /cleaning Move-In/Move-Out option link to checklist, /deep-cleaning trigger card → /move-out-cleaning, sitemap, homepage schema makesOffer. `/api/cleaning/track` accepts optional `page`.
 - Content decisions pending owner: job cards omitted (no verified move-out job), reviews via Elfsight widget, checklist kept in full with fridge/oven/baseboards/walls treated as INCLUDED (no add-ons in this calculator).
 - Tests: `backend/tests/test_iter95_move_out_cleaning.py` 20/20; frontend flows 100% (iteration_95.json).
+
+## 2026-10-27 — /landlord-turnover launch (iter 96)
+- New React page `frontend/src/pages/LandlordTurnover.jsx` (navy/orange PM styling, SiteHeader/SiteFooter/MobileActionBar), added to App routes + build-time prerender (ssr-entry/prerender ROUTES; verified build: 61.8 KB markup, ~1,240 words, 1 H1 / 10 H2, Service + 5 Offers / BreadcrumbList Home>Property Managers>Rental Turnovers / FAQPage JSON-LD).
+- `QuoteRequestForm` gained `fixedService`, `eyebrow`, `title`, `messageLabel`, `messagePlaceholder` props; turnover page locks service to "Rental turnover / eviction cleanout" (hidden input + locked label).
+- Photos: 3 real gallery photos of emptied units reused as WebP under `public/landlord-turnover/img/` (no verified turnover job → job cards + landlord-review section omitted; CONFIRM items defaulted: no REO line, no photo-report line, no net terms, valuables-set-aside line added since it's stated on other pages).
+- Site-wide: "Rental Turnovers" after Move-Out Cleaning in all menus (8 static + React + NotFound/ServiceArea), /property-managers new title + hero link, /junk-removal turnover/eviction links, /move-out-cleaning landlord link, sitemap, homepage schema.
+- Fix: `.font-mono-label` moved into `@layer components` so Tailwind color utilities win (fixed gray-on-navy labels on /, /property-managers, /landlord-turnover).
+- Tests: `backend/tests/test_iter96_landlord_turnover.py` 18/18; frontend flows 100% (iteration_96.json). Known pre-existing: quote rate limit keys on ingress IP (not X-Forwarded-For).

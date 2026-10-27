@@ -161,7 +161,8 @@ class TestSiteLinks:
         want = ["deep-cleaning", "move-out-cleaning", "fresh-start", "hoarding-cleanup", "junk-removal"]
         assert all(w in ids for w in want), (path, ids)
         idx = [ids.index(w) for w in want]
-        assert idx == sorted(idx) and idx[-1] - idx[0] == 4, (path, ids)
+        # iter96 inserted "landlord-turnover" right after move-out-cleaning
+        assert idx == sorted(idx) and idx[-1] - idx[0] == 5, (path, ids)
         assert 'href="/move-out-cleaning" data-testid="site-nav-link-move-out-cleaning"' in r.text
 
     def test_homepage_config(self):

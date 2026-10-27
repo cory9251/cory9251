@@ -34,13 +34,15 @@ body {
   letter-spacing: -0.02em;
 }
 
-.font-mono-label {
-  font-family: "IBM Plex Sans", sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--gb-text-2);
-  font-weight: 500;
+@layer components {
+  .font-mono-label {
+    font-family: "IBM Plex Sans", sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gb-text-2);
+    font-weight: 500;
+  }
 }
 
 /* Shadcn tokens — Light theme tuned to design system */
