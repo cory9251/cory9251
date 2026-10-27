@@ -1,0 +1,39 @@
+{
+  "summary": "Iteration 99: frontend test of the grouped Services nav. Static pages (all 10) at 360x800: the menu has the 13 links in the right order with the right hrefs and labels (Whole House Cleanout + visible NEW badge, Basement & Garage, Property Manager Services). There is no Home link. The 3 group headers are DIVs with Slate rgb(74,90,114) text and an Orange rgb(238,118,35) rule. The utility row is present. Items are Navy rgb(24,40,72). Group items are >=48px tall. No label wraps past 2 lines. The menu bottom is at 469-509px, so it fits under 800. Static desktop 1440: hover opens, a click after hover keeps it open, an outside click closes it. Enter and Space open it. ArrowDown cycles all 13 links and wraps; ArrowUp wraps to the last. Tab moves through all 13 and closes the menu on exit. Escape closes and returns focus to the toggle. Focus background is #1B2A22. Spot-checked 4 link clicks; they navigate to the right URL. React desktop on /, /property-managers, /landlord-turnover, /service-area and /digital (align right): 3 group headings share the same top, utility row present, all 13 testids in order, NEW badge shown, no nav-services-home. ArrowDown/ArrowUp/Home/End work, focus bg is rgb(27,42,34), Escape closes and focuses the toggle. React mobile 360x800 on /, /service-area, /landlord-turnover, /property-managers and /digital: 3 groups with 2 columns each, every item 48px, panel bottom 521-569, no Home item, brand links to '/', no duplicate Service Area or Property Managers entries. On the homepage the utility row is Service Area, How It Works (#how-it-works), Digital Services, What we do, Get a Quote. Regression nav pytest passed (9 tests). Bugs found: (1) a CSS class collision on 3 static pages breaks the desktop column alignment; (2) the How It Works link lands in the wrong place on mobile and from other pages.",
+  "backend_issues": {"critical": [], "minor": [{"endpoint": "/api/auth/me", "issue": "Returns 401 for anonymous visitors on every React page, which logs 'Failed to load resource' console errors. Likely there before this change."}]},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Static Services menu on /cleaning, /deep-cleaning, /move-out-cleaning", "issue": "Each of these pages has its own inline rule '.grp { margin-top:20px } .grp:first-child { margin-top:0 }' for the quote form. It also matches the nav's <li class='grp'>, so the Cleanouts and Landlords groups get margin-top 20px. On desktop the three .grp-h headers are not level (/deep-cleaning tops 75/94/94, /cleaning 79/99/99, /move-out 77/96/96); the other 6 pages are level. On mobile it adds an extra 20px gap between groups. Fix: add '.site-nav .grp { margin-top:0 }' to site-nav.css, or rename the nav class.", "selector": "[data-testid=site-nav-group-cleanouts], [data-testid=site-nav-group-landlords]", "priority": "HIGH"},
+      {"component": "Static header at 360px on /move-out-cleaning and /hoarding-cleanup", "issue": "Horizontal overflow even with the menu closed: scrollWidth is 373 and 366, and the call button is cut off at the right edge. Cause: site-nav.css @media(max-width:399px) sets 'header.top .brand small {white-space:nowrap}', and the long subtitles 'MOVE-OUT CLEANING · BALTIMORE' and 'HOARDING CLEANUP · BALTIMORE' push .hdr-actions off-screen. Prior iterations tested at 390px.", "selector": "header.top .brand small, [data-testid=mo-header-call], [data-testid=hc-header-call]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "React mobile homepage: How It Works link in the utility row", "issue": "After the tap the menu closes and the URL becomes /#how-it-works, but the #how-it-works section ends up at top=522px instead of under the 73px header. The landing point is off by about the height of the closed panel; only the section heading is visible at the bottom of the screen. Suggested fix: preventDefault, close the menu, then scrollIntoView on the next frame (or after the re-render), with scroll-margin-top set to var(--site-header-h).", "affected_selectors": ["[data-testid=mobile-nav-util-how-it-works]"]},
+      {"flow": "Cross-page /#how-it-works (static site-nav-link-how-it-works, React nav-util-how-it-works on subpages)", "issue": "Going to / with the #how-it-works hash usually stays at scrollY=0. Seen at 360 and 1440 from /junk-removal, and with a direct goto. The SPA renders the section after the browser has already tried to scroll to the hash. One fresh-context run did scroll (flaky). Suggested fix: on Home mount, once the sections have rendered, scroll to the element named by location.hash.", "affected_selectors": ["[data-testid=site-nav-link-how-it-works]", "[data-testid=nav-util-how-it-works]"]}
+    ],
+    "design_issues": [
+      {"screen": "React mobile menu on /landlord-turnover and /property-managers", "issues": ["The utility row shows both 'How It Works' (/#how-it-works) and the page anchor 'How it works' (#process). These are near-duplicate labels that go to different places."]},
+      {"screen": "React desktop dropdown", "issues": ["justify-between pushes the NEW badge to the far right of a wide column, well away from 'Whole House Cleanout'. Minor."]},
+      {"screen": "React header 360px", "issues": ["The brand subtitle 'BALTIMORE · MARYLAND' wraps to 2 lines. Cosmetic."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/nav_expectations.py", "/app/backend/tests/test_iter97_basement_garage.py"],
+  "action_items": [
+    "Add '.site-nav .grp { margin-top:0 }' to public/site-nav.css, or rename the page-local .grp classes on /cleaning, /deep-cleaning and /move-out-cleaning",
+    "Fix the mobile homepage How It Works landing offset (scroll after the menu has closed and re-rendered)",
+    "Add hash-scroll-on-mount to the homepage so links to /#how-it-works from other pages land on the section",
+    "Stop the 360px header overflow on /move-out-cleaning and /hoarding-cleanup (allow .brand small to wrap or shorten it, or let .brand shrink with min-width:0)",
+    "Optional: rename or de-duplicate the 'How it works' (#process) page anchor on /landlord-turnover and /property-managers mobile menus"
+  ],
+  "critical_code_review_comments": [
+    "site-nav.css uses generic class names (.grp, .util, .lbl, .new) that collide with page-local CSS on the static pages. Prefix them (sn-*) to avoid more bleed.",
+    "In MobileNavMenu, onClose on the hash link runs before the browser scrolls, which shifts the layout and causes the How It Works offset.",
+    "site-nav.js keydown handler only handles ArrowUp/ArrowDown; there is no Home/End, unlike the React version. Fine for the spec, but inconsistent."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped; nav regression pytest 9/9 passed)", "frontend": "~88%: core structure, order, labels, colours, sizes and keyboard pass; 2 layout bugs and 2 How It Works scroll bugs"},
+  "seed_data_creation": "None",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use wait_until='load' on static pages. Screenshot path must be a literal string, because the tool rewrites path expressions. For desktop .grp-h alignment, compare the getBoundingClientRect().top of the three [data-testid=site-nav-menu] .grp-h on /cleaning, /deep-cleaning and /move-out-cleaning. For How It Works, check document.getElementById('how-it-works').getBoundingClientRect().top is about 73 after clicking. The 401s on /api/auth/me are expected for anonymous users.",
+  "rca of the issue": "Column misalignment: inline '.grp{margin-top:20px}' on 3 static pages (lines ~72, 78, 135) also matches <li class='grp'> in the nav. 360px overflow: white-space:nowrap on .brand small in site-nav.css line 45. Mobile How It Works offset: the menu panel collapses during the hash jump. Cross-page How It Works: the hash target does not exist when the browser runs its native anchor scroll."
+}

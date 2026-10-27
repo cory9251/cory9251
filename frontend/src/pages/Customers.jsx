@@ -1,4 +1,18 @@
-import React from "react";
+import React, { useEffect } from "react";
+
+// Sections are rendered after the SPA mounts, so the browser's native hash jump misses them.
+const useHashScroll = () => {
+  useEffect(() => {
+    const go = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      const el = id && document.getElementById(id);
+      if (el) el.scrollIntoView({ block: "start" });
+    };
+    const t = setTimeout(go, 150);
+    window.addEventListener("hashchange", go);
+    return () => { clearTimeout(t); window.removeEventListener("hashchange", go); };
+  }, []);
+};
 import { useSeo } from "@/lib/useSeo";
 import { motion } from "framer-motion";
 import {
@@ -74,6 +88,7 @@ export default function CustomersPage() {
   const pairs = useFreshStartPairs();
   const { services, core_services: coreServices } = useHomepageConfig();
   const strip = services.filter((s) => s.strip);
+  useHashScroll();
 
   const hasPairs = !!(pairs && pairs.length);
   const navAnchors = NAV_ANCHORS.filter((a) => !a.needsPairs || hasPairs);

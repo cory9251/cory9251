@@ -241,11 +241,20 @@ export const MobileNavMenu = ({ open, onClose, anchors }) => {
       <ul className="mt-2 flex flex-wrap items-center gap-x-1 border-t border-[#1C1A17]/12 pt-1" data-testid="mobile-nav-utility-row">
         {[...UTILITY_LINKS, ...anchors.filter((a) => !UTILITY_LINKS.some((u) => u.href.replace(/^\//, "") === a.href.replace(/^\//, "")))].map((a) => {
           const href = path === "/" && a.href.startsWith("/#") ? a.href.slice(1) : a.href;
+          const onHashClick = (e) => {
+            e.preventDefault();
+            onClose();
+            const id = href.slice(1);
+            window.setTimeout(() => {
+              window.history.replaceState(null, "", href);
+              document.getElementById(id)?.scrollIntoView({ block: "start" });
+            }, 120);
+          };
           return (
           <li key={a.href}>
             <a
               href={href}
-              onClick={href.startsWith("#") ? onClose : undefined}
+              onClick={href.startsWith("#") ? onHashClick : undefined}
               data-testid={a.testid ? `mobile-${a.testid}` : `mobile-nav-${a.href.replace(/[#/]/g, "")}`}
               aria-current={a.href === path ? "page" : undefined}
               className={`${itemClass} text-[12.5px]`}

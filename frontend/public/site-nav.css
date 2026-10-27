@@ -17,6 +17,7 @@
 .site-nav .menu { position:absolute; right:0; top:calc(100% + 8px); width:max-content; max-width:min(92vw, 820px); margin:0; padding:12px 14px 10px; list-style:none; background:#FBFAF6; border:1px solid rgba(28,26,23,0.15); box-shadow:0 18px 40px -16px rgba(28,26,23,0.45); z-index:60; transform-origin:top right; animation:siteNavIn .15s ease; display:grid; grid-template-columns:repeat(3, auto); column-gap:22px; color:#182848; }
 @keyframes siteNavIn { from { opacity:0; transform:translateY(-4px) scale(0.98); } to { opacity:1; transform:none; } }
 .site-nav .menu ul { list-style:none; margin:0; padding:0; }
+.site-nav .menu li.grp, .site-nav .menu li.grp:first-child { margin:0; padding:0; }
 .site-nav .grp-h { display:flex; align-items:center; gap:8px; font-family:"Courier New",monospace; font-size:9.5px; font-weight:bold; letter-spacing:.22em; text-transform:uppercase; color:#4A5A72; padding:4px 4px 6px; white-space:nowrap; }
 .site-nav .grp-h .rule { display:inline-block; width:16px; height:2px; background:#EE7623; flex:none; }
 .site-nav .menu a { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:40px; padding:8px 8px; font-size:13.5px; font-weight:500; color:#182848; text-decoration:none; border-radius:1px; transition:background-color .12s ease, color .12s ease; }
@@ -42,5 +43,8 @@
 }
 @media (max-width:399px) {
   .hdr-actions { gap:6px; }
-  header.top .brand small { font-size:10px; letter-spacing:1.2px; white-space:nowrap; }
+  header.top .brand { min-width:0; flex:1 1 auto; }
+  header.top .brand > div { min-width:0; }
+  header.top .brand b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  header.top .brand small { font-size:10px; letter-spacing:1.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 }

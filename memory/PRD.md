@@ -2626,3 +2626,9 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - Photos: West Baltimore basement carpet-removal before/after reused as the only real carpet job card (framed as carpet removal). Reviews via Elfsight widget.
 - Site-wide: "Carpet Cleaning" after Deep Cleaning in all menus (10 static + React + NotFound/ServiceArea), homepage Carpet card → /carpet-cleaning (+ link migration), first "carpet" mention linked on /fresh-start, /move-out-cleaning, /hoarding-cleanup, /basement-garage-cleanout, /landlord-turnover (none on /deep-cleaning; /estate-cleanout doesn't exist), sitemap, homepage schema.
 - Tests: `backend/tests/test_iter98_carpet_cleaning.py` 35/35; frontend flows 100% (iteration_98.json).
+
+## 2026-10-27 — Services menu regrouped (iter 99)
+- Menu now has 3 labelled groups (Cleaning / Cleanouts & Junk / For Landlords & Property Managers), two columns per group on mobile, three columns on desktop, plus a subordinate utility row (Service Area, How It Works → /#how-it-works, Digital Services). Home removed from the menu (logo links home). Labels only: Fresh Start Transformation → Whole House Cleanout (NEW badge kept), Basement & Garage Cleanouts → Basement & Garage, For Property Managers → Property Manager Services. No URL changes.
+- Implemented in both places: static pages (inline <ul class=menu> markup in 10 public/*/index.html + site-nav.css grid) and React (CleaningNavDropdown.jsx NAV_GROUPS/UTILITY_LINKS, MobileNavMenu; SiteHeader no longer duplicates Service Area/PM in mobile).
+- Fixes from testing: .grp class collision on /cleaning,/deep-cleaning,/move-out-cleaning; 360px header overflow (brand text ellipsis); homepage hash landing (useHashScroll in Customers.jsx) and mobile How It Works scroll after menu close.
+- Tests: backend/tests/nav_expectations.py shared assertion (old iter94–97 nav tests patched to it; 123 passed); frontend iteration_99.json.
