@@ -133,9 +133,30 @@ class QuoteIn(BaseModel):
     sms_consent: bool = False
     website: Optional[str] = None  # honeypot
     service_tag: Optional[str] = Field(default=None, max_length=60)  # e.g. "Basement / garage cleanout"
+    # Carpet-cleaning funnel extras (/carpet-cleaning)
+    rooms: Optional[int] = Field(default=None, ge=0, le=50)
+    stairs_flights: Optional[int] = Field(default=None, ge=0, le=20)
+    pets_odor: Optional[bool] = None
+    carpet_removal: Optional[bool] = None
+    extra_services: Optional[bool] = None
 
 
-SERVICE_TAGS = {"basement / garage cleanout": "BASEMENT / GARAGE CLEANOUT"}
+SERVICE_TAGS = {"basement / garage cleanout": "BASEMENT / GARAGE CLEANOUT", "carpet cleaning": "CARPET CLEANING"}
+
+
+def _carpet_summary(p: "QuoteIn") -> List[str]:
+    parts = []
+    if p.rooms:
+        parts.append(f"{p.rooms} room{'s' if p.rooms != 1 else ''}")
+    if p.stairs_flights:
+        parts.append(f"{p.stairs_flights} flight{'s' if p.stairs_flights != 1 else ''} of stairs")
+    if p.pets_odor:
+        parts.append("pet/odor treatment")
+    if p.carpet_removal:
+        parts.append("carpet removal")
+    if p.extra_services:
+        parts.append("junk removal / deep clean too")
+    return parts or ["scope from photos"]
 
 
 @router.post("/quote")
@@ -167,17 +188,21 @@ async def junk_quote(payload: QuoteIn, request: Request):
     notes = (payload.access_notes or "").strip()
     heavy = any(k in items for k in ("construction_debris", "whole_property")) or payload.volume == "more"
     funnel = SERVICE_TAGS.get((payload.service_tag or "").strip().lower(), "JUNK REMOVAL")
+    is_carpet = funnel == "CARPET CLEANING"
+    scope_labels = _carpet_summary(payload) if is_carpet else item_labels
 
     detail_lines = [
         f"{funnel} quote request (photo-based — no site visit)",
-        f"What needs to go: {', '.join(item_labels)}",
+        (f"Carpet scope: {', '.join(scope_labels)}" if is_carpet else f"What needs to go: {', '.join(item_labels)}"),
         f"Roughly how much: {VOLUMES[payload.volume]}",
         f"How soon: {TIMELINES[payload.timeline]}",
         f"Location: {payload.location.strip()}",
-        f"Access notes: {notes or '—'}",
+        f"{'Notes' if is_carpet else 'Access notes'}: {notes or '—'}",
         "SMS consent: YES (client contact is EMAIL ONLY until a client A2P campaign is registered)",
     ]
-    if heavy:
+    if is_carpet:
+        detail_lines.pop(2)
+    if heavy and not is_carpet:
         detail_lines.insert(1, "⚠ QUOTE BY WEIGHT/SCOPE — construction load, whole property or oversized volume")
 
     qr_doc = {
@@ -185,7 +210,7 @@ async def junk_quote(payload: QuoteIn, request: Request):
         "name": payload.name.strip(),
         "phone": payload.phone.strip(),
         "email": email,
-        "service": f"{funnel} — " + " + ".join(item_labels),
+        "service": f"{funnel} — " + " + ".join(scope_labels),
         "timeline": TIMELINES[payload.timeline],
         "message": "\n".join(detail_lines),
         "address": payload.location.strip(),
@@ -220,6 +245,8 @@ async def junk_quote(payload: QuoteIn, request: Request):
         "timeline": payload.timeline,
         "access_notes": notes,
         "service_tag": funnel if funnel != "JUNK REMOVAL" else None,
+        "carpet": ({"rooms": payload.rooms, "stairs_flights": payload.stairs_flights, "pets_odor": bool(payload.pets_odor),
+                    "carpet_removal": bool(payload.carpet_removal), "extra_services": bool(payload.extra_services)} if is_carpet else None),
         "sms_consent": True,
         "heavy": heavy,
         "photos": [],
@@ -236,7 +263,7 @@ async def junk_quote(payload: QuoteIn, request: Request):
 
     await notify_admins(
         f"{funnel} quote: {payload.name.strip()}",
-        f"{' + '.join(item_labels)} · {VOLUMES[payload.volume]} · {payload.phone.strip()}",
+        f"{' + '.join(scope_labels)} · {payload.phone.strip()}" if is_carpet else f"{' + '.join(item_labels)} · {VOLUMES[payload.volume]} · {payload.phone.strip()}",
         url="/ops/quotes",
     )
     owner_html = "<br>".join(detail_lines) + (
@@ -246,7 +273,7 @@ async def junk_quote(payload: QuoteIn, request: Request):
         + "<br>Photos: uploading now — open the lead inbox to view them.</p>"
     )
     notify_sent = await email_admins(
-        f"[{funnel}] {payload.name.strip()} — {VOLUMES[payload.volume]}",
+        f"[{funnel}] {payload.name.strip()} — {', '.join(scope_labels) if is_carpet else VOLUMES[payload.volume]}",
         f"New {funnel.lower()} quote request", owner_html,
         cta_label="Open lead inbox", cta_url=f"{_public_base()}/ops/quotes",
     )

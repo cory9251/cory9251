@@ -138,7 +138,7 @@ export default function LandlordTurnover() {
             Eviction Cleanouts &amp; Rental Turnovers in <span style={{ color: ORANGE }}>Baltimore, MD</span>
           </motion.h1>
           <motion.p variants={fadeUp} className="mt-7 max-w-[720px] text-[15px] leading-[1.65] text-white/85 md:text-base" data-testid="lt-answer">
-            HCOB Property Services turns rental units across Baltimore City, Baltimore County and Howard County: we clear out what the last tenant left, deep clean, treat or replace carpet, paint, handle repairs, and hand the unit back rent-ready. One quote, one invoice, one point of contact instead of three vendors. Junk removal loads start at $125, and we quote from photos.
+            HCOB Property Services turns rental units across Baltimore City, Baltimore County and Howard County: we clear out what the last tenant left, deep clean, treat or replace <a href="/carpet-cleaning" data-testid="lt-carpet-link" className="font-bold underline underline-offset-4" style={{ color: ORANGE }}>carpet</a>, paint, handle repairs, and hand the unit back rent-ready. One quote, one invoice, one point of contact instead of three vendors. Junk removal loads start at $125, and we quote from photos.
           </motion.p>
           <motion.div variants={fadeUp} className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a href="#quote" data-testid="lt-hero-cta" className="inline-flex h-14 items-center justify-center gap-2 rounded-sm px-7 text-[14px] font-black text-white" style={{ backgroundColor: ORANGE }}>

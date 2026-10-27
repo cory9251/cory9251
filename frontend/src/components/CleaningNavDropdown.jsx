@@ -11,6 +11,7 @@ export const CLEANING_LINKS = [
   { href: "/", label: "Home", testid: "nav-services-home" },
   { href: "/cleaning", label: "All Cleaning Services", testid: "nav-cleaning-all" },
   { href: "/deep-cleaning", label: "Deep Cleaning", testid: "nav-cleaning-deep" },
+  { href: "/carpet-cleaning", label: "Carpet Cleaning", testid: "nav-cleaning-carpet" },
   { href: "/move-out-cleaning", label: "Move-Out Cleaning", testid: "nav-cleaning-move-out" },
   { href: "/landlord-turnover", label: "Rental Turnovers", testid: "nav-cleaning-landlord-turnover" },
   { href: "/fresh-start", label: "Fresh Start Transformation", testid: "nav-cleaning-fresh-start", isNew: true },

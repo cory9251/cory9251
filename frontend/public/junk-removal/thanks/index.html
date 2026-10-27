@@ -74,6 +74,7 @@
             <li><a href="/" data-testid="site-nav-link-home">Home</a></li>
             <li><a href="/cleaning" data-testid="site-nav-link-cleaning">All Cleaning Services</a></li>
             <li><a href="/deep-cleaning" data-testid="site-nav-link-deep-cleaning">Deep Cleaning</a></li>
+            <li><a href="/carpet-cleaning" data-testid="site-nav-link-carpet-cleaning">Carpet Cleaning</a></li>
             <li><a href="/move-out-cleaning" data-testid="site-nav-link-move-out-cleaning">Move-Out Cleaning</a></li>
             <li><a href="/landlord-turnover" data-testid="site-nav-link-landlord-turnover">Rental Turnovers</a></li>
             <li><a href="/fresh-start" data-testid="site-nav-link-fresh-start"><span>Fresh Start Transformation <span class="new">NEW</span></span></a></li>
@@ -118,6 +119,7 @@
     (function () {
       var q = new URLSearchParams(window.location.search);
       if (q.get("svc") === "basement") { var b = document.querySelector("[data-testid='jr-thanks-back']"); if (b) { b.href = "/basement-garage-cleanout/"; b.innerHTML = "&larr; Back to Basement &amp; Garage Cleanouts"; } }
+      if (q.get("svc") === "carpet") { var c = document.querySelector("[data-testid='jr-thanks-back']"); if (c) { c.href = "/carpet-cleaning/"; c.innerHTML = "&larr; Back to Carpet Cleaning"; } }
       var el = document.getElementById("thanks-photos");
       if (!q.has("p")) { el.textContent = "No photos? No problem \u2014 text a doorway shot to (410) 870-9347 any time and we'll firm up the number."; return; }
       var sent = parseInt(q.get("p"), 10) || 0, failed = parseInt(q.get("f"), 10) || 0;

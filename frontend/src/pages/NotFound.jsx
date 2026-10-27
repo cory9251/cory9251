@@ -7,6 +7,7 @@ const LINKS = [
   { to: "/", label: "Home" },
   { to: "/cleaning", label: "House Cleaning" },
   { to: "/deep-cleaning", label: "Deep Cleaning" },
+  { to: "/carpet-cleaning", label: "Carpet Cleaning" },
   { to: "/move-out-cleaning", label: "Move-Out Cleaning" },
   { to: "/landlord-turnover", label: "Rental Turnovers" },
   { to: "/fresh-start", label: "Fresh Start Transformation" },
