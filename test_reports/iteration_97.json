@@ -1,0 +1,17 @@
+{
+  "summary": "Iteration 97 — /basement-garage-cleanout static page + junk-removal service_tag mapping + site-wide nav/links. Backend/static pytest 28/28 pass (SEO title/meta/canonical, 1 h1, 11 h2, JSON-LD @graph LocalBusiness/Service offers 125-695 + shed minPrice 400 + labor UnitPriceSpecification 150/HOUR, Breadcrumb, FAQ 8, no ratings; visible price table + other prices match; 2 webp images w/ width/height/alt/lazy; service_tag mapping case-insensitive -> BASEMENT / GARAGE CLEANOUT, random/omitted -> JUNK REMOVAL; no consent 400; track page ok / unknown 400; nav order on 9 static pages; jr links; sitemap; homepage JSON-LD). UI (Playwright): basement form — chip preselected, no-consent shows jr-error, submit redirects to /junk-removal/thanks/?t=..&svc=basement, back link 'Back to Basement & Garage Cleanouts' -> /basement-garage-cleanout/; Mongo docs verified (service 'BASEMENT / GARAGE CLEANOUT — Garage, basement or attic', source junk_removal, jr service_tag set). /junk-removal regression submit -> 'JUNK REMOVAL — Furniture', back link 'Back to Junk Removal'; exactly one jr-tier-basement-link in rate card Three-quarter row after config re-render. React dropdown nav-cleaning-basement-garage directly after junk-removal on /, /service-area, /property-managers, /landlord-turnover. Mobile 390: no horizontal overflow, sticky bar shows past hero and hides at #quote, FAQ toggles. No bugs found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_iter97_basement_garage.py", "/app/test_reports/pytest/pytest_iter97.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "TrackIn.page accepts any free-form string up to 40 chars (no whitelist) — minor analytics-pollution risk; consider whitelisting known page keys.",
+    "basement-garage-cleanout/index.html duplicates the full junk-removal form JS (~150 lines); a shared /junk-removal/form.js would avoid drift between the two pages."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter97_basement_garage.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None persisted. 5 junk-removal quote submissions total (3 API, 2 UI) all cleaned from quote_requests, junk_removal_requests, leads, va_leads (TEST_iter97 prefix).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use wait_until='load' on static pages. html has scroll-behavior:smooth — when checking sticky bar hide at #quote use scrollIntoView({behavior:'instant'}) + wait. Quote rate limit 5/IP/hour counts quote_requests docs; the test file cleans up before/after. va_leads doc is created by UI submit (prospect_name)."
+}

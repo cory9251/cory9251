@@ -2613,3 +2613,9 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - Site-wide: "Rental Turnovers" after Move-Out Cleaning in all menus (8 static + React + NotFound/ServiceArea), /property-managers new title + hero link, /junk-removal turnover/eviction links, /move-out-cleaning landlord link, sitemap, homepage schema.
 - Fix: `.font-mono-label` moved into `@layer components` so Tailwind color utilities win (fixed gray-on-navy labels on /, /property-managers, /landlord-turnover).
 - Tests: `backend/tests/test_iter96_landlord_turnover.py` 18/18; frontend flows 100% (iteration_96.json). Known pre-existing: quote rate limit keys on ingress IP (not X-Forwarded-For).
+
+## 2026-10-27 — /basement-garage-cleanout launch (iter 97)
+- New static SEO page `frontend/public/basement-garage-cleanout/index.html` (~1,315 words; 1 H1 / 11 H2; Service with 5 load Offers + shed (minPrice 400) + labor (150/HOUR) / BreadcrumbList Home>Junk Removal>Basement & Garage / FAQPage). Reuses the /junk-removal photo form with hidden `service_tag` → `POST /api/junk-removal/quote` labels "BASEMENT / GARAGE CLEANOUT — …" (allowlisted via SERVICE_TAGS); track accepts `page`. Thanks redirect `?svc=basement` rewrites back link.
+- Photos: West Baltimore basement before/after reused (renamed); no garage/truck photos exist yet → job card 2 omitted; reviews via Elfsight widget; water-damage bullet left out (unconfirmed).
+- Site-wide: "Basement & Garage Cleanouts" directly under Junk Removal in all menus (9 static + React + NotFound/ServiceArea), /junk-removal WHOLE SPACES links + "Basement cleanouts →" on the three-quarter tier (static + config re-render), sitemap, homepage schema.
+- Tests: `backend/tests/test_iter97_basement_garage.py` 28/28; frontend flows 100% (iteration_97.json).
