@@ -387,11 +387,11 @@ body = f'''
 
           <label class="fld">Your role <small>(optional)</small></label>
           <div class="chips" id="role-chips" data-testid="ec-role">
-            <div class="chip" data-v="Family member">Family member</div>
-            <div class="chip" data-v="Executor / personal representative">Executor or personal representative</div>
-            <div class="chip" data-v="Attorney">Attorney</div>
-            <div class="chip" data-v="Realtor">Realtor</div>
-            <div class="chip" data-v="Other">Other</div>
+            <div class="chip" data-v="Family member" data-testid="ec-role-family">Family member</div>
+            <div class="chip" data-v="Executor / personal representative" data-testid="ec-role-executor">Executor or personal representative</div>
+            <div class="chip" data-v="Attorney" data-testid="ec-role-attorney">Attorney</div>
+            <div class="chip" data-v="Realtor" data-testid="ec-role-realtor">Realtor</div>
+            <div class="chip" data-v="Other" data-testid="ec-role-other">Other</div>
           </div>
 
           <label class="fld">What you need <small>(pick any)</small></label>
@@ -412,9 +412,9 @@ body = f'''
 
           <label class="fld">Best way to reach you <small>(optional)</small></label>
           <div class="chips" id="contact-chips" data-testid="ec-contact">
-            <div class="chip" data-v="Call">Call</div>
-            <div class="chip on" data-v="Text">Text</div>
-            <div class="chip" data-v="Email">Email</div>
+            <div class="chip" data-v="Call" data-testid="ec-contact-call">Call</div>
+            <div class="chip on" data-v="Text" data-testid="ec-contact-text">Text</div>
+            <div class="chip" data-v="Email" data-testid="ec-contact-email">Email</div>
           </div>
 
           <label class="fld" for="f-notes">Anything we should know? <small>(keep items, access, lockbox)</small></label>

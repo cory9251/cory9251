@@ -1,0 +1,34 @@
+{
+  "summary": "Iteration 100: tested the new /estate-cleanout static page and its site-wide links, backend and frontend. New pytest file test_iter100_estate_cleanout.py: 24 of 25 pass. Regression suites iter94 to iter98: 123 of 123 pass. Checked SEO (title, canonical, one H1, 13 H2s, no placeholders), the JSON-LD @graph (LocalBusiness, Service with 7 offers, BreadcrumbList, FAQPage with 9 questions matching the visible FAQ, no reviews or ratings), visible prices against the schema, the 2 webp images (200, width/height, lazy, no addresses in alt), the estimate API with the estate tag, and the nav order on all 9 funnel pages. Cross-links, sitemap, thanks page and /fresh-start title are also clean. In the UI: form validation for name/phone and ZIP works. A full submit with role, paint, carpet, deadline and contact chips sends service_tag 'Estate cleanout', removes paint_repairs from services and puts it in the notes, then lands on /fresh-start/thanks/?svc=estate with 'Back to Estate Cleanouts' pointing to /estate-cleanout/. Mobile sticky bar at 390px: hidden in the hero, shown after scrolling, hidden at the form, correct tel/sms/#quote links, no horizontal scroll. React desktop dropdown and mobile menu both show Estate Cleanouts right after Basement & Garage. The homepage chip and the NotFound link go to /estate-cleanout. Hoarding regression passes (svc=hoarding). The only failure: an unknown service value is quietly dropped (200) instead of returning 400/422.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/fresh-start/estimate", "issue": "The review expected an unknown service value (e.g. ['bogus_service']) to return 400/422. It returns 200: fresh_start.py line 169 drops unknown values, and an empty list falls back to ['not_sure']. This may be intended (it tolerates bad input), but it does not match the spec. Main agent should either confirm the behaviour or add validation (400 if any value is not in SERVICES)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/fresh-start/thanks?svc=estate", "issues": ["The header brand subtitle still says 'FRESH START · MARYLAND' for estate (and hoarding) submissions. Cosmetic; it could change with svc."]},
+      {"screen": "/estate-cleanout form", "issues": ["The individual chips in Role (ec-role) and Contact (ec-contact) have no data-testid. The service and timeline chips do.", "Chips are divs with no role=button or tabindex, so keyboard users cannot reach them. This pattern is shared with /fresh-start and /hoarding-cleanup."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter100_estate_cleanout.py", "/app/test_reports/pytest/pytest_iter100.xml"],
+  "action_items": [
+    "Decide whether POST /api/fresh-start/estimate should reject unknown service values with 400/422, or keep dropping them quietly. Then update the test or the code to match.",
+    "Optional: add data-testid to the role and contact chips (e.g. ec-role-attorney, ec-contact-call)."
+  ],
+  "critical_code_review_comments": [
+    "estate-cleanout/index.html is about 750 lines of inline HTML, CSS and JS, and the form script mostly duplicates /fresh-start and /hoarding-cleanup. A shared funnel-form.js would remove three copies of the upload and submit logic.",
+    "The funnel and service_tag mapping in fresh_start.py is two inline dicts (lines 188 and 240). A single constant mapping would avoid drift when the next funnel is added.",
+    "The rate limit (5 requests per IP per hour, source=fresh_start) is shared across the fresh-start, hoarding and estate funnels. Behind the ingress all test traffic may come from one IP, so test suites must clean up their docs to avoid 429s."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter100_estate_cleanout.py"],
+  "success_rate": {"backend": "96% (24/25 new; 123/123 regression)", "frontend": "100%"},
+  "seed_data_creation": "None kept. Test docs named TEST_iter100* were removed from quote_requests, fresh_start_requests and va_leads (the CRM mirror writes to va_leads by prospect_name, not to leads).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "test_iter100_estate_cleanout.py uses nav_expectations.assert_static_nav on 9 funnel pages. On the React homepage the desktop Services dropdown needs page.hover on nav-cleaning-toggle and then the item; a plain click toggles it closed. The mobile menu test ids are mobile-nav-cleaning-*. The CRM mirror for funnel forms writes to va_leads (prospect_name), so clean that collection too.",
+  "rca of the issue": "Unknown service values: EstimateIn.services is List[str] with no enum check. The handler filters with `[s for s in payload.services if s in SERVICES]` and falls back to not_sure, so no 4xx is ever raised."
+}
