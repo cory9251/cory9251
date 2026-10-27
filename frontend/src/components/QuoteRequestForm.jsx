@@ -22,7 +22,7 @@ const TIMELINES = [
 const PHONE_HREF = "tel:+14108709347";
 const PHONE_DISPLAY = "(410) 870-9347";
 
-export default function QuoteRequestForm() {
+export default function QuoteRequestForm({ fixedService = null, eyebrow = "Request a quote", title = "Tell us about your project.", messageLabel = "Anything else? (square footage, units, frequency…)", messagePlaceholder = "2BR apartment, need by Saturday. Roughly 900 sqft." }) {
   const apiBase = BACKEND_URL;
   const { services: serviceOptions } = useHomepageConfig();
   const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
@@ -32,7 +32,7 @@ export default function QuoteRequestForm() {
     name: "",
     phone: "",
     email: "",
-    service: "", // slug from the shared services list
+    service: fixedService || "", // slug from the shared services list, or the fixed label
     timeline: "",
     address: zipParam, // carried over from the Service Area ZIP checker
     message: "",
@@ -46,6 +46,7 @@ export default function QuoteRequestForm() {
 
   // Deep links: /?service=<slug>#quote on load, plus same-page jumps from cards/chips.
   useEffect(() => {
+    if (fixedService) return undefined;
     const pick = (slug) => {
       if (slug && serviceOptions.some((o) => o.slug === slug)) setF((s) => ({ ...s, service: slug }));
     };
@@ -53,7 +54,7 @@ export default function QuoteRequestForm() {
     const onPreselect = (e) => pick(e.detail);
     window.addEventListener(PRESELECT_EVENT, onPreselect);
     return () => window.removeEventListener(PRESELECT_EVENT, onPreselect);
-  }, [serviceParam, serviceOptions]);
+  }, [serviceParam, serviceOptions, fixedService]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -77,7 +78,7 @@ export default function QuoteRequestForm() {
     setSubmitting(true);
     try {
       // Backend keeps a single `service` string — send the human label, not the slug.
-      const label = serviceOptions.find((o) => o.slug === f.service)?.label || f.service;
+      const label = fixedService || serviceOptions.find((o) => o.slug === f.service)?.label || f.service;
       const payload = { ...f, service: label };
       await axios.post(`${apiBase}/api/public/quote-requests`, payload);
       setDone({ name: f.name.trim().split(/\s+/)[0] });
@@ -132,10 +133,10 @@ export default function QuoteRequestForm() {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <div className="font-mono-label text-[10px] text-[#0044FF]">
-            Request a quote
+            {eyebrow}
           </div>
           <h3 className="mt-1 font-display text-2xl sm:text-3xl font-black tracking-tight leading-tight">
-            Tell us about your project.
+            {title}
           </h3>
         </div>
         <div className="flex items-center gap-1 text-[10px] text-[#4B5563]">
@@ -204,6 +205,15 @@ export default function QuoteRequestForm() {
             autoComplete="email"
           />
         </Field>
+        {fixedService ? (
+          <Field label="Service" full>
+            <input type="hidden" name="service" value={fixedService} data-testid="quote-service-fixed" />
+            <div className="quote-input flex items-center justify-between gap-3" style={{ backgroundColor: "#F9FAFB" }} data-testid="quote-service-fixed-label">
+              <span className="font-semibold">{fixedService}</span>
+              <span className="font-mono-label text-[9px] text-[#4B5563]">Locked</span>
+            </div>
+          </Field>
+        ) : (
         <Field label="What do you need?" required full>
           <select
             data-testid="quote-service-select"
@@ -221,6 +231,7 @@ export default function QuoteRequestForm() {
             ))}
           </select>
         </Field>
+        )}
         <Field label="How soon?" required full>
           <div className="flex flex-wrap gap-2">
             {TIMELINES.map((t) => (
@@ -253,12 +264,12 @@ export default function QuoteRequestForm() {
             autoComplete="street-address"
           />
         </Field>
-        <Field label="Anything else? (square footage, units, frequency…)" full>
+        <Field label={messageLabel} full>
           <textarea
             data-testid="quote-input-message"
             value={f.message}
             onChange={update("message")}
-            placeholder="2BR apartment, need by Saturday. Roughly 900 sqft."
+            placeholder={messagePlaceholder}
             rows={3}
             className="quote-input resize-y"
           />

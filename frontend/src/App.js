@@ -10,6 +10,7 @@ import DigitalServices from "@/pages/DigitalServices";
 import NotFound from "@/pages/NotFound";
 import ServiceArea from "@/pages/ServiceArea";
 import PropertyManagers from "@/pages/PropertyManagers";
+import LandlordTurnover from "@/pages/LandlordTurnover";
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
 import Login from "@/pages/Login";
@@ -137,6 +138,7 @@ function RouterShell() {
       <Route path="/digital" element={<DigitalServices />} />
       <Route path="/service-area" element={<ServiceArea />} />
       <Route path="/property-managers" element={<PropertyManagers />} />
+      <Route path="/landlord-turnover" element={<LandlordTurnover />} />
       <Route path="/earn" element={<VAsLanding />} />
       <Route path="/work-with-us" element={<VAsLanding />} />
       <Route path="/virtual-professionals" element={<VAsLanding />} />

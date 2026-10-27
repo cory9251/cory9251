@@ -13,6 +13,7 @@ const ROUTES = [
   { path: "/", file: "index.html" },
   { path: "/service-area", file: path.join("service-area", "index.html") },
   { path: "/property-managers", file: path.join("property-managers", "index.html") },
+  { path: "/landlord-turnover", file: path.join("landlord-turnover", "index.html") },
 ];
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");

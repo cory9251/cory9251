@@ -15,7 +15,7 @@ const WHITE = "#FFFFFF";
 const LINE = "rgba(24,40,72,0.14)";
 
 export const PROPERTY_MANAGERS_SEO = {
-  title: "Property Managers | Turnovers, Cleanouts & Repairs by One Team — HCOB Property Services",
+  title: "Property Manager Services Baltimore, MD | One Vendor | HCOB",
   description: "Turnovers, eviction cleanouts and multi-unit programs across Baltimore and Maryland, run as one managed job under one point of contact. Set up a property account.",
   path: "/property-managers",
   og: {
@@ -92,6 +92,9 @@ export default function PropertyManagers() {
               <Phone size={16} weight="fill" /> Call or Text {PHONE_DISPLAY}
             </a>
           </motion.div>
+          <motion.p variants={fadeUp} className="mt-6 text-[14px] text-white/75" data-testid="pm-turnover-line">
+            Need a single unit turned now? <a href="/landlord-turnover" data-testid="pm-turnover-link" className="font-bold underline underline-offset-4" style={{ color: ORANGE }}>See eviction cleanouts and rental turnovers.</a>
+          </motion.p>
           </div>
           <motion.div variants={fadeUp} className="grid grid-cols-3 gap-6 border-t border-white/15 pt-8 lg:col-span-4 lg:grid-cols-1 lg:gap-7 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0" data-testid="pm-stat-row">
             {[["1", "Point of contact per portfolio"], ["13+", "Trades on call"], ["MD", "Statewide coverage"]].map(([k, l]) => (
