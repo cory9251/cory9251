@@ -12,6 +12,7 @@ const LINKS = [
   { to: "/fresh-start", label: "Fresh Start Transformation" },
   { to: "/hoarding-cleanup", label: "Hoarding Cleanup" },
   { to: "/junk-removal", label: "Junk Removal" },
+  { to: "/basement-garage-cleanout", label: "Basement & Garage Cleanouts" },
   { to: "/digital", label: "Digital Services" },
 ];
 

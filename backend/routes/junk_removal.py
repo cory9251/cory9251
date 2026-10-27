@@ -107,6 +107,7 @@ async def junk_config():
 
 class TrackIn(BaseModel):
     event: str
+    page: Optional[str] = Field(default=None, max_length=40)
 
 
 @router.post("/track")
@@ -114,7 +115,7 @@ async def junk_track(payload: TrackIn, request: Request):
     if payload.event not in TRACK_EVENTS:
         raise HTTPException(400, "Unknown event")
     await db.junk_removal_events.insert_one({
-        "event": payload.event, "at": _now_iso(),
+        "event": payload.event, "at": _now_iso(), "page": payload.page or "junk_removal",
         "ip": (request.client.host if request.client else "") or "unknown",
     })
     return {"ok": True}
@@ -131,6 +132,10 @@ class QuoteIn(BaseModel):
     access_notes: Optional[str] = Field(default=None, max_length=2000)
     sms_consent: bool = False
     website: Optional[str] = None  # honeypot
+    service_tag: Optional[str] = Field(default=None, max_length=60)  # e.g. "Basement / garage cleanout"
+
+
+SERVICE_TAGS = {"basement / garage cleanout": "BASEMENT / GARAGE CLEANOUT"}
 
 
 @router.post("/quote")
@@ -161,9 +166,10 @@ async def junk_quote(payload: QuoteIn, request: Request):
     item_labels = [ITEMS[i] for i in items]
     notes = (payload.access_notes or "").strip()
     heavy = any(k in items for k in ("construction_debris", "whole_property")) or payload.volume == "more"
+    funnel = SERVICE_TAGS.get((payload.service_tag or "").strip().lower(), "JUNK REMOVAL")
 
     detail_lines = [
-        "JUNK REMOVAL quote request (photo-based — no site visit)",
+        f"{funnel} quote request (photo-based — no site visit)",
         f"What needs to go: {', '.join(item_labels)}",
         f"Roughly how much: {VOLUMES[payload.volume]}",
         f"How soon: {TIMELINES[payload.timeline]}",
@@ -179,7 +185,7 @@ async def junk_quote(payload: QuoteIn, request: Request):
         "name": payload.name.strip(),
         "phone": payload.phone.strip(),
         "email": email,
-        "service": "JUNK REMOVAL — " + " + ".join(item_labels),
+        "service": f"{funnel} — " + " + ".join(item_labels),
         "timeline": TIMELINES[payload.timeline],
         "message": "\n".join(detail_lines),
         "address": payload.location.strip(),
@@ -213,6 +219,7 @@ async def junk_quote(payload: QuoteIn, request: Request):
         "volume": payload.volume,
         "timeline": payload.timeline,
         "access_notes": notes,
+        "service_tag": funnel if funnel != "JUNK REMOVAL" else None,
         "sms_consent": True,
         "heavy": heavy,
         "photos": [],
@@ -228,7 +235,7 @@ async def junk_quote(payload: QuoteIn, request: Request):
         logger.exception("CRM mirror for junk removal request failed (non-fatal)")
 
     await notify_admins(
-        f"JUNK REMOVAL quote: {payload.name.strip()}",
+        f"{funnel} quote: {payload.name.strip()}",
         f"{' + '.join(item_labels)} · {VOLUMES[payload.volume]} · {payload.phone.strip()}",
         url="/ops/quotes",
     )
@@ -239,8 +246,8 @@ async def junk_quote(payload: QuoteIn, request: Request):
         + "<br>Photos: uploading now — open the lead inbox to view them.</p>"
     )
     notify_sent = await email_admins(
-        f"[JUNK REMOVAL] {payload.name.strip()} — {VOLUMES[payload.volume]}",
-        "New junk removal quote request", owner_html,
+        f"[{funnel}] {payload.name.strip()} — {VOLUMES[payload.volume]}",
+        f"New {funnel.lower()} quote request", owner_html,
         cta_label="Open lead inbox", cta_url=f"{_public_base()}/ops/quotes",
     )
     email_sent = False

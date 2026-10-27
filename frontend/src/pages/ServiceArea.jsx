@@ -62,6 +62,7 @@ const TIERS = [
 
 const SERVICES = [
   { label: "Junk Removal", href: "/junk-removal", Icon: Truck, blurb: "Single items to full cleanouts — quoted from your photos." },
+  { label: "Basement & Garage Cleanouts", href: "/basement-garage-cleanout", Icon: Truck, blurb: "Stairs included. Garage bays from $375, packed basements from $525." },
   { label: "Deep Cleaning", href: "/deep-cleaning", Icon: Sparkle, blurb: "Top-to-bottom reset for kitchens, baths and every room." },
   { label: "Move-Out Cleaning", href: "/move-out-cleaning", Icon: Broom, blurb: "Deposit-ready: inside cabinets, inside appliances, every surface." },
   { label: "Rental Turnovers", href: "/landlord-turnover", Icon: Truck, blurb: "Eviction cleanouts, cleaning, paint and repairs — one vendor, one invoice." },

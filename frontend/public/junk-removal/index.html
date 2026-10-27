@@ -94,6 +94,7 @@
     .tier:first-child { border-top:0; }
     .tier .lbl { font-weight:900; font-size:14px; }
     .tier .lk { color:var(--mut); font-size:12.5px; margin-top:2px; }
+    .tier .lk .tier-link { display:inline-block; margin-left:6px; color:var(--terra); font-weight:bold; font-size:12px; text-decoration:none; border-bottom:1px solid var(--terra); }
     .tier .pr { font-weight:900; font-size:19px; color:var(--forest); white-space:nowrap; }
     /* Truck-fill graphic: cab + bed with a fill bar */
     .truck { position:relative; width:68px; height:34px; }
@@ -237,6 +238,7 @@
             <li><a href="/fresh-start" data-testid="site-nav-link-fresh-start"><span>Fresh Start Transformation <span class="new">NEW</span></span></a></li>
             <li><a href="/hoarding-cleanup" data-testid="site-nav-link-hoarding-cleanup">Hoarding Cleanup</a></li>
             <li><a href="/junk-removal" data-testid="site-nav-link-junk-removal">Junk Removal</a></li>
+            <li><a href="/basement-garage-cleanout" data-testid="site-nav-link-basement-garage-cleanout">Basement &amp; Garage Cleanouts</a></li>
             <li><a href="/service-area" data-testid="site-nav-link-service-area">Service Area</a></li>
             <li><a href="/property-managers" data-testid="site-nav-link-property-managers">For Property Managers</a></li>
             <li class="sep"><a href="/digital" data-testid="site-nav-link-digital">Digital Services</a></li>
@@ -276,7 +278,7 @@
         <div class="tier"><div class="truck" aria-hidden="true"><div class="bed"><i style="width:10%"></i></div><div class="cab"></div><div class="w1"></div><div class="w2"></div></div><div><div class="lbl">Minimum / small load</div><div class="lk">A few items &mdash; a mattress and a chair</div></div><div class="pr">$125</div></div>
         <div class="tier"><div class="truck" aria-hidden="true"><div class="bed"><i style="width:25%"></i></div><div class="cab"></div><div class="w1"></div><div class="w2"></div></div><div><div class="lbl">Quarter load</div><div class="lk">A small room's worth</div></div><div class="pr">$225</div></div>
         <div class="tier"><div class="truck" aria-hidden="true"><div class="bed"><i style="width:50%"></i></div><div class="cab"></div><div class="w1"></div><div class="w2"></div></div><div><div class="lbl">Half load</div><div class="lk">A garage bay or a full bedroom</div></div><div class="pr">$375</div></div>
-        <div class="tier"><div class="truck" aria-hidden="true"><div class="bed"><i style="width:75%"></i></div><div class="cab"></div><div class="w1"></div><div class="w2"></div></div><div><div class="lbl">Three-quarter load</div><div class="lk">A packed basement</div></div><div class="pr">$525</div></div>
+        <div class="tier"><div class="truck" aria-hidden="true"><div class="bed"><i style="width:75%"></i></div><div class="cab"></div><div class="w1"></div><div class="w2"></div></div><div><div class="lbl">Three-quarter load</div><div class="lk">A packed basement <a class="tier-link" href="/basement-garage-cleanout" data-testid="jr-tier-basement-link">Basement cleanouts &rarr;</a></div></div><div class="pr">$525</div></div>
         <div class="tier"><div class="truck" aria-hidden="true"><div class="bed"><i style="width:100%"></i></div><div class="cab"></div><div class="w1"></div><div class="w2"></div></div><div><div class="lbl">Full load</div><div class="lk">A full garage or small apartment</div></div><div class="pr">$695</div></div>
       </div>
 
@@ -307,7 +309,7 @@
       <div class="cols">
         <div class="card"><b>FURNITURE</b><span>couches, sectionals, mattresses, box springs, dressers, tables, bed frames, office furniture</span></div>
         <div class="card"><b>APPLIANCES</b><span>refrigerators, freezers, washers, dryers, stoves, dishwashers, water heaters, window AC units</span></div>
-        <div class="card"><b>WHOLE SPACES</b><span>garage cleanouts, basement cleanouts, attic cleanouts, shed teardowns, yard debris, storage units</span></div>
+        <div class="card"><b>WHOLE SPACES</b><span><a href="/basement-garage-cleanout" data-testid="jr-garage-cleanouts-link" style="color:var(--terra);font-weight:bold">garage cleanouts</a>, <a href="/basement-garage-cleanout" data-testid="jr-basement-cleanouts-link" style="color:var(--terra);font-weight:bold">basement cleanouts</a>, attic cleanouts, shed teardowns, yard debris, storage units</span></div>
         <div class="card"><b>DEBRIS</b><span>construction and renovation debris, drywall, lumber, flooring, fencing, tires, scrap metal, electronics</span></div>
       </div>
       <div class="cant"><b>What we can't take:</b> paint, fuel, chemicals, asbestos, and anything hazardous. Ask us anyway &mdash; we'll tell you straight and point you to who can.</div>
@@ -533,7 +535,8 @@
       if (!c) return;
       if (c.load_tiers && c.load_tiers.length) {
         $("rate-card").innerHTML = c.load_tiers.map(function (t) {
-          return "<div class='tier'><div class='truck' aria-hidden='true'><div class='bed'><i style='width:" + Math.max(0, Math.min(100, Number(t.fill) || 0)) + "%'></i></div><div class='cab'></div><div class='w1'></div><div class='w2'></div></div><div><div class='lbl'>" + esc(t.label) + "</div><div class='lk'>" + esc(t.looks_like) + "</div></div><div class='pr'>" + esc(t.price) + "</div></div>";
+          var link = /three-quarter|packed basement/i.test((t.label || "") + " " + (t.looks_like || "")) ? " <a class='tier-link' href='/basement-garage-cleanout' data-testid='jr-tier-basement-link'>Basement cleanouts &rarr;</a>" : "";
+          return "<div class='tier'><div class='truck' aria-hidden='true'><div class='bed'><i style='width:" + Math.max(0, Math.min(100, Number(t.fill) || 0)) + "%'></i></div><div class='cab'></div><div class='w1'></div><div class='w2'></div></div><div><div class='lbl'>" + esc(t.label) + "</div><div class='lk'>" + esc(t.looks_like) + link + "</div></div><div class='pr'>" + esc(t.price) + "</div></div>";
         }).join("");
       }
       if (c.single_items && c.single_items.length) {

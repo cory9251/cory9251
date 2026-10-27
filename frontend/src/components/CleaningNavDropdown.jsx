@@ -16,6 +16,7 @@ export const CLEANING_LINKS = [
   { href: "/fresh-start", label: "Fresh Start Transformation", testid: "nav-cleaning-fresh-start", isNew: true },
   { href: "/hoarding-cleanup", label: "Hoarding Cleanup", testid: "nav-cleaning-hoarding-cleanup" },
   { href: "/junk-removal", label: "Junk Removal", testid: "nav-cleaning-junk-removal" },
+  { href: "/basement-garage-cleanout", label: "Basement & Garage Cleanouts", testid: "nav-cleaning-basement-garage" },
   { href: "/digital", label: "Digital Services", testid: "nav-services-digital", sep: true },
 ];
 
