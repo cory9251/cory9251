@@ -1397,6 +1397,8 @@ from routes.cleaning import router as cleaning_router  # noqa: E402
 api.include_router(cleaning_router)
 from routes.fresh_start import router as fresh_start_router  # noqa: E402
 api.include_router(fresh_start_router)
+from routes.estate_checklist import router as estate_checklist_router  # noqa: E402
+api.include_router(estate_checklist_router)
 from routes.fresh_start_case_studies import router as fresh_start_cs_router  # noqa: E402
 api.include_router(fresh_start_cs_router)
 from routes.junk_removal import router as junk_removal_router  # noqa: E402

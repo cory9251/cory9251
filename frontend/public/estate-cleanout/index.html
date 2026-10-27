@@ -195,6 +195,27 @@
     .progress { margin-top:12px; font-size:13px; color:var(--forest); font-weight:bold; }
     .hide { display:none !important; }
     .fine { font-size:12px; color:var(--mut); margin-top:12px; }
+    /* Checklist lead magnet */
+    .ck { background:var(--forest); color:#fff; border-radius:3px; padding:28px 20px; margin-top:18px; display:grid; grid-template-columns:1fr; gap:22px; }
+    .ck .mono { color:#E8B4A5; }
+    .ck h3 { color:#fff; font-size:20px; line-height:1.15; margin:8px 0 10px; }
+    .ck p { color:#D6DAD3; font-size:14.5px; }
+    .ck ul { margin:0; padding:0; list-style:none; }
+    .ck li { position:relative; padding:5px 0 5px 24px; font-size:13.5px; color:#D6DAD3; }
+    .ck li::before { content:""; position:absolute; left:0; top:11px; width:13px; height:13px; border:1.5px solid var(--terra); border-radius:2px; }
+    .ck-form { background:#fff; color:var(--char); border-radius:3px; padding:18px 16px 16px; border-top:5px solid var(--terra); }
+    .ck-form label.fld { margin-top:12px; }
+    .ck-form label.fld:first-child { margin-top:0; }
+    .ck-form select { width:100%; padding:13px; border:1px solid var(--line); border-radius:2px; font-size:16px; font-family:inherit; background:#fff; color:var(--char); }
+    .ck-form .btn { width:100%; margin-top:16px; }
+    .ck-form .fine { margin-top:10px; }
+    .ck-done { text-align:center; padding:8px 0 4px; }
+    .ck-done .ok { display:inline-grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--sage); color:var(--forest); font-weight:900; font-size:22px; margin-bottom:10px; }
+    .ck-done b { display:block; font-size:16px; margin-bottom:6px; }
+    .ck-done p { color:var(--mut); font-size:13.5px; }
+    .ck-done .btn { width:100%; }
+    @media (min-width:720px) { .ck { grid-template-columns:1.1fr 1fr; align-items:start; padding:32px 28px; } }
+    .ck-form input:focus-visible, .ck-form select:focus-visible, .ck-form .btn:focus-visible { outline:3px solid var(--terra); outline-offset:2px; }
     footer.nap { text-align:center; font-size:12.5px; color:var(--mut); padding:28px 0 60px; line-height:1.9; }
     .nap b { display:block; color:var(--char); font-size:14px; }
     .nap a { color:var(--terra); font-weight:bold; text-decoration:none; }
@@ -306,6 +327,7 @@
         <a class="btn ghost js-call" href="tel:+14108709347" data-testid="ec-hero-call">Call (410) 870-9347 or text photos</a>
       </div>
       <div class="trust" data-testid="ec-trust-strip">4.9&#9733; on Google (43 reviews) &nbsp;&bull;&nbsp; Published prices &mdash; loads from $125 &nbsp;&bull;&nbsp; Vetted crews, GPS-verified arrival &nbsp;&bull;&nbsp; Confidentiality agreement on every job</div>
+      <p class="small" style="margin-top:12px">Not ready for a quote? <a href="#checklist" data-testid="ec-hero-checklist-link">Download the free Maryland executor checklist</a>.</p>
     </div>
   </section>
 
@@ -430,6 +452,47 @@
         <li>A full house usually means dozens of items, so a cleanout crew is faster.</li>
       </ul></div>
       <p class="small" style="margin-top:10px">City and County rules as of October 2026. Check baltimorecity.gov or baltimorecountymd.gov for current details.</p>
+
+      <div class="ck" id="checklist" data-testid="ec-checklist">
+        <div>
+          <div class="mono">Free Download</div>
+          <h3 id="ck-title">Executor Checklist: Clearing a Parent's Home in Maryland</h3>
+          <p>A printable 4-page checklist for families and personal representatives. Tape it to the fridge in the house and check things off as you go.</p>
+          <ul data-testid="ec-checklist-points">
+            <li>What to secure in the first 48 hours, before anyone sorts a box</li>
+            <li>Maryland's personal representative and inventory rules in plain language</li>
+            <li>The paperwork to find and keep, and who to notify</li>
+            <li>A six-pile sort plan, where valuables hide, and what haulers can't take</li>
+            <li>How to get the house emptied, cleaned and listing-ready</li>
+          </ul>
+        </div>
+        <form class="ck-form" id="ck-form" aria-labelledby="ck-title" data-testid="ec-checklist-form" novalidate>
+          <label class="fld" for="ck-email">Email <small>(we send the PDF here)</small></label>
+          <input type="email" id="ck-email" maxlength="160" autocomplete="email" inputmode="email" required data-testid="ec-checklist-email" />
+          <label class="fld" for="ck-name">First name <small>(optional)</small></label>
+          <input type="text" id="ck-name" maxlength="120" autocomplete="given-name" data-testid="ec-checklist-name" />
+          <label class="fld" for="ck-role">Your role <small>(optional)</small></label>
+          <select id="ck-role" data-testid="ec-checklist-role">
+            <option value="">Choose one</option>
+            <option>Family member</option>
+            <option>Executor / personal representative</option>
+            <option>Attorney</option>
+            <option>Realtor</option>
+            <option>Other</option>
+          </select>
+          <input type="text" id="ck-website" style="display:none" tabindex="-1" autocomplete="off" />
+          <div class="msg err hide" id="ck-err" role="alert" data-testid="ec-checklist-error"></div>
+          <button type="submit" class="btn" id="ck-submit" data-testid="ec-checklist-submit">Email me the checklist</button>
+          <div class="fine">Free, no obligation. We'll also send one follow-up with how photo quotes work. <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</div>
+        </form>
+        <div class="ck-form ck-done hide" id="ck-done" data-testid="ec-checklist-done" aria-live="polite">
+          <div class="ok" aria-hidden="true">&#10003;</div>
+          <b>Your checklist is ready</b>
+          <p id="ck-done-msg">We also emailed you a copy so it's easy to find later.</p>
+          <a class="btn" id="ck-download" href="/api/estate-cleanout/checklist.pdf" target="_blank" rel="noopener" data-testid="ec-checklist-download">Open the checklist (PDF)</a>
+          <p style="margin-top:14px">Ready for a price? <a href="#quote" data-testid="ec-checklist-to-quote">Send photos for a quote</a>.</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -731,6 +794,30 @@
         .catch(function (e) { btn.disabled = false; btn.textContent = "Get my price"; prog.classList.add("hide"); err.textContent = (e && e.message) || "Something went wrong — call or text (410) 870-9347."; err.classList.remove("hide"); });
     });
     track("page_view");
+    (function () {
+      var form = $("ck-form"), done = $("ck-done"), err = $("ck-err"), btn = $("ck-submit");
+      if (!form) return;
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        err.classList.add("hide");
+        var email = $("ck-email").value.trim();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = "Enter the email address we should send the checklist to."; err.classList.remove("hide"); $("ck-email").focus(); return; }
+        btn.disabled = true; btn.textContent = "Sending…";
+        fetch("/api/estate-cleanout/checklist", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email, name: $("ck-name").value.trim() || null, role: $("ck-role").value || null, website: $("ck-website").value })
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (res) {
+            if (!res.ok) { var dt = res.d && res.d.detail; throw new Error(Array.isArray(dt) ? "Please check your email address and try again." : (dt || "Something went wrong.")); }
+            if (res.d.download_url) $("ck-download").setAttribute("href", res.d.download_url);
+            if (!res.d.emailed) $("ck-done-msg").textContent = "Open it below and save it to your phone or print it.";
+            form.classList.add("hide"); done.classList.remove("hide");
+            try { window.gtag && gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "estate_checklist" }); } catch (e) {}
+            $("ck-download").focus();
+          })
+          .catch(function (e) { btn.disabled = false; btn.textContent = "Email me the checklist"; err.textContent = (e && e.message) || "Something went wrong — call or text (410) 870-9347."; err.classList.remove("hide"); });
+      });
+    })();
     (function () {
       var bar = $("sticky-cta"), hero = $("hero"), form = $("quote");
       if (!bar || !("IntersectionObserver" in window)) return;
