@@ -137,6 +137,9 @@ export default function CustomersPage() {
             <motion.p variants={fadeUp} className="mt-5 text-[12px] text-white/60" data-testid="hero-trust-strip">
               Vetted local crews &nbsp;•&nbsp; Prices published, not negotiated &nbsp;•&nbsp; Based in Gwynn Oak, serving all of Maryland
             </motion.p>
+            <motion.p variants={fadeUp} className="mt-4 text-[14px] text-white/85">
+              Need it today? <a href="/same-day-cleaning" data-testid="need-it-today" className="font-bold underline underline-offset-4" style={{ color: ORANGE }}>Same-day cleaning in Baltimore — request by noon.</a>
+            </motion.p>
           </div>
 
           {/* Stat row — horizontal on mobile, stacked panel on desktop */}

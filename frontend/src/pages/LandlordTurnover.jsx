@@ -151,6 +151,9 @@ export default function LandlordTurnover() {
           <motion.div variants={fadeUp} className="mt-8 font-mono-label text-[10px] tracking-[0.2em] text-white/80" data-testid="lt-trust-strip">
             One vendor for every trade &nbsp;•&nbsp; GPS-verified arrival, platform-tracked work &nbsp;•&nbsp; Rent-ready hand-back
           </motion.div>
+          <motion.p variants={fadeUp} className="mt-5 text-[14px] text-white/80">
+            Need it today? <a href="/same-day-cleaning" data-testid="need-it-today" className="font-bold underline underline-offset-4" style={{ color: ORANGE }}>Same-day turnover cleaning in Baltimore — request by noon.</a>
+          </motion.p>
         </motion.div>
       </section>
 

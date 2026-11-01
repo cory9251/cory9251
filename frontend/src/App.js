@@ -38,6 +38,7 @@ import AdminCleaningFunnel from "@/pages/admin/AdminCleaningFunnel";
 import AdminFreshStart from "@/pages/admin/AdminFreshStart";
 import AdminJunkRemoval from "@/pages/admin/AdminJunkRemoval";
 import AdminServiceArea from "@/pages/admin/AdminServiceArea";
+import AdminSameDay from "@/pages/admin/AdminSameDay";
 import AdminHomepage from "@/pages/admin/AdminHomepage";
 import AdminVAOverview from "@/pages/admin/AdminVAOverview";
 import AdminVAAnalytics from "@/pages/admin/AdminVAAnalytics";
@@ -181,6 +182,7 @@ function RouterShell() {
         <Route path="fresh-start" element={<AdminFreshStart />} />
         <Route path="junk-removal" element={<AdminJunkRemoval />} />
         <Route path="service-area" element={<AdminServiceArea />} />
+        <Route path="same-day" element={<AdminSameDay />} />
         <Route path="homepage" element={<AdminHomepage />} />
         <Route path="reports" element={<AdminReports />} />
         <Route path="email-blast" element={<AdminEmailBlast />} />

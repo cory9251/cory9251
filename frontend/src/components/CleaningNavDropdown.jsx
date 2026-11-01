@@ -20,6 +20,7 @@ export const NAV_GROUPS = [
       { href: "/deep-cleaning", label: "Deep Cleaning", testid: "nav-cleaning-deep" },
       { href: "/carpet-cleaning", label: "Carpet Cleaning", testid: "nav-cleaning-carpet" },
       { href: "/move-out-cleaning", label: "Move-Out Cleaning", testid: "nav-cleaning-move-out" },
+      { href: "/same-day-cleaning", label: "Same-Day Cleaning", testid: "nav-cleaning-same-day" },
       { href: "/cleaning", label: "All Cleaning Services", testid: "nav-cleaning-all" },
     ],
   },

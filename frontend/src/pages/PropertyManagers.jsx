@@ -94,6 +94,7 @@ export default function PropertyManagers() {
           </motion.div>
           <motion.p variants={fadeUp} className="mt-6 text-[14px] text-white/75" data-testid="pm-turnover-line">
             Need a single unit turned now? <a href="/landlord-turnover" data-testid="pm-turnover-link" className="font-bold underline underline-offset-4" style={{ color: ORANGE }}>See eviction cleanouts and rental turnovers.</a>
+            {" "}Need it today? <a href="/same-day-cleaning" data-testid="need-it-today" className="font-bold underline underline-offset-4" style={{ color: ORANGE }}>Same-day cleaning in Baltimore — request by noon.</a>
           </motion.p>
           </div>
           <motion.div variants={fadeUp} className="grid grid-cols-3 gap-6 border-t border-white/15 pt-8 lg:col-span-4 lg:grid-cols-1 lg:gap-7 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0" data-testid="pm-stat-row">

@@ -121,6 +121,9 @@ export default function ServiceArea() {
           <p className="mt-6 text-[12px] leading-relaxed" style={{ color: SLATE }} data-testid="service-area-trust-strip">
             Based in Gwynn Oak &nbsp;•&nbsp; Serving all of Maryland &nbsp;•&nbsp; Same crews, same prices, wherever you are
           </p>
+          <p className="mt-3 text-[14px] font-bold">
+            <a href="/same-day-cleaning" data-testid="need-it-today" className="underline underline-offset-4" style={{ color: "#9A4512" }}>Need it today? Same-day cleaning in Baltimore — request by noon.</a>
+          </p>
           </div>
           <aside className="hidden lg:col-span-5 lg:block lg:pl-6 lg:pt-10" aria-label="Coverage at a glance" data-testid="service-area-glance">
             <div className="rounded-sm border bg-white/70 p-6" style={{ borderColor: "rgba(24,40,72,0.15)" }}>
