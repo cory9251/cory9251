@@ -14,7 +14,7 @@
   }, "s_anon");
 
   function track(ev, meta, gaParams) {
-    try { window.gtag && gtag("event", ev, Object.assign({ page_path: "/same-day-cleaning" }, gaParams || (meta ? { label: meta } : {}))); } catch (e) {}
+    try { window.gtag && window.gtag("event", ev, Object.assign({ page_path: "/same-day-cleaning" }, gaParams || (meta ? { label: meta } : {}))); } catch (e) {}
     try { fetch(API + "/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event: ev, meta: meta ? String(meta).slice(0, 80) : null, sid: sid }), keepalive: true }); } catch (e) {}
   }
   qsa(".js-call").forEach(function (a) { a.addEventListener("click", function () { track("click_call", a.getAttribute("data-place") || "page", { placement: a.getAttribute("data-place") || "page" }); }); });
@@ -188,12 +188,12 @@
       var el = $("e-" + e.key); if (el) { el.textContent = e.msg; el.classList.remove("hide"); }
       if (e.input) { e.input.setAttribute("aria-invalid", "true"); }
       var li = document.createElement("li"), a = document.createElement("a"); a.href = "#" + (e.focusId || ("e-" + e.key)); a.textContent = e.msg;
-      a.addEventListener("click", function (ev) { ev.preventDefault(); var f = $(e.focusId); if (f) f.focus(); });
+      a.addEventListener("click", function (ev) { ev.preventDefault(); var f = $(e.focusId); if (f && f.offsetParent !== null) f.focus(); });
       li.appendChild(a); list.appendChild(li);
       track("form_error", e.key);
     });
     $("err-sum").classList.remove("hide");
-    var first = $(errs[0].focusId); if (first) first.focus(); else $("err-sum").focus();
+    var first = $(errs[0].focusId); if (first && first.offsetParent !== null) first.focus(); else $("err-sum").focus();
     return true;
   }
   function v1() {
@@ -307,6 +307,7 @@
   // ── Submit ────────────────────────────────────────────────────────────────
   qs("#sd-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
+    if (S.step < 3) { $("next-" + S.step).click(); return; }
     if (showErrors(v3())) return;
     var btn = $("f-submit"); btn.disabled = true; btn.textContent = "Sending\u2026";
     var dl = qs("input[name=deadline]:checked").value;
@@ -328,7 +329,7 @@
         $("done-eta").textContent = res.d.eta || "soon";
         qs("#sd-form").classList.add("hide"); $("done").classList.remove("hide");
         track("form_submit", res.d.tier || "", { tier: res.d.tier || "", files: files.length });
-        try { window.gtag && gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "same_day" }); } catch (e) {}
+        try { window.gtag && window.gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "same_day" }); } catch (e) {}
         $("quote").scrollIntoView({ behavior: "auto", block: "start" });
         $("done-title").setAttribute("tabindex", "-1"); $("done-title").focus({ preventScroll: true });
         uploadAll(res.d.request_id, res.d.upload_token);
