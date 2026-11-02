@@ -152,6 +152,7 @@ import bcrypt
 import jwt
 import requests
 import resend
+from config import client_ip
 from fastapi import (
     FastAPI,
     APIRouter,
@@ -840,7 +841,7 @@ async def create_quote_request(payload: QuoteRequestIn, request: Request):
         raise HTTPException(400, "Name and phone are required.")
 
     # Light rate-limit: max 5 leads per IP per hour.
-    ip = (request.client.host if request.client else "") or "unknown"
+    ip = client_ip(request)
     one_hour_ago = (
         datetime.now(timezone.utc) - timedelta(hours=1)
     ).isoformat()

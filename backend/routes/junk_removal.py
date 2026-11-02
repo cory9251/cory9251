@@ -17,7 +17,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, File, Form
 from pydantic import BaseModel, Field
 
-from config import db, logger, APP_NAME
+from config import db, logger, APP_NAME, client_ip
 from auth_deps import require_admin
 from notifications import _public_base, email_admins, notify_admins
 from storage import put_object
@@ -116,7 +116,7 @@ async def junk_track(payload: TrackIn, request: Request):
         raise HTTPException(400, "Unknown event")
     await db.junk_removal_events.insert_one({
         "event": payload.event, "at": _now_iso(), "page": payload.page or "junk_removal",
-        "ip": (request.client.host if request.client else "") or "unknown",
+        "ip": client_ip(request),
     })
     return {"ok": True}
 
@@ -174,7 +174,7 @@ async def junk_quote(payload: QuoteIn, request: Request):
     if payload.timeline not in TIMELINES:
         raise HTTPException(400, "Pick how soon you need it gone.")
 
-    ip = (request.client.host if request.client else "") or "unknown"
+    ip = client_ip(request)
     recent = await db.quote_requests.count_documents(
         {"ip": ip, "source": "junk_removal", "created_at": {"$gte": _ago(1)}})
     if recent >= 5:
@@ -342,7 +342,7 @@ async def junk_photo_upload(
     if not req.get("photos"):
         await db.junk_removal_events.insert_one({
             "event": "photo_upload", "at": now,
-            "ip": (request.client.host if request.client else "") or "unknown",
+            "ip": client_ip(request),
         })
     return {"ok": True, "count": len(req.get("photos") or []) + 1, "max": MAX_PHOTOS}
 

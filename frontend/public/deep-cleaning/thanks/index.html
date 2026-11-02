@@ -121,7 +121,7 @@
       
       <section class="next" aria-labelledby="ty-next-h">
         <h2 id="ty-next-h">What happens next</h2>
-        <ol id="ty-steps" data-testid="ty-steps"><li data-testid="ty-step-1">Check your email for your booking confirmation and secure deposit payment link.</li><li data-testid="ty-step-2">We text you before the visit with your cleaner's arrival window.</li><li data-testid="ty-step-3">Your cleaner arrives on your date &mdash; you only pay the balance once it's done.</li></ol>
+        <ol id="ty-steps" data-testid="ty-steps"><li data-testid="ty-step-1">Check your email for your booking confirmation and secure deposit payment link.</li><li data-testid="ty-step-2">We text you before the visit with your cleaner's arrival window.</li><li data-testid="ty-step-3">Your cleaner arrives on your booked date.</li></ol>
       </section>
       <p class="note" style="margin-top:22px">Questions? We're open 24 hours, 7 days a week.</p>
       <div class="cta-row">
@@ -154,10 +154,12 @@
       } else if (CFG.booking) {
         var bits = [];
         if (q.get("svc")) bits.push(q.get("svc"));
-        if (q.get("date")) bits.push("on " + q.get("date"));
+        var dt = q.get("date"), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dt || "");
+        if (m) dt = new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+        if (dt) bits.push("on " + dt);
         var line = bits.join(" ");
         if (q.get("price")) line += (line ? " \u00b7 " : "") + "Price: " + q.get("price");
-        if (q.get("deposit")) line += " \u00b7 Deposit due: $" + q.get("deposit");
+        if (q.get("deposit")) line += " \u00b7 Deposit due: " + q.get("deposit");
         if (line) show("ty-details", line);
       }
       if (CFG.eta && q.get("eta") && $("ty-eta")) $("ty-eta").textContent = "by " + q.get("eta");

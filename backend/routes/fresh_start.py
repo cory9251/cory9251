@@ -18,7 +18,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from PIL import Image, ImageOps
 
-from config import db, logger, APP_NAME
+from config import db, logger, APP_NAME, client_ip
 from auth_deps import require_admin
 from notifications import _public_base, email_admins, notify_admins
 from storage import put_object
@@ -130,7 +130,7 @@ async def fresh_start_track(payload: TrackIn, request: Request):
     await db.fresh_start_events.insert_one({
         "page": payload.page or "fresh_start",
         "event": payload.event, "at": _now_iso(),
-        "ip": (request.client.host if request.client else "") or "unknown",
+        "ip": client_ip(request),
     })
     return {"ok": True}
 
@@ -174,7 +174,7 @@ async def fresh_start_estimate(payload: EstimateIn, request: Request):
     if payload.timeline not in TIMELINES:
         raise HTTPException(400, "Pick a timeline.")
 
-    ip = (request.client.host if request.client else "") or "unknown"
+    ip = client_ip(request)
     recent = await db.quote_requests.count_documents(
         {"ip": ip, "source": "fresh_start", "created_at": {"$gte": _ago(1)}})
     if recent >= 5:
@@ -352,7 +352,7 @@ async def fresh_start_photo_upload(
     if not req.get("photos"):
         await db.fresh_start_events.insert_one({
             "event": "photo_upload", "at": now,
-            "ip": (request.client.host if request.client else "") or "unknown",
+            "ip": client_ip(request),
         })
     return {"ok": True, "count": len(req.get("photos") or []) + 1, "max": MAX_PHOTOS}
 

@@ -19,7 +19,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from PIL import Image, ImageOps
 
-from config import db, logger
+from config import db, logger, client_ip
 from auth_deps import require_admin
 from notifications import (
     _resolve_email_creds, _send_email_sync, _email_layout, _public_base,
@@ -139,7 +139,7 @@ async def cleaning_quote(payload: QuoteIn, request: Request):
     if not _md_zip(payload.zip):
         return {"ok": False, "route": "callback", "reason": "out_of_area"}
     cfg = await _config()
-    ip = (request.client.host if request.client else "") or "unknown"
+    ip = client_ip(request)
     hour_ago_iso = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
     if await db.cleaning_quotes.count_documents({"ip": ip, "created_at": {"$gte": hour_ago_iso}}) >= 20:
         raise HTTPException(429, "Too many quotes. Please call 410-870-9347 directly.")
@@ -220,7 +220,7 @@ async def cleaning_track(payload: TrackIn, request: Request):
         raise HTTPException(400, "Unknown event")
     await db.cleaning_events.insert_one({
         "event": payload.event, "at": _now_iso(), "page": payload.page or "cleaning",
-        "ip": (request.client.host if request.client else "") or "unknown",
+        "ip": client_ip(request),
     })
     return {"ok": True}
 
@@ -268,7 +268,7 @@ async def cleaning_book(payload: BookIn, request: Request):
     if not q:
         raise HTTPException(404, "Quote not found — please re-run your price.")
 
-    ip = (request.client.host if request.client else "") or "unknown"
+    ip = client_ip(request)
     hour_ago = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
     recent = await db.quote_requests.count_documents(
         {"ip": ip, "source": "cleaning_funnel", "created_at": {"$gte": hour_ago}})
@@ -392,7 +392,7 @@ async def cleaning_callback(payload: CallbackIn, request: Request):
     reason_labels = {"commercial": "Commercial / Multi-unit", "large_home": "6+ bedrooms",
                      "out_of_area": "Outside core area", "custom": "Custom quote"}
     reason = reason_labels.get(payload.reason, "Custom quote")
-    ip = (request.client.host if request.client else "") or "unknown"
+    ip = client_ip(request)
     now = _now_iso()
     quote_req_id = f"qr_{uuid.uuid4().hex[:12]}"
     doc = {

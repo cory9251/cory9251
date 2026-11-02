@@ -1,0 +1,37 @@
+{
+  "summary": "Tested all 13 thank-you pages end to end. Static checks (pytest, 14/14 pass): each page returns 200, has noindex, an H1, the 3-step 'What happens next' list, tel: and sms: buttons, the right back link, the site nav, and a photos slot only on photo pages. Query params work (Playwright): ref is shown and stripped of unsafe characters (<script> becomes 'scriptalert1script', no dialog fired), p/f counts show, the 'No photos?' note shows when p is absent, kind=callback swaps the copy on cleaning, deep-cleaning and move-out, and same-day eta shows 'by X'. Real submissions all redirect to the right page with a ref: junk-removal, basement-garage-cleanout and carpet-cleaning (with and without photo), fresh-start, hoarding-cleanup, estate-cleanout, same-day 3-step, cleaning book and callback, move-out book and callback, deep-cleaning book and callback, and the React QuoteRequestForm on /, /property-managers and /landlord-turnover. Validation and server errors show and the button re-enables. At 390px there is no horizontal overflow. Found and fixed 1 bug (deposit showed '$$'). Found 1 serious existing bug in the lead rate limit.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/public/quote-requests (also the rate limits in routes/junk_removal.py, fresh_start.py, same_day.py)", "issue": "The rate limit keys on request.client.host. Behind the Kubernetes ingress this is the ingress pod IP (seen in the DB: 10.208.133.66, 10.208.133.69, 10.208.130.77/78), not the visitor's IP. Every lead (junk, fresh-start, same-day, cleaning bookings and callbacks, homepage quote) is stored in quote_requests with that shared IP. After about 5 leads per hour site-wide, every visitor gets 429 'Too many requests' on the homepage, property-managers and landlord-turnover forms, so they never reach the thank-you page. Reproduced: after 13 test leads, all 3 React forms returned 429.", "priority": "HIGH"}
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "cleaning, deep-cleaning and move-out-cleaning thank-you pages (ty-details)", "issue": "The deposit showed '$$50'. The page added '$' but the callers already send money() or '$'+value. FIXED by removing the extra '$' in the thank-you script and in build_thanks.py. Verified: 'Deposit due: $31.25', '$54.69', '$50'.", "selector": "[data-testid='ty-details']", "priority": "MEDIUM (fixed)"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Booking thank-you pages", "issues": ["The date shows in raw ISO form (2026-11-07). Consider a friendly format such as 'Sat, Nov 7'."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter103_thank_you_pages.py", "/app/test_reports/pytest/iter103.xml"],
+  "action_items": [
+    "HIGH: Fix the IP used for the lead rate limit. Read the first entry of the X-Forwarded-For header (or X-Real-IP), fall back to request.client.host, and use it in server.py create_quote_request and in the junk_removal, fresh_start and same_day rate limits. Also consider counting per source or per collection instead of across every source in quote_requests.",
+    "Optional: show the booking date in a friendly format on the booking thank-you pages.",
+    "Optional: svc, date and price come straight from the URL. They are written with textContent, so there is no XSS, but anyone can make a link that shows any text. Acceptable for a noindex page."
+  ],
+  "critical_code_review_comments": [
+    "The rate limit IP is the ingress IP (see backend_issues).",
+    "The thank-you script inserts ref, svc, date and eta with textContent; only the generator's own fixed text goes through innerHTML. Safe.",
+    "On same-day, the inline 'done' panel shows briefly, then redirects after uploads. With no files uploadAll resolves at once. OK.",
+    "The GA generate_lead dedupe key includes the t= param, so each submit fires once and a refresh does not fire it again. Good."
+  ],
+  "updated_files": ["/app/memory/build_thanks.py", "/app/frontend/public/cleaning/thanks/index.html", "/app/frontend/public/deep-cleaning/thanks/index.html", "/app/frontend/public/move-out-cleaning/thanks/index.html", "/app/backend/tests/test_iter103_thank_you_pages.py"],
+  "success_rate": {"backend": "100% of thank-you static checks (14/14); rate-limit bug found", "frontend": "100% of redirect flows after the deposit fix (React forms needed the rate-limit docs cleared first)"},
+  "seed_data_creation": "Created TEST_ty leads through every form (fresh_start_requests, junk_removal, same_day, cleaning bookings and callbacks, quote_requests). TEST_ty docs were deleted from quote_requests to clear the rate limit; copies in the other collections remain.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Thank-you pages are built by /app/memory/build_thanks.py. After many form submissions the shared ingress IP hits the 5-per-hour limit in quote_requests. Delete TEST_* docs from the last hour in quote_requests to unblock tests, or fix the X-Forwarded-For handling first. The junk-style forms need the jr-sms-consent box ticked. To open the move-out callback, click mo-bed-6plus.",
+  "rca of the issue": "Double '$': build_thanks.py built 'Deposit due: $' + deposit, while cleaning and move-out send money(x) = '$x' and deep-cleaning sends '$'+x. Rate limit: request.client.host behind the proxy is the ingress pod IP, so all users share one counter."
+}

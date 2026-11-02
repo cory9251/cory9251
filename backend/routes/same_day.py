@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
-from config import db, logger, APP_NAME
+from config import db, logger, APP_NAME, client_ip
 from auth_deps import require_admin
 from notifications import _public_base, email_admins, notify_admins
 from storage import put_object
@@ -189,7 +189,7 @@ async def same_day_zip(payload: ZipIn, request: Request):
             "created_at": _now_iso(),
         })
         await db.same_day_events.insert_one({"event": "zip_tier_result", "meta": tier, "at": _now_iso(),
-                                             "ip": (request.client.host if request.client else "") or "unknown"})
+                                             "ip": client_ip(request)})
     except Exception as e:
         logger.warning("same-day zip log failed: %s", e)
     return {"zip": z, "tier": tier, "serviceable": tier != "outside", "message": TIER_COPY[tier]}
@@ -207,7 +207,7 @@ async def same_day_track(payload: TrackIn, request: Request):
         raise HTTPException(400, "Unknown event")
     await db.same_day_events.insert_one({
         "event": payload.event, "meta": payload.meta, "sid": payload.sid, "at": _now_iso(),
-        "ip": (request.client.host if request.client else "") or "unknown",
+        "ip": client_ip(request),
     })
     return {"ok": True}
 
@@ -265,7 +265,7 @@ async def same_day_quote(payload: QuoteIn, request: Request):
     if tier == "outside":
         raise HTTPException(400, TIER_COPY["outside"])
 
-    ip = (request.client.host if request.client else "") or "unknown"
+    ip = client_ip(request)
     since = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
     if await db.quote_requests.count_documents({"ip": ip, "source": "same_day", "created_at": {"$gte": since}}) >= 5:
         raise HTTPException(429, "Too many requests. Please call or text 410-870-9347 directly.")
@@ -476,7 +476,7 @@ async def same_day_upload_complete(request_id: str, upload_id: str, payload: Upl
     await db.same_day_requests.update_one({"request_id": request_id}, {"$push": {"files": {"path": stored, "kind": kind, "content_type": ct}}})
     await db.quote_requests.update_one({"quote_id": req["quote_request_id"]}, {"$push": {("photos" if kind == "image" else "videos"): stored}})
     await db.same_day_events.insert_one({"event": "file_upload_success", "meta": kind, "sid": req.get("sid"), "at": now,
-                                         "ip": (request.client.host if request.client else "") or "unknown"})
+                                         "ip": client_ip(request)})
     return {"ok": True, "kind": kind, "count": len(req.get("files") or []) + 1, "max": MAX_FILES}
 
 

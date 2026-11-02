@@ -2654,3 +2654,9 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - User choices: premium = "priority premium" wording with no figure (editable); guarantee published, editable/hideable in admin; hero/OG photo = existing real move-out kitchen photo.
 - Open items for Cory: GBP URL (sameAs empty until set in admin → also add to schema), street number for schema address (currently "Windsor Mill Rd", Gwynn Oak 21207, approximate geo), confirm premium multiplier + guarantee wording. Reviews section hidden until real reviews entered in admin.
 - Tests: `backend/tests/test_iter102_same_day.py` (22 pass), regression iter94–101 pass (123+34). Testing agent iteration_101: all flows pass after fixes (Enter-key implicit submit routed to current step; .mono contrast; error-link target size).
+
+## 2026-11 — Thank-you pages for all lead forms
+- One static noindex thank-you page per form (built by /app/memory/build_thanks.py): /junk-removal, /basement-garage-cleanout, /carpet-cleaning, /fresh-start, /hoarding-cleanup, /estate-cleanout, /same-day-cleaning, /cleaning, /deep-cleaning, /move-out-cleaning, /property-managers, /landlord-turnover → `/<slug>/thanks/`; homepage quote form → `/thank-you/`.
+- Each shows confirmation, reference number (?ref), what happens next (3 steps), call/text, back links; booking details (svc/date/price/deposit) and ?kind=callback variant on cleaning pages; same-day shows ETA and redirects after uploads finish. GA4 generate_lead fires once per submission with per-page lead_source.
+- QuoteRequestForm takes a `thanksPath` prop. Estate checklist and VA/digital applications intentionally keep inline confirmations.
+- Fixed: lead rate limits keyed on ingress pod IP (site-wide 429s); now use X-Forwarded-For via config.client_ip().

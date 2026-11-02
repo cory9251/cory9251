@@ -19,7 +19,7 @@ CB = {"h1": "Got it &mdash; we'll call you back", "lead": "Someone from HCOB wil
       "steps": ["We call you back at the number you gave us.", "We ask a few questions and build your custom quote.", "If it works for you, we book a date on the call."]}
 BOOK_STEPS = ["Check your email for your booking confirmation and secure deposit payment link.",
               "We text you before the visit with your cleaner's arrival window.",
-              "Your cleaner arrives on your date &mdash; you only pay the balance once it's done."]
+              "Your cleaner arrives on your booked date."]
 
 PAGES = [
     dict(slug="junk-removal", name="Junk Removal", source="junk_removal_quote", h1="Received &mdash; we'll have a price back to you today",
@@ -121,10 +121,12 @@ SCRIPT = """
       } else if (CFG.booking) {
         var bits = [];
         if (q.get("svc")) bits.push(q.get("svc"));
-        if (q.get("date")) bits.push("on " + q.get("date"));
+        var dt = q.get("date"), m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(dt || "");
+        if (m) dt = new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+        if (dt) bits.push("on " + dt);
         var line = bits.join(" ");
         if (q.get("price")) line += (line ? " \\u00b7 " : "") + "Price: " + q.get("price");
-        if (q.get("deposit")) line += " \\u00b7 Deposit due: $" + q.get("deposit");
+        if (q.get("deposit")) line += " \\u00b7 Deposit due: " + q.get("deposit");
         if (line) show("ty-details", line);
       }
       if (CFG.eta && q.get("eta") && $("ty-eta")) $("ty-eta").textContent = "by " + q.get("eta");

@@ -154,10 +154,12 @@
       } else if (CFG.booking) {
         var bits = [];
         if (q.get("svc")) bits.push(q.get("svc"));
-        if (q.get("date")) bits.push("on " + q.get("date"));
+        var dt = q.get("date"), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dt || "");
+        if (m) dt = new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+        if (dt) bits.push("on " + dt);
         var line = bits.join(" ");
         if (q.get("price")) line += (line ? " \u00b7 " : "") + "Price: " + q.get("price");
-        if (q.get("deposit")) line += " \u00b7 Deposit due: $" + q.get("deposit");
+        if (q.get("deposit")) line += " \u00b7 Deposit due: " + q.get("deposit");
         if (line) show("ty-details", line);
       }
       if (CFG.eta && q.get("eta") && $("ty-eta")) $("ty-eta").textContent = "by " + q.get("eta");

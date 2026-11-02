@@ -14,7 +14,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from config import db, logger
+from config import db, logger, client_ip
 from notifications import _public_base, email_admins, notify_admins
 from routes.cleaning import _send_client_email
 
@@ -212,7 +212,7 @@ async def estate_checklist_lead(payload: ChecklistIn, request: Request):
         raise HTTPException(400, "Please enter a valid email address.")
     name = (payload.name or "").strip()[:120]
     role = payload.role if payload.role in ROLES else None
-    ip = (request.client.host if request.client else "") or "unknown"
+    ip = client_ip(request)
     since = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
     if await db.quote_requests.count_documents({"ip": ip, "source": "estate_checklist", "created_at": {"$gte": since}}) >= 5:
         raise HTTPException(429, "Too many requests. Please call or text 410-870-9347 directly.")

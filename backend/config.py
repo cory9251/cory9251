@@ -49,3 +49,8 @@ db = client[DB_NAME]
 # ---- Resend init ------------------------------------------------------------
 if RESEND_API_KEY:
     resend.api_key = RESEND_API_KEY
+
+
+def client_ip(request) -> str:
+    fwd = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+    return fwd or (request.client.host if request.client else "") or "unknown"

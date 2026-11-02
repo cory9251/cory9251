@@ -14,7 +14,7 @@ from typing import List, Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from config import db, logger
+from config import db, logger, client_ip
 from auth_deps import require_admin, hash_password
 from notifications import notify_admins, email_admins, _send_user_email, _public_base
 
@@ -114,7 +114,7 @@ async def submit_vp_application(payload: VPApplicationIn, request: Request):
     if not payload.consent:
         raise HTTPException(400, "You must acknowledge this is a commission and project-based opportunity.")
 
-    ip = (request.client.host if request.client else "") or "unknown"
+    ip = client_ip(request)
     one_hour_ago = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
     recent = await db.vp_applications.count_documents({"ip": ip, "created_at": {"$gte": one_hour_ago}})
     if recent >= 5:
