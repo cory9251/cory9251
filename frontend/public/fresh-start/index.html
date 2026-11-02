@@ -689,7 +689,7 @@
             return uploadPhoto(reqId, token, p).then(function (ok) { if (ok) { sent += 1; p.status = "SENT"; } else { failed += 1; p.status = "FAILED"; } renderThumbs(); return next(); });
           }
           return next().then(function () {
-            var q = "?t=" + Date.now().toString(36) + (S.photos.length ? ("&p=" + sent + "&f=" + failed) : "");
+            var q = "?t=" + Date.now().toString(36) + (reqId ? "&ref=" + encodeURIComponent(reqId) : "") + (S.photos.length ? ("&p=" + sent + "&f=" + failed) : "");
             window.location.href = "/fresh-start/thanks/" + q;
           });
         })

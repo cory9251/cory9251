@@ -727,9 +727,9 @@
         .then(function (res) {
           btn.disabled = false; btn.textContent = "CONFIRM MY BOOKING";
           if (!res.ok) { err.textContent = (res.d && res.d.detail) || "Something went wrong — call 410-870-9347."; err.classList.remove("hide"); return; }
-          $("thanks-details").innerHTML = "<b>" + esc(res.d.service_label) + "</b> on <b>" + esc(date) + "</b> at " + esc(addr) +
-            "<br>Price: <b>" + money(res.d.price) + "</b> · Deposit due: <b>" + money(res.d.deposit) + "</b> (secure payment link coming by email)";
-          show("view-thanks");
+          window.location.href = "/move-out-cleaning/thanks/?t=" + Date.now().toString(36) + "&ref=" + encodeURIComponent(S.quote.quote_id) +
+            "&svc=" + encodeURIComponent(res.d.service_label || "") + "&date=" + encodeURIComponent(date) +
+            "&price=" + encodeURIComponent(money(res.d.price)) + "&deposit=" + encodeURIComponent(money(res.d.deposit));
         })
         .catch(function () { btn.disabled = false; btn.textContent = "CONFIRM MY BOOKING"; err.textContent = "Something went wrong — call 410-870-9347."; err.classList.remove("hide"); });
     });
@@ -744,11 +744,9 @@
       fetch("/api/cleaning/callback", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: name, phone: phone, email: $("cb-email").value.trim() || null, zip: $("zip").value.trim() || null, details: ("Move-out clean. " + $("cb-details").value.trim()).trim(), reason: S.cbReason || "custom", website: $("cb-website").value })
-      }).then(function (r) { return r.json(); }).then(function (d) {
-        btn.disabled = false;
-        var ok = $("cb-ok"); ok.classList.remove("hide");
-        ok.textContent = d.message || "Got it — we'll call you back.";
-        btn.classList.add("hide");
+      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); }).then(function (res) {
+        if (!res.ok) { throw new Error("callback"); }
+        window.location.href = "/move-out-cleaning/thanks/?kind=callback&t=" + Date.now().toString(36);
       }).catch(function () { btn.disabled = false; err.textContent = "Something went wrong — call 410-870-9347."; err.classList.remove("hide"); });
     });
 

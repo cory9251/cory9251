@@ -5,7 +5,6 @@ import { BACKEND_URL } from "@/lib/api";
 import {
   Phone,
   PaperPlaneTilt,
-  CheckCircle,
   ShieldCheck,
 } from "@phosphor-icons/react";
 
@@ -22,7 +21,7 @@ const TIMELINES = [
 const PHONE_HREF = "tel:+14108709347";
 const PHONE_DISPLAY = "(410) 870-9347";
 
-export default function QuoteRequestForm({ fixedService = null, eyebrow = "Request a quote", title = "Tell us about your project.", messageLabel = "Anything else? (square footage, units, frequency…)", messagePlaceholder = "2BR apartment, need by Saturday. Roughly 900 sqft." }) {
+export default function QuoteRequestForm({ fixedService = null, eyebrow = "Request a quote", title = "Tell us about your project.", messageLabel = "Anything else? (square footage, units, frequency…)", messagePlaceholder = "2BR apartment, need by Saturday. Roughly 900 sqft.", thanksPath = "/thank-you/" }) {
   const apiBase = BACKEND_URL;
   const { services: serviceOptions } = useHomepageConfig();
   const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
@@ -40,7 +39,6 @@ export default function QuoteRequestForm({ fixedService = null, eyebrow = "Reque
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState(null); // { name } on success
 
   const update = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
 
@@ -80,8 +78,9 @@ export default function QuoteRequestForm({ fixedService = null, eyebrow = "Reque
       // Backend keeps a single `service` string — send the human label, not the slug.
       const label = fixedService || serviceOptions.find((o) => o.slug === f.service)?.label || f.service;
       const payload = { ...f, service: label };
-      await axios.post(`${apiBase}/api/public/quote-requests`, payload);
-      setDone({ name: f.name.trim().split(/\s+/)[0] });
+      const { data } = await axios.post(`${apiBase}/api/public/quote-requests`, payload);
+      const ref = data?.quote_id && data.quote_id !== "spam_ignored" ? `&ref=${encodeURIComponent(data.quote_id)}` : "";
+      window.location.assign(`${thanksPath}?t=${Date.now().toString(36)}${ref}`);
     } catch (err) {
       const msg =
         err?.response?.data?.detail?.[0]?.msg ||
@@ -89,39 +88,9 @@ export default function QuoteRequestForm({ fixedService = null, eyebrow = "Reque
         err?.message ||
         "Something went wrong. Please call us.";
       setError(typeof msg === "string" ? msg : "Something went wrong. Please call us.");
-    } finally {
       setSubmitting(false);
     }
   };
-
-  if (done) {
-    return (
-      <div
-        data-testid="quote-form-success"
-        className="border border-[#030712] bg-white p-6 md:p-8 gb-tactile"
-      >
-        <div className="flex items-center gap-2">
-          <CheckCircle size={22} weight="fill" className="text-[#22C55E]" />
-          <div className="font-mono-label text-[10px] text-[#22C55E]">
-            Request received
-          </div>
-        </div>
-        <h3 className="mt-3 font-display text-2xl sm:text-3xl font-black tracking-tight">
-          Thanks, {done.name}. We&apos;re on it.
-        </h3>
-        <p className="mt-3 text-sm text-[#4B5563]">
-          We just texted the HCOB team your request. Someone will text or call
-          you back shortly. For anything urgent, ring us directly.
-        </p>
-        <a
-          href={PHONE_HREF}
-          className="mt-5 inline-flex items-center gap-2 bg-[#030712] px-5 py-3 text-sm font-bold text-white hover:bg-[#1f2937]"
-        >
-          <Phone size={14} weight="fill" /> Call {PHONE_DISPLAY}
-        </a>
-      </div>
-    );
-  }
 
   return (
     <form

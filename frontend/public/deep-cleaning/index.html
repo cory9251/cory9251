@@ -737,7 +737,9 @@
             if (!r.ok || r.j.ok === false) {
               showMsg("err", (r.j && r.j.detail) || "Something went wrong. Please try again.");
             } else {
-              showMsg("ok", "Booked ✓ We'll email confirmation and text you the cleaner's ETA.");
+              window.location.href = "/deep-cleaning/thanks/?t=" + Date.now().toString(36) + "&ref=" + encodeURIComponent(body.quote_id) +
+                "&svc=" + encodeURIComponent(r.j.service_label || "") + "&date=" + encodeURIComponent(body.preferred_date) +
+                "&price=" + encodeURIComponent("$" + r.j.price) + "&deposit=" + encodeURIComponent("$" + r.j.deposit);
             }
           }).catch(function () { showMsg("err", "Network error — please try again."); })
           .finally(function () { $("do-book").disabled = false; }.bind(this));
@@ -759,7 +761,7 @@
         }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
           .then(function (r) {
             if (!r.ok) showMsg("err", "Could not send — please call 410-870-9347.");
-            else showMsg("ok", "Got it — someone from HCOB will call you shortly.");
+            else window.location.href = "/deep-cleaning/thanks/?kind=callback&t=" + Date.now().toString(36);
           }).catch(function () { showMsg("err", "Network error — please try again."); })
           .finally(function () { $("do-callback").disabled = false; }.bind(this));
       });

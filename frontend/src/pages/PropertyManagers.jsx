@@ -260,7 +260,7 @@ export default function PropertyManagers() {
           </div>
           <div className="order-first md:order-none md:col-span-7">
             <div className="rounded-sm border bg-white p-4 md:p-6" style={{ borderColor: LINE }}>
-              <QuoteRequestForm />
+              <QuoteRequestForm thanksPath="/property-managers/thanks/" />
             </div>
           </div>
         </div>

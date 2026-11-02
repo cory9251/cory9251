@@ -790,7 +790,7 @@
             var p = S.photos[i]; i += 1; prog.textContent = "Uploading " + i + " of " + S.photos.length + "…";
             return uploadPhoto(reqId, token, p).then(function (ok) { if (ok) { sent += 1; p.status = "SENT"; } else { failed += 1; p.status = "FAILED"; } renderThumbs(); return next(); });
           }
-          return next().then(function () { window.location.href = "/fresh-start/thanks/?t=" + Date.now().toString(36) + "&svc=estate" + (S.photos.length ? ("&p=" + sent + "&f=" + failed) : ""); });
+          return next().then(function () { window.location.href = "/estate-cleanout/thanks/?t=" + Date.now().toString(36) + (reqId ? "&ref=" + encodeURIComponent(reqId) : "") + (S.photos.length ? ("&p=" + sent + "&f=" + failed) : ""); });
         })
         .catch(function (e) { btn.disabled = false; btn.textContent = "Get my price"; prog.classList.add("hide"); err.textContent = (e && e.message) || "Something went wrong — call or text (410) 870-9347."; err.classList.remove("hide"); });
     });

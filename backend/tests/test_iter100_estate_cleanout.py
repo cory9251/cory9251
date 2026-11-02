@@ -182,5 +182,5 @@ class TestSiteLinks:
         assert "https://hcobnetwork.com/estate-cleanout" in requests.get(f"{BASE_URL}/sitemap.xml", timeout=30).text
 
     def test_thanks_estate_backlink(self):
-        t = requests.get(f"{BASE_URL}/fresh-start/thanks/", timeout=30).text
-        assert 'svc") === "estate"' in t and "/estate-cleanout/" in t and "Back to Estate Cleanouts" in t
+        t = requests.get(f"{BASE_URL}/estate-cleanout/thanks/", timeout=30).text
+        assert 'href="/estate-cleanout/"' in t and "Back to Estate Cleanouts" in t

@@ -364,6 +364,7 @@ export default function LandlordTurnover() {
             <div className="rounded-sm border bg-white p-4 md:p-6" style={{ borderColor: LINE }}>
               <QuoteRequestForm
                 fixedService={TURNOVER_SERVICE_LABEL}
+                thanksPath="/landlord-turnover/thanks/"
                 eyebrow="Turnover quote"
                 title="Tell us about the unit."
                 messageLabel="What are you seeing? (unit size, what was left behind, paint or repairs needed…)"

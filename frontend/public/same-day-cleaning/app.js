@@ -287,7 +287,7 @@
       .catch(function (e) { st.textContent = "Failed — " + ((e && e.message) || "try texting it"); row.style.borderColor = "#B3261E"; $("done-fail").classList.remove("hide"); track("file_upload_fail", kind + " " + bucket, { file_type: kind, size_bucket: bucket }); });
   }
   function uploadAll(reqId, token) {
-    if (!files.length || !reqId) return;
+    if (!files.length || !reqId) return Promise.resolve();
     $("done-upload").classList.remove("hide");
     var wrap = $("done-files"); wrap.innerHTML = "";
     var rows = files.map(function (f, i) {
@@ -297,11 +297,11 @@
     });
     var i = 0;
     function next() {
-      if (i >= files.length) { $("done-live").textContent = "All files processed. If anything failed, text it to (410) 870-9347."; return Promise.resolve(); }
+      if (i >= files.length) { $("done-live").textContent = "All files processed."; return Promise.resolve(); }
       var idx = i; i += 1;
       return uploadOne(reqId, token, files[idx], rows[idx], (isVideo(files[idx]) ? "Video" : "Photo") + " " + (idx + 1) + " of " + files.length).then(next);
     }
-    next();
+    return next();
   }
 
   // ── Submit ────────────────────────────────────────────────────────────────
@@ -332,7 +332,12 @@
         try { window.gtag && window.gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "same_day" }); } catch (e) {}
         $("quote").scrollIntoView({ behavior: "auto", block: "start" });
         $("done-title").setAttribute("tabindex", "-1"); $("done-title").focus({ preventScroll: true });
-        uploadAll(res.d.request_id, res.d.upload_token);
+        var n = files.length;
+        uploadAll(res.d.request_id, res.d.upload_token).then(function () {
+          var failed = qsa("#done-files .st").filter(function (x) { return x.textContent.indexOf("Failed") === 0; }).length;
+          window.location.href = "/same-day-cleaning/thanks/?t=" + Date.now().toString(36) + "&ref=" + encodeURIComponent(res.d.request_id || "") +
+            "&eta=" + encodeURIComponent(res.d.eta || "") + (n ? "&p=" + (n - failed) + "&f=" + failed : "");
+        });
       })
       .catch(function (e) {
         btn.disabled = false; btn.textContent = "Get my same-day price";
