@@ -148,7 +148,7 @@ class TestSiteWide:
 
     def test_fresh_start_title_and_faq(self):
         html = requests.get(f"{BASE_URL}/fresh-start/", timeout=30).text
-        assert "<title>Whole-House Cleanouts in Baltimore | Fresh Start | HCOB</title>" in html
+        assert "<title>Fresh Start Bundle: Cleanout, Deep Clean &amp; Carpets | HCOB</title>" in html
         m = re.search(r'<a[^>]*data-testid="faq-hoarding-link"[^>]*>', html) or re.search(r'<a[^>]*href="/hoarding-cleanup"[^>]*data-testid="faq-hoarding-link"', html)
         assert m and "/hoarding-cleanup" in m.group(0)
 

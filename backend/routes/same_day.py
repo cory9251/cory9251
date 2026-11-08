@@ -352,15 +352,6 @@ def _ext(filename: str) -> str:
     return (filename.rsplit(".", 1)[-1].lower() if "." in filename else "")
 
 
-async def _req_for_upload(request_id: str, token: str) -> dict:
-    req = await db.same_day_requests.find_one({"request_id": request_id})
-    if not req or not secrets.compare_digest(req.get("upload_token") or "", token or ""):
-        raise HTTPException(403, "Upload link is not valid.")
-    if (req.get("upload_until") or "") < _now_iso():
-        raise HTTPException(410, "Upload window closed — text your photos to (410) 870-9347.")
-    return req
-
-
 class UploadInit(BaseModel):
     token: str
     filename: str = Field(max_length=200)
@@ -368,56 +359,9 @@ class UploadInit(BaseModel):
     content_type: Optional[str] = Field(default=None, max_length=80)
 
 
-@router.post("/quote/{request_id}/upload/init")
-async def same_day_upload_init(request_id: str, payload: UploadInit):
-    req = await _req_for_upload(request_id, payload.token)
-    if len(req.get("files") or []) >= MAX_FILES:
-        raise HTTPException(400, f"Up to {MAX_FILES} files per request.")
-    if payload.size > FILE_MAX_BYTES:
-        raise HTTPException(413, "That file is over 250 MB — text it to (410) 870-9347 instead.")
-    ext = _ext(payload.filename)
-    ct = (payload.content_type or "").lower()
-    kind = "image" if (ext in IMAGE_EXT or ct.startswith("image/")) else "video" if (ext in VIDEO_EXT or ct.startswith("video/")) else None
-    if not kind:
-        raise HTTPException(400, "Photos and videos only (JPG, PNG, HEIC, MP4, MOV).")
-    upload_id = f"up_{uuid.uuid4().hex[:16]}"
-    global _chunk_index_ready
-    if not _chunk_index_ready:
-        await db.same_day_chunks.create_index("expires_at", expireAfterSeconds=0)
-        await db.same_day_chunks.create_index([("upload_id", 1), ("index", 1)], unique=True)
-        _chunk_index_ready = True
-    await db.same_day_uploads.insert_one({
-        "upload_id": upload_id, "request_id": request_id, "filename": payload.filename, "size": payload.size,
-        "content_type": ct, "kind": kind, "ext": ext, "received": [], "done": False, "created_at": _now_iso(),
-    })
-    return {"ok": True, "upload_id": upload_id, "chunk_bytes": 4 * 1024 * 1024, "kind": kind}
-
-
-@router.get("/quote/{request_id}/upload/{upload_id}/status")
-async def same_day_upload_status(request_id: str, upload_id: str, token: str):
-    await _req_for_upload(request_id, token)
-    up = await db.same_day_uploads.find_one({"upload_id": upload_id, "request_id": request_id}, {"_id": 0})
-    if not up:
-        raise HTTPException(404, "Upload not found.")
-    return {"ok": True, "received": sorted(up.get("received") or []), "done": bool(up.get("done"))}
-
-
-@router.post("/quote/{request_id}/upload/{upload_id}/chunk")
-async def same_day_upload_chunk(request_id: str, upload_id: str, index: int, token: str = Form(...),
-                                chunk: UploadFile = File(...)):
-    await _req_for_upload(request_id, token)
-    up = await db.same_day_uploads.find_one({"upload_id": upload_id, "request_id": request_id})
-    if not up or up.get("done"):
-        raise HTTPException(404, "Upload not found.")
-    data = await chunk.read()
-    if not data or len(data) > CHUNK_MAX_BYTES:
-        raise HTTPException(400, "Bad chunk.")
-    # Chunks are parked in Mongo (pod-agnostic) until the file is assembled and pushed to object storage.
-    await db.same_day_chunks.update_one(
-        {"upload_id": upload_id, "index": index},
-        {"$set": {"data": data, "expires_at": datetime.now(timezone.utc) + timedelta(seconds=CHUNK_TTL_SEC)}}, upsert=True)
-    await db.same_day_uploads.update_one({"upload_id": upload_id}, {"$addToSet": {"received": index}})
-    return {"ok": True, "index": index}
+class UploadComplete(BaseModel):
+    token: str
+    total_chunks: int = Field(gt=0, le=200)
 
 
 async def _assemble(upload_id: str, total: int) -> bytes:
@@ -429,55 +373,112 @@ async def _assemble(upload_id: str, total: int) -> bytes:
     return b"".join(parts[i] for i in range(total))
 
 
-class UploadComplete(BaseModel):
-    token: str
-    total_chunks: int = Field(gt=0, le=200)
+def register_chunked_uploads(rt: APIRouter, req_coll: str, events_coll: str, folder: str, ref_field: str) -> None:
+    """Chunked/resumable photo+video upload endpoints for a funnel's request collection."""
 
+    async def _req_for_upload(request_id: str, token: str) -> dict:
+        req = await db[req_coll].find_one({"request_id": request_id})
+        if not req or not secrets.compare_digest(req.get("upload_token") or "", token or ""):
+            raise HTTPException(403, "Upload link is not valid.")
+        if (req.get("upload_until") or "") < _now_iso():
+            raise HTTPException(410, "Upload window closed — text your photos to (410) 870-9347.")
+        return req
 
-@router.post("/quote/{request_id}/upload/{upload_id}/complete")
-async def same_day_upload_complete(request_id: str, upload_id: str, payload: UploadComplete, request: Request):
-    req = await _req_for_upload(request_id, payload.token)
-    up = await db.same_day_uploads.find_one({"upload_id": upload_id, "request_id": request_id})
-    if not up or up.get("done"):
-        raise HTTPException(404, "Upload not found.")
-    received = set(up.get("received") or [])
-    missing = [i for i in range(payload.total_chunks) if i not in received]
-    if missing:
-        return {"ok": False, "missing": missing[:50]}
-    try:
-        raw = await _assemble(upload_id, payload.total_chunks)
-    except KeyError:
-        await db.same_day_uploads.update_one({"upload_id": upload_id}, {"$set": {"received": []}})
-        raise HTTPException(409, "Upload parts expired — please retry this file.")
-    if len(raw) > FILE_MAX_BYTES:
-        raise HTTPException(413, "File over 250 MB.")
-    kind = up["kind"]
-    if kind == "image":
+    @rt.post("/quote/{request_id}/upload/init")
+    async def upload_init(request_id: str, payload: UploadInit):
+        req = await _req_for_upload(request_id, payload.token)
+        if len(req.get("files") or []) >= MAX_FILES:
+            raise HTTPException(400, f"Up to {MAX_FILES} files per request.")
+        if payload.size > FILE_MAX_BYTES:
+            raise HTTPException(413, "That file is over 250 MB — text it to (410) 870-9347 instead.")
+        ext = _ext(payload.filename)
+        ct = (payload.content_type or "").lower()
+        kind = "image" if (ext in IMAGE_EXT or ct.startswith("image/")) else "video" if (ext in VIDEO_EXT or ct.startswith("video/")) else None
+        if not kind:
+            raise HTTPException(400, "Photos and videos only (JPG, PNG, HEIC, MP4, MOV).")
+        upload_id = f"up_{uuid.uuid4().hex[:16]}"
+        global _chunk_index_ready
+        if not _chunk_index_ready:
+            await db.same_day_chunks.create_index("expires_at", expireAfterSeconds=0)
+            await db.same_day_chunks.create_index([("upload_id", 1), ("index", 1)], unique=True)
+            _chunk_index_ready = True
+        await db.same_day_uploads.insert_one({
+            "upload_id": upload_id, "request_id": request_id, "filename": payload.filename, "size": payload.size,
+            "content_type": ct, "kind": kind, "ext": ext, "received": [], "done": False, "created_at": _now_iso(),
+        })
+        return {"ok": True, "upload_id": upload_id, "chunk_bytes": 4 * 1024 * 1024, "kind": kind}
+
+    @rt.get("/quote/{request_id}/upload/{upload_id}/status")
+    async def upload_status(request_id: str, upload_id: str, token: str):
+        await _req_for_upload(request_id, token)
+        up = await db.same_day_uploads.find_one({"upload_id": upload_id, "request_id": request_id}, {"_id": 0})
+        if not up:
+            raise HTTPException(404, "Upload not found.")
+        return {"ok": True, "received": sorted(up.get("received") or []), "done": bool(up.get("done"))}
+
+    @rt.post("/quote/{request_id}/upload/{upload_id}/chunk")
+    async def upload_chunk(request_id: str, upload_id: str, index: int, token: str = Form(...), chunk: UploadFile = File(...)):
+        await _req_for_upload(request_id, token)
+        up = await db.same_day_uploads.find_one({"upload_id": upload_id, "request_id": request_id})
+        if not up or up.get("done"):
+            raise HTTPException(404, "Upload not found.")
+        data = await chunk.read()
+        if not data or len(data) > CHUNK_MAX_BYTES:
+            raise HTTPException(400, "Bad chunk.")
+        # Chunks are parked in Mongo (pod-agnostic) until the file is assembled and pushed to object storage.
+        await db.same_day_chunks.update_one(
+            {"upload_id": upload_id, "index": index},
+            {"$set": {"data": data, "expires_at": datetime.now(timezone.utc) + timedelta(seconds=CHUNK_TTL_SEC)}}, upsert=True)
+        await db.same_day_uploads.update_one({"upload_id": upload_id}, {"$addToSet": {"received": index}})
+        return {"ok": True, "index": index}
+
+    @rt.post("/quote/{request_id}/upload/{upload_id}/complete")
+    async def upload_complete(request_id: str, upload_id: str, payload: UploadComplete, request: Request):
+        req = await _req_for_upload(request_id, payload.token)
+        up = await db.same_day_uploads.find_one({"upload_id": upload_id, "request_id": request_id})
+        if not up or up.get("done"):
+            raise HTTPException(404, "Upload not found.")
+        received = set(up.get("received") or [])
+        missing = [i for i in range(payload.total_chunks) if i not in received]
+        if missing:
+            return {"ok": False, "missing": missing[:50]}
         try:
-            body = await asyncio.to_thread(_process_photo, raw)
-        except Exception as e:
-            logger.warning(f"same-day photo rejected: {e}")
-            raise HTTPException(400, "That file isn't a photo we can read — try a JPG, PNG or HEIC.")
-        ct, ext = "image/jpeg", "jpg"
-    else:
-        body, ext = raw, (up.get("ext") or "mp4")
-        ct = VIDEO_MIME.get(ext, up.get("content_type") or "video/mp4")
-    path = f"{APP_NAME}/same-day/{request_id}/{uuid.uuid4().hex}.{ext}"
-    result = await asyncio.to_thread(put_object, path, body, ct)
-    stored = result["path"]
-    await db.same_day_chunks.delete_many({"upload_id": upload_id})
-    now = _now_iso()
-    await db.files.insert_one({
-        "file_id": str(uuid.uuid4()), "storage_path": stored, "original_filename": up["filename"],
-        "content_type": ct, "size": len(body), "owner_id": None, "kind": f"same_day_{kind}",
-        "same_day_id": request_id, "created_at": now,
-    })
-    await db.same_day_uploads.update_one({"upload_id": upload_id}, {"$set": {"done": True, "storage_path": stored}})
-    await db.same_day_requests.update_one({"request_id": request_id}, {"$push": {"files": {"path": stored, "kind": kind, "content_type": ct}}})
-    await db.quote_requests.update_one({"quote_id": req["quote_request_id"]}, {"$push": {("photos" if kind == "image" else "videos"): stored}})
-    await db.same_day_events.insert_one({"event": "file_upload_success", "meta": kind, "sid": req.get("sid"), "at": now,
-                                         "ip": client_ip(request)})
-    return {"ok": True, "kind": kind, "count": len(req.get("files") or []) + 1, "max": MAX_FILES}
+            raw = await _assemble(upload_id, payload.total_chunks)
+        except KeyError:
+            await db.same_day_uploads.update_one({"upload_id": upload_id}, {"$set": {"received": []}})
+            raise HTTPException(409, "Upload parts expired — please retry this file.")
+        if len(raw) > FILE_MAX_BYTES:
+            raise HTTPException(413, "File over 250 MB.")
+        kind = up["kind"]
+        if kind == "image":
+            try:
+                body = await asyncio.to_thread(_process_photo, raw)
+            except Exception as e:
+                logger.warning(f"{folder} photo rejected: {e}")
+                raise HTTPException(400, "That file isn't a photo we can read — try a JPG, PNG or HEIC.")
+            ct, ext = "image/jpeg", "jpg"
+        else:
+            body, ext = raw, (up.get("ext") or "mp4")
+            ct = VIDEO_MIME.get(ext, up.get("content_type") or "video/mp4")
+        path = f"{APP_NAME}/{folder}/{request_id}/{uuid.uuid4().hex}.{ext}"
+        result = await asyncio.to_thread(put_object, path, body, ct)
+        stored = result["path"]
+        await db.same_day_chunks.delete_many({"upload_id": upload_id})
+        now = _now_iso()
+        await db.files.insert_one({
+            "file_id": str(uuid.uuid4()), "storage_path": stored, "original_filename": up["filename"],
+            "content_type": ct, "size": len(body), "owner_id": None, "kind": f"{folder.replace('-', '_')}_{kind}",
+            ref_field: request_id, "created_at": now,
+        })
+        await db.same_day_uploads.update_one({"upload_id": upload_id}, {"$set": {"done": True, "storage_path": stored}})
+        await db[req_coll].update_one({"request_id": request_id}, {"$push": {"files": {"path": stored, "kind": kind, "content_type": ct}}})
+        await db.quote_requests.update_one({"quote_id": req["quote_request_id"]}, {"$push": {("photos" if kind == "image" else "videos"): stored}})
+        await db[events_coll].insert_one({"event": "file_upload_success", "meta": kind, "sid": req.get("sid"), "at": now,
+                                          "ip": client_ip(request)})
+        return {"ok": True, "kind": kind, "count": len(req.get("files") or []) + 1, "max": MAX_FILES}
+
+
+register_chunked_uploads(router, "same_day_requests", "same_day_events", "same-day", "same_day_id")
 
 
 # ── Admin ─────────────────────────────────────────────────────────────────────

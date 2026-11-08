@@ -40,7 +40,7 @@ DEFAULT_CONFIG = {
 }
 
 # One-time link migration for configs saved before /hoarding-cleanup existed.
-LINK_MIGRATIONS = {"declutter": ("/fresh-start", "/hoarding-cleanup"), "move-out-cleaning": ("/cleaning", "/move-out-cleaning"), "carpet-cleaning": ("/fresh-start", "/carpet-cleaning")}
+LINK_MIGRATIONS = {"declutter": ("/fresh-start", "/hoarding-cleanup"), "move-out-cleaning": ("/cleaning", "/move-out-cleaning"), "carpet-cleaning": ("/fresh-start", "/carpet-cleaning"), "whole-house-cleanout": ("/fresh-start", "/whole-house-cleanout")}
 
 
 class ServiceIn(BaseModel):

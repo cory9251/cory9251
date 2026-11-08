@@ -3,20 +3,20 @@ import re
 
 STATIC_ORDER = [
     "deep-cleaning", "carpet-cleaning", "move-out-cleaning", "same-day-cleaning", "cleaning",
-    "junk-removal", "fresh-start", "hoarding-cleanup", "basement-garage-cleanout", "estate-cleanout",
+    "junk-removal", "whole-house-cleanout", "fresh-start", "hoarding-cleanup", "basement-garage-cleanout", "estate-cleanout",
     "landlord-turnover", "property-managers",
     "service-area", "how-it-works", "digital",
 ]
 STATIC_HREFS = {
     "deep-cleaning": "/deep-cleaning", "carpet-cleaning": "/carpet-cleaning", "move-out-cleaning": "/move-out-cleaning",
     "same-day-cleaning": "/same-day-cleaning",
-    "cleaning": "/cleaning", "junk-removal": "/junk-removal", "fresh-start": "/fresh-start",
+    "cleaning": "/cleaning", "junk-removal": "/junk-removal", "whole-house-cleanout": "/whole-house-cleanout", "fresh-start": "/fresh-start",
     "hoarding-cleanup": "/hoarding-cleanup", "basement-garage-cleanout": "/basement-garage-cleanout", "estate-cleanout": "/estate-cleanout",
     "landlord-turnover": "/landlord-turnover", "property-managers": "/property-managers",
     "service-area": "/service-area", "how-it-works": "/#how-it-works", "digital": "/digital",
 }
 GROUP_HEADINGS = ["Cleaning", "Cleanouts &amp; Junk", "For Landlords &amp; Property Managers"]
-LABELS = {"fresh-start": "Whole House Cleanout", "basement-garage-cleanout": "Basement &amp; Garage", "property-managers": "Property Manager Services"}
+LABELS = {"whole-house-cleanout": "Whole House Cleanout", "fresh-start": "Fresh Start Bundle", "basement-garage-cleanout": "Basement &amp; Garage", "property-managers": "Property Manager Services"}
 
 
 def assert_static_nav(html: str, path: str = ""):
@@ -32,4 +32,4 @@ def assert_static_nav(html: str, path: str = ""):
         assert f'<span class="rule" aria-hidden="true"></span>{h}</div>' in block, (path, h)
     for key, label in LABELS.items():
         assert label in block, (path, label)
-    assert 'class="new"' in block  # NEW badge kept on Whole House Cleanout
+    assert re.search(r'site-nav-link-whole-house-cleanout"><span>Whole House Cleanout <span class="new">NEW</span>', block), path

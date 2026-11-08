@@ -88,6 +88,7 @@ const groups = [
       { to: "/ops/junk-removal", label: "Junk Removal", icon: Sparkle, end: false },
       { to: "/ops/service-area", label: "Service Area", icon: MapPin, end: false },
       { to: "/ops/same-day", label: "Same-Day", icon: Lightning, end: false },
+      { to: "/ops/whole-house", label: "Whole House", icon: House, end: false },
       { to: "/ops/homepage", label: "Homepage", icon: House, end: false },
       { to: "/ops/reports", label: "Reports", icon: ChartBar, end: false },
     ],
