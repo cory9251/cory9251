@@ -34,7 +34,7 @@ DEFAULT_CONFIG = {
         {"slug": "deep-cleaning", "title": "Deep Cleaning", "desc": "Baseboards, grout, fixtures, cabinet fronts, window tracks — the buildup routine cleaning never reaches.", "price": "From $200", "href": "/deep-cleaning"},
         {"slug": "move-out-cleaning", "title": "Move-Out Cleaning", "desc": "Deposit-ready. Inside cabinets, inside appliances, every surface, top to bottom.", "price": "", "href": "/move-out-cleaning"},
         {"slug": "carpet-cleaning", "title": "Carpet Cleaning", "desc": "Deep extraction, stain treatment, and odor elimination — including pet and smoke odor.", "price": "", "href": "/carpet-cleaning"},
-        {"slug": "whole-house-cleanout", "title": "Whole House Cleanout", "desc": "Clear it out, deep clean it, treat the carpets. One crew, usually one day.", "price": "", "href": "/fresh-start"},
+        {"slug": "whole-house-cleanout", "title": "Whole House Cleanout", "desc": "Clear it out, deep clean it, treat the carpets. One crew, usually one day.", "price": "", "href": "/whole-house-cleanout"},
         {"slug": "declutter", "title": "Declutter", "desc": "Judgment-free help getting a space back. You decide what stays, we handle the rest.", "price": "", "href": "/hoarding-cleanup"},
     ],
 }

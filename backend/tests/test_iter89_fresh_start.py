@@ -55,14 +55,14 @@ def test_page_schema_and_seo(page_html):
     assert '"@type":"FAQPage"' in page_html
     assert '"@type":"LocalBusiness"' in page_html
     assert 'rel="canonical" href="https://hcobnetwork.com/fresh-start"' in page_html
-    assert "Fresh Start Cleanouts Baltimore | Judgment-Free Deep Clean" in page_html
+    assert "<title>Fresh Start Bundle: Cleanout, Deep Clean &amp; Carpets | HCOB</title>" in page_html
     assert "/sms-terms.html" in page_html
 
 
 def test_page_hoarding_only_in_metadata_and_one_faq(page_html):
     body = page_html.split("<body>", 1)[1]
-    # One FAQ answer (the "Do you handle hoarding situations?" question) — never as a label elsewhere.
-    assert body.lower().count("hoard") == 1
+    # Hoarding is a FAQ answer plus cross-links to /hoarding-cleanup, never its own section.
+    assert 'href="/hoarding-cleanup"' in body and "<h2>hoarding" not in body.lower()
 
 
 def test_page_minimal_header_logo_and_call(page_html):

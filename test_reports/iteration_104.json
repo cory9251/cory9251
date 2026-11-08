@@ -1,0 +1,40 @@
+{
+  "summary": "Iteration 104 — Whole House Cleanout page (/whole-house-cleanout) + admin /ops/whole-house + nav/fresh-start/sitemap + same-day upload regression. Backend: new pytest file (20 tests) all pass (static HTML acceptance: single H1, title 57 chars, meta 144, prices/50% deposit/3.5% + $0.30/$4 per mile in raw HTML, no forbidden words, no AggregateRating/Review, Offer lowPrice 550, no capture attr, situation links, reviews slot empty; config, zip core/travel/outside, track accept/reject, quote validation, quote + chunked upload, admin edit→public config/baked HTML→restore, publish-without-consent 422, unpublish job; same-day quote+upload via shared register_chunked_uploads). Frontend (Playwright): desktop + 390px mobile 4-step flow, ZIP messages exact (21207 'We cover Gwynn Oak. Keep going.', 21740 travel msg, 19103 'We only work in Maryland.' with Next hidden; Enter on outside ZIP does not advance), error summary + inline + focus to first error, 'None of these' exclusive, bed stepper, email validation, zero-file submit → /whole-house-cleanout/thanks/?ref=whc_..., JPG upload + per-file Remove → redirect with p=1&f=0, localStorage restore on step 2 after reload, localStorage throwing → form renders and submits, sticky bar never overlaps focused field (Tab through step 2 and 4), no horizontal scroll at 360px, axe-core 4.10 zero critical/serious at mobile and desktop, visible 3px focus outline, JS-disabled render shows all 13 sections + 4 proof tiles + job images. Admin UI: low 600 / 'each way' / donation partner / +21740 Hagerstown all reflected on public page; publish-without-consent toast; ALL values restored (verified via API: $550, [CONFIRM...] basis, donation empty, 21740 not core, seeded job published). Nav verified on /, /property-managers, /junk-removal/, /whole-house-cleanout/ at desktop+mobile (NEW badge, correct hrefs); homepage card link renders /whole-house-cleanout; /fresh-start title exact; sitemap includes page.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/site/homepage (site_config.py DEFAULT_CONFIG) + frontend/src/config/homepage.js DEFAULT_HOMEPAGE_CONFIG", "issue": "Default 'whole-house-cleanout' core card still has href '/fresh-start' and desc 'Clear it out, deep clean it, treat the carpets...' (that is the Fresh Start bundle copy). Only works today because LINK_MIGRATIONS rewrites the stored DB doc; when site_settings doc is missing, get_homepage_config returns DEFAULT_CONFIG un-migrated → card links to /fresh-start (e.g. fresh production DB) and the frontend fallback (pre-API render) also links to /fresh-start."},
+      {"endpoint": "PUT /api/whole-house/admin/config", "issue": "Adding a job with empty neighborhood returns raw Pydantic msg 'String should have at least 1 character' shown in admin toast with no field context."},
+      {"endpoint": "tests/test_iter89_fresh_start.py::test_page_schema_and_seo + test_page_hoarding_only_in_metadata_and_one_faq", "issue": "Stale regression tests now fail: still assert old fresh-start title 'Fresh Start Cleanouts Baltimore | Judgment-Free Deep Clean' (title intentionally changed) and body 'hoard' count == 1 (now 7, nav links contain hoarding-cleanup). Update tests to new expectations."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/whole-house-cleanout/thanks/", "issues": ["Title 'Request Received | Whole House Cleanouts — HCOB...' contains the substring 'Whole House Cleanout' (spec: only one page site-wide has it in title; page is noindex so low SEO risk, but consider rewording)", "Footer text 'We're open 24 hours, 7 days a week.' on the thanks page — the main page intentionally avoids '24 hours'; confirm whether the thanks page should too"]},
+      {"screen": "/whole-house-cleanout hero subhead", "issues": ["Hardcoded 'send back a real number today' — not tied to admin 'quote_turnaround' (FAQ/regions use it); if owner changes turnaround the hero won't follow"]},
+      {"screen": "/whole-house-cleanout form without JS", "issues": ["With JS disabled step 1 Next button is visible but does nothing (no <noscript> call/text fallback). Minor."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter104_whole_house.py", "/app/test_reports/pytest/pytest_iter104.xml"],
+  "action_items": [
+    "Change default whole-house-cleanout card href to '/whole-house-cleanout' (and update desc to whole-house copy) in backend routes/site_config.py DEFAULT_CONFIG and frontend/src/config/homepage.js",
+    "Update stale tests in tests/test_iter89_fresh_start.py to new fresh-start title / hoard count",
+    "Optional: reword thanks page title to avoid 'Whole House Cleanout' substring; review '24 hours' line on thanks page",
+    "Optional: friendlier admin error for empty job neighborhood; tie hero 'today' to quote_turnaround"
+  ],
+  "critical_code_review_comments": [
+    "routes/site_config.py get_homepage_config: migrations are applied only to stored docs, defaults are returned unmigrated — fix defaults at source",
+    "app.js: field_abandon on pagehide fires 'step' even after redirect is in-flight only when !submitted — OK; restore() accepts saved step 4 even if bucket becomes 'outside' after admin ZIP change — submit handler guards via go(1), acceptable",
+    "whole_house.py _bake_sync writes to frontend/public at runtime — fine in preview; production relies on API hydration (documented)"
+  ],
+  "updated_files": ["/app/backend/tests/test_iter104_whole_house.py"],
+  "success_rate": {"backend": "100% (20/20 new tests; 2 stale failures in old test_iter89_fresh_start.py)", "frontend": "100% of requested flows"},
+  "flaky_tests": ["test_iter104_whole_house.py::TestPublic::test_quote_and_upload failed once in a combined -x run (1 of 3 runs), passed on rerun — possibly the 5/hour per-IP rate limit on /api/whole-house/quote when many submissions are made from the same egress IP"],
+  "seed_data_creation": "Created leads via /api/whole-house/quote: TEST_whc_api, TEST_whc_desk, TEST_whc_mobile, TEST_whc_nols (+ one more api run) and same-day lead TEST_whc_sameday (quote_requests/whole_house_requests/CRM). No delete endpoint used; config fully restored.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Admin creds in /app/memory/test_credentials.md (admin@hcobcleaners.com). /api/whole-house/quote is rate limited to 5/hour/IP — keep submissions minimal. Admin config PUT requires core_zips as newline string; test restores config in finally block. Static page is baked on admin save (check raw HTML).",
+  "test_credentials": "admin@hcobcleaners.com / HcobAdmin2026! (from /app/memory/test_credentials.md)"
+}

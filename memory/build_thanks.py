@@ -35,7 +35,7 @@ PAGES = [
     dict(slug="fresh-start", name="Fresh Start Bundle", source="fresh_start_estimate", h1="Received &mdash; we'll have a number back to you today",
          lead="A coordinator is reviewing your request now. We reply by phone or email &mdash; nobody shows up unannounced.",
          steps=FS_STEPS, nophoto="No photos? No problem &mdash; a coordinator will reach out to talk through what you need."),
-    dict(slug="whole-house-cleanout", name="Whole House Cleanouts", source="whole_house_cleanout_quote", h1="Got it &mdash; we'll text you a real number the same day",
+    dict(slug="whole-house-cleanout", name="House Cleanouts", source="whole_house_cleanout_quote", h1="Got it &mdash; we'll text you a real number the same day",
          lead="If you'd rather talk it through, call (410) 870-9347 &mdash; that's Cory's crew, not a call center.",
          steps=["We price the whole property from your photos and text you a written number.", "You pick a date that works against your deadline.", "We send a photo of the keep-pile before anything leaves, and photos of the empty house when we're done."],
          nophoto="No photos? No problem &mdash; text a few to (410) 870-9347 and we'll firm up the number."),
@@ -206,7 +206,7 @@ def page(c):
         <h2 id="ty-next-h">What happens next</h2>
         <ol id="ty-steps" data-testid="ty-steps">{steps}</ol>
       </section>
-      <p class="note" style="margin-top:22px">Questions? We're open 24 hours, 7 days a week.</p>
+      <p class="note" style="margin-top:22px">Questions? Call or text us.</p>
       <div class="cta-row">
         <a class="btn" href="tel:+14108709347" data-testid="ty-call">{CALL_SVG}Call (410) 870-9347</a>
         <a class="btn ghost" href="sms:+14108709347" data-testid="ty-text">{TEXT_SVG}Text us</a>

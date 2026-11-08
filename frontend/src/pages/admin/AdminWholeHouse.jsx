@@ -85,6 +85,8 @@ export default function AdminWholeHouse() {
   const set = (k, v) => setCfg((c) => ({ ...c, [k]: v }));
   const setRow = (i, k, v) => set("price_rows", cfg.price_rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
   const save = async () => {
+    const bad = (cfg.jobs || []).findIndex((j) => !(j.neighborhood || "").trim());
+    if (bad >= 0) { toast.error(`Job ${bad + 1}: add the neighborhood (e.g. "Rowhome, West Baltimore") or remove the job.`); return; }
     setSaving(true);
     try {
       const { zipsText, core_zips, updated_at, updated_by, ...rest } = cfg;
