@@ -13,7 +13,7 @@
   </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Fresh Start Bundle: Cleanout, Deep Clean &amp; Carpets | HCOB</title>
+  <title>Fresh Start Cleanout &amp; Deep Clean Baltimore | HCOB</title>
   <meta name="description" content="Overwhelmed by clutter? Deep cleaning, junk removal and carpet treatment in one judgment-free visit. Baltimore & all of Maryland. Free estimate." />
   <meta name="keywords" content="junk removal Baltimore, clutter removal Maryland, hoarding cleanup Baltimore, estate cleanout Maryland, whole home cleanout Baltimore, deep cleaning and junk removal, move out cleanout Maryland, decluttering service Baltimore" />
   <link rel="canonical" href="https://hcobnetwork.com/fresh-start" />
@@ -682,6 +682,7 @@
         .then(function (res) {
           if (!res.ok) { throw new Error((res.d && res.d.detail) || "Something went wrong."); }
           var reqId = res.d.request_id, token = res.d.upload_token;
+          if (reqId) { try { window.gtag && window.gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "fresh_start", transport_type: "beacon" }); } catch (e) {} }
           var sent = 0, failed = 0, i = 0;
           function next() {
             if (!reqId || i >= S.photos.length) { return Promise.resolve(); }

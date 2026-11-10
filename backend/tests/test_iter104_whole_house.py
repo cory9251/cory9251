@@ -69,7 +69,7 @@ class TestStatic:
 
     def test_fresh_start_title_and_sitemap(self):
         h = requests.get(f"{BASE_URL}/fresh-start/", timeout=20).text
-        assert "<title>Fresh Start Bundle: Cleanout, Deep Clean &amp; Carpets | HCOB</title>" in h
+        assert "<title>Fresh Start Cleanout &amp; Deep Clean Baltimore | HCOB</title>" in h
         sm = requests.get(f"{BASE_URL}/sitemap.xml", timeout=20).text
         assert "https://hcobnetwork.com/whole-house-cleanout" in sm
 
@@ -177,7 +177,7 @@ class TestAdmin:
             r = admin.put(f"{API}/admin/config", json=put, timeout=30)
             assert r.status_code == 200
         c = requests.get(f"{API}/config", timeout=20).json()
-        assert "$550" in c["regions"]["pricing"] and "[CONFIRM: one-way or round-trip]" in c["regions"]["travel"]
+        assert "$550" in c["regions"]["pricing"] and "measured one-way from our base on Windsor Mill Rd" in c["regions"]["travel"]
         assert c["regions"]["faq_donate"] == "" and "21740" not in c["core_zips"] and c["regions"]["jobs"]
 
 

@@ -32,17 +32,17 @@ PAGES = [
          lead="We're pricing it from your photos now and will text you the number. If the carpet turns out to need removal instead of cleaning, we tell you before any work starts.",
          steps=["We price it from your photos and text you the number.", "Reply to pick a day that works for you.", "The crew confirms the scope on site before any work starts."],
          nophoto="No photos? No problem &mdash; text a quick shot of the room to (410) 870-9347 and we'll firm up the number."),
-    dict(slug="fresh-start", name="Fresh Start Bundle", source="fresh_start_estimate", h1="Received &mdash; we'll have a number back to you today",
+    dict(slug="fresh-start", name="Fresh Start Bundle", source="fresh_start_estimate", h1="Got it. We'll text you a real number today.", text_label="Text photos", lead_on_load=False,
          lead="A coordinator is reviewing your request now. We reply by phone or email &mdash; nobody shows up unannounced.",
          steps=FS_STEPS, nophoto="No photos? No problem &mdash; a coordinator will reach out to talk through what you need."),
-    dict(slug="whole-house-cleanout", name="House Cleanouts", source="whole_house_cleanout_quote", h1="Got it &mdash; we'll text you a real number the same day",
+    dict(slug="whole-house-cleanout", name="House Cleanouts", source="whole_house_cleanout_quote", h1="Got it. We'll text you a real number today.", text_label="Text photos", lead_on_load=False,
          lead="If you'd rather talk it through, call (410) 870-9347 &mdash; that's Cory's crew, not a call center.",
          steps=["We price the whole property from your photos and text you a written number.", "You pick a date that works against your deadline.", "We send a photo of the keep-pile before anything leaves, and photos of the empty house when we're done."],
          nophoto="No photos? No problem &mdash; text a few to (410) 870-9347 and we'll firm up the number."),
-    dict(slug="hoarding-cleanup", name="Hoarding Cleanup", source="hoarding_cleanup_estimate", h1="Thank you &mdash; we've got your request",
+    dict(slug="hoarding-cleanup", name="Hoarding Cleanup", source="hoarding_cleanup_estimate", lead_on_load=False, h1="Thank you &mdash; we've got your request",
          lead="A coordinator is reviewing it privately now. We reply by phone or email, at your pace &mdash; nobody shows up unannounced.",
          steps=FS_STEPS, nophoto="No photos? That's completely fine &mdash; a coordinator will reach out to talk it through."),
-    dict(slug="estate-cleanout", name="Estate Cleanouts", source="estate_cleanout_estimate", h1="Received &mdash; we'll be in touch today",
+    dict(slug="estate-cleanout", name="Estate Cleanouts", source="estate_cleanout_estimate", h1="Got it. We'll text you a real number today.", text_label="Text photos", lead_on_load=False,
          lead="A coordinator is reviewing your request now. We reply by phone or email &mdash; nobody shows up unannounced.",
          steps=["A coordinator reviews your request and photos.", "We reach out by phone or email to talk through the home, timing and what's being kept.", "You pick a start date that fits the family's schedule."],
          nophoto="No photos? No problem &mdash; a coordinator will reach out to talk through what you need."),
@@ -153,6 +153,14 @@ def page(c):
     cfg = {"callback": c.get("callback"), "booking": bool(c.get("booking")), "eta": slug == "same-day-cleaning",
            "nophoto": c.get("nophoto")}
     has_photos = c.get("nophoto") is not None
+    # Quote funnels fire generate_lead on the form's successful submit instead of on this page's load.
+    lead_js = "" if c.get("lead_on_load") is False else f"""
+    (function () {{
+      var k = 'hcob_lead_' + location.pathname + location.search;
+      try {{ if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); }} catch (e) {{}}
+      var kind = new URLSearchParams(location.search).get('kind');
+      gtag('event', 'generate_lead', {{ currency: 'USD', value: 0, lead_source: '{c['source']}' + (kind ? '_' + kind : ''), form_path: location.pathname }});
+    }})();"""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -163,13 +171,7 @@ def page(c):
     window.dataLayer = window.dataLayer || [];
     function gtag(){{dataLayer.push(arguments);}}
     gtag('js', new Date());
-    gtag('config', 'G-196EVDC1K2');
-    (function () {{
-      var k = 'hcob_lead_' + location.pathname + location.search;
-      try {{ if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); }} catch (e) {{}}
-      var kind = new URLSearchParams(location.search).get('kind');
-      gtag('event', 'generate_lead', {{ currency: 'USD', value: 0, lead_source: '{c['source']}' + (kind ? '_' + kind : ''), form_path: location.pathname }});
-    }})();
+    gtag('config', 'G-196EVDC1K2');{lead_js}
   </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -209,7 +211,7 @@ def page(c):
       <p class="note" style="margin-top:22px">Questions? Call or text us.</p>
       <div class="cta-row">
         <a class="btn" href="tel:+14108709347" data-testid="ty-call">{CALL_SVG}Call (410) 870-9347</a>
-        <a class="btn ghost" href="sms:+14108709347" data-testid="ty-text">{TEXT_SVG}Text us</a>
+        <a class="btn ghost" href="sms:+14108709347" data-testid="ty-text">{TEXT_SVG}{c.get("text_label", "Text us")}</a>
       </div>
       <nav class="links" aria-label="More from HCOB">
         <a href="{back}" data-testid="ty-back">&larr; {back_label}</a>

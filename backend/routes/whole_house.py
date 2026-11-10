@@ -47,7 +47,7 @@ DEFAULT_CONFIG = {
     ],
     "travel_rate": 4,
     "travel_free_miles": 25,
-    "travel_basis": "[CONFIRM: one-way or round-trip]",
+    "travel_basis": "one-way",
     "deposit_pct": 50,
     "card_fee": "3.5% + $0.30",
     "quote_turnaround": "the same day",
@@ -99,7 +99,10 @@ def _money(n) -> str:
 
 async def get_config() -> dict:
     doc = await db.whole_house_settings.find_one({"_id": SETTINGS_ID}, {"_id": 0}) or {}
-    return {**DEFAULT_CONFIG, **{k: v for k, v in doc.items() if v is not None}}
+    cfg = {**DEFAULT_CONFIG, **{k: v for k, v in doc.items() if v is not None}}
+    if "CONFIRM" in (cfg.get("travel_basis") or "").upper():
+        cfg["travel_basis"] = DEFAULT_CONFIG["travel_basis"]
+    return cfg
 
 
 def classify(zip_code: str, cfg: dict) -> Optional[str]:
@@ -121,8 +124,10 @@ def _range(r: dict) -> str:
 
 def travel_phrase(cfg: dict) -> str:
     basis = (cfg.get("travel_basis") or "").strip()
-    return (f"up to ${cfg['travel_rate']} per mile beyond the {cfg['travel_free_miles']}-mile mark"
-            + (f" {basis}" if basis else ""))
+    miles = cfg["travel_free_miles"]
+    return (f"Travel fee: up to ${cfg['travel_rate']} per mile beyond the first {miles} miles"
+            + (f", measured {basis} from our base on Windsor Mill Rd" if basis else "")
+            + f". No travel fee within {miles} miles.")
 
 
 def cost_answer(cfg: dict) -> str:

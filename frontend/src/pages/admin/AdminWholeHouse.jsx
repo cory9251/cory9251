@@ -140,7 +140,7 @@ export default function AdminWholeHouse() {
         <div className="grid gap-3 md:grid-cols-3">
           <Field label="Travel $/mile"><Input type="number" value={cfg.travel_rate} onChange={(e) => set("travel_rate", e.target.value)} /></Field>
           <Field label="Free miles"><Input type="number" value={cfg.travel_free_miles} onChange={(e) => set("travel_free_miles", e.target.value)} /></Field>
-          <Field label="Travel basis (e.g. 'each way')"><Input value={cfg.travel_basis} onChange={(e) => set("travel_basis", e.target.value)} data-testid="whc-admin-travel-basis" /></Field>
+          <Field label="Travel measured (e.g. 'one-way')"><Input value={cfg.travel_basis} onChange={(e) => set("travel_basis", e.target.value)} data-testid="whc-admin-travel-basis" /></Field>
           <Field label="Deposit %"><Input type="number" value={cfg.deposit_pct} onChange={(e) => set("deposit_pct", e.target.value)} /></Field>
           <Field label="Card fee"><Input value={cfg.card_fee} onChange={(e) => set("card_fee", e.target.value)} /></Field>
           <Field label="Quote turnaround (e.g. 'the same day')"><Input value={cfg.quote_turnaround} onChange={(e) => set("quote_turnaround", e.target.value)} /></Field>

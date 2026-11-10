@@ -55,7 +55,7 @@ def test_page_schema_and_seo(page_html):
     assert '"@type":"FAQPage"' in page_html
     assert '"@type":"LocalBusiness"' in page_html
     assert 'rel="canonical" href="https://hcobnetwork.com/fresh-start"' in page_html
-    assert "<title>Fresh Start Bundle: Cleanout, Deep Clean &amp; Carpets | HCOB</title>" in page_html
+    assert "<title>Fresh Start Cleanout &amp; Deep Clean Baltimore | HCOB</title>" in page_html
     assert "/sms-terms.html" in page_html
 
 

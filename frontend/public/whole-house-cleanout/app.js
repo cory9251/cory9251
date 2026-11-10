@@ -294,7 +294,7 @@
         ls(function () { localStorage.removeItem(LS_KEY); });
         form.classList.add("hide"); $("done").classList.remove("hide");
         track("form_submit", res.d.bucket || "", "form_submit");
-        try { if (window.gtag) window.gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "whole_house_cleanout" }); } catch (e) {}
+        if (res.d.request_id) { try { if (window.gtag) window.gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "whole_house_cleanout", transport_type: "beacon" }); } catch (e) {} }
         $("quote").scrollIntoView({ behavior: "auto", block: "start" });
         $("done-title").setAttribute("tabindex", "-1"); $("done-title").focus({ preventScroll: true });
         var n = files.length;

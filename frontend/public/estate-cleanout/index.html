@@ -786,6 +786,7 @@
         .then(function (res) {
           if (!res.ok) { var dt = res.d && res.d.detail; throw new Error(Array.isArray(dt) ? "Please check the form and try again." : (dt || "Something went wrong.")); }
           var reqId = res.d.request_id, token = res.d.upload_token, sent = 0, failed = 0, i = 0;
+          if (reqId) { try { window.gtag && window.gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "estate_cleanout", transport_type: "beacon" }); } catch (e) {} }
           function next() {
             if (!reqId || i >= S.photos.length) return Promise.resolve();
             var p = S.photos[i]; i += 1; prog.textContent = "Uploading " + i + " of " + S.photos.length + "…";
@@ -814,7 +815,7 @@
             if (res.d.download_url) $("ck-download").setAttribute("href", res.d.download_url);
             if (!res.d.emailed) $("ck-done-msg").textContent = "Open it below and save it to your phone or print it.";
             form.classList.add("hide"); done.classList.remove("hide");
-            try { window.gtag && gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "estate_checklist" }); } catch (e) {}
+            try { window.gtag && window.gtag("event", "estate_checklist_signup", { method: "email" }); } catch (e) {}
             $("ck-download").focus();
           })
           .catch(function (e) { btn.disabled = false; btn.textContent = "Email me the checklist"; err.textContent = (e && e.message) || "Something went wrong — call or text (410) 870-9347."; err.classList.remove("hide"); });
