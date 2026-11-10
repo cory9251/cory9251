@@ -250,6 +250,9 @@ async def backfill_crm_leads() -> int:
 async def create_lead_from_quote_request(qr: dict) -> Optional[str]:
     """FR-1/FR-5 mirror — every customer web-form request also lands in the
     CRM unassigned queue (source=web_form). Requests/Quotes tabs unchanged."""
+    from lead_triage import SUPPRESS_ALERTS
+    if SUPPRESS_ALERTS.get():
+        return None  # Jev flagged spam — keep it out of the VA queue
     phone_norm = _normalize_phone(qr.get("phone"))
     email_norm = _normalize_email(qr.get("email"))
     dupe = await _find_duplicate_lead(phone_norm, email_norm, "web_form")

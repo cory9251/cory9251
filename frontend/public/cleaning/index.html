@@ -551,7 +551,7 @@
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: em })
       }).then(function (r) { return r.json(); }).then(function (d) {
         m.classList.remove("hide", "err");
-        if (d.ok) { m.textContent = "Saved — your quote link is in your inbox shortly."; }
+        if (d.ok) { m.textContent = "Saved — your quote link is in your inbox shortly."; try { window.gtag && window.gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "cleaning_quote_email", transport_type: "beacon" }); } catch (e) {} }
         else { m.classList.add("err"); m.textContent = d.detail || "Could not save."; }
       });
     });
@@ -589,6 +589,7 @@
         .then(function (res) {
           btn.disabled = false; btn.textContent = "CONFIRM MY BOOKING";
           if (!res.ok) { err.textContent = (res.d && res.d.detail) || "Something went wrong — call 410-870-9347."; err.classList.remove("hide"); return; }
+          try { window.gtag && window.gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "cleaning_booking", transport_type: "beacon" }); } catch (e) {}
           window.location.href = "/cleaning/thanks/?t=" + Date.now().toString(36) + "&ref=" + encodeURIComponent(S.quote.quote_id) +
             "&svc=" + encodeURIComponent(res.d.service_label || "") + "&date=" + encodeURIComponent(date) +
             "&price=" + encodeURIComponent(money(res.d.price)) + "&deposit=" + encodeURIComponent(money(res.d.deposit));
@@ -638,6 +639,7 @@
         body: JSON.stringify({ name: name, phone: phone, email: $("cb-email").value.trim() || null, zip: $("zip").value.trim() || null, details: $("cb-details").value.trim() || null, reason: S.cbReason || "custom", website: $("cb-website").value })
       }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); }).then(function (res) {
         if (!res.ok) { throw new Error("callback"); }
+        try { window.gtag && window.gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "cleaning_callback", transport_type: "beacon" }); } catch (e) {}
         window.location.href = "/cleaning/thanks/?kind=callback&t=" + Date.now().toString(36);
       }).catch(function () { btn.disabled = false; err.textContent = "Something went wrong — call 410-870-9347."; err.classList.remove("hide"); });
     });

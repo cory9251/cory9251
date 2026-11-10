@@ -17,6 +17,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, File, Form
 from pydantic import BaseModel, Field
 
+from lead_triage import triage_quote
 from config import db, logger, APP_NAME, client_ip
 from auth_deps import require_admin
 from notifications import _public_base, email_admins, notify_admins
@@ -233,6 +234,7 @@ async def junk_quote(payload: QuoteIn, request: Request):
         "customer_email_error": None,
     }
     await db.quote_requests.insert_one(qr_doc)
+    await triage_quote(qr_doc)
     await db.junk_removal_requests.insert_one({
         "request_id": request_id,
         "quote_request_id": quote_req_id,

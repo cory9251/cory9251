@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { api, getErr, BACKEND_URL } from "@/lib/api";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { TriageBadges } from "@/components/admin/LeadTriageBadges";
 import {
   Phone,
   EnvelopeSimple,
@@ -26,11 +27,14 @@ export default function AdminQuotes() {
   const [items, setItems] = useState([]);
   const [counts, setCounts] = useState({});
   const [filter, setFilter] = useState("new");
+  const [sort, setSort] = useState("newest");
 
   const load = async () => {
     try {
       const params = new URLSearchParams();
-      if (filter !== "all") params.set("status", filter);
+      if (filter === "spam") params.set("spam", "true");
+      else if (filter !== "all") params.set("status", filter);
+      params.set("sort", sort);
       const { data } = await api.get(`/admin/quote-requests?${params}`);
       setItems(data?.items || []);
       setCounts(data?.counts || {});
@@ -42,7 +46,17 @@ export default function AdminQuotes() {
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter]);
+  }, [filter, sort]);
+
+  const notSpam = async (quote_id) => {
+    try {
+      await api.post(`/admin/quote-requests/${quote_id}/not-spam`);
+      toast.success("Moved back to the inbox");
+      load();
+    } catch (e) {
+      toast.error(getErr(e));
+    }
+  };
 
   const setStatus = async (quote_id, status) => {
     try {
@@ -67,7 +81,7 @@ export default function AdminQuotes() {
       </p>
 
       <div className="mt-6 flex flex-wrap gap-2">
-        {[{ v: "all", label: "All" }, ...STATUS_OPTIONS].map((opt) => (
+        {[{ v: "all", label: "All" }, ...STATUS_OPTIONS, { v: "spam", label: "Spam" }].map((opt) => (
           <button
             key={opt.v}
             data-testid={`quote-filter-${opt.v}`}
@@ -90,10 +104,17 @@ export default function AdminQuotes() {
             )}
           </button>
         ))}
+        <button
+          data-testid="quote-sort-urgency"
+          onClick={() => setSort(sort === "urgency" ? "newest" : "urgency")}
+          className={`ml-auto border px-3 py-2 text-xs font-semibold ${sort === "urgency" ? "border-[#B91C1C] bg-[#B91C1C] text-white" : "border-[#E5E7EB] bg-white text-[#030712]"}`}
+        >
+          {sort === "urgency" ? "Sorted: most urgent first" : "Sort: most urgent first"}
+        </button>
         <Button
           variant="outline"
           onClick={load}
-          className="ml-auto rounded-none border-[#030712]"
+          className="rounded-none border-[#030712]"
           data-testid="quote-refresh"
         >
           <ArrowsClockwise size={14} className="mr-1" /> Refresh
@@ -125,6 +146,7 @@ export default function AdminQuotes() {
                       {q.name}
                     </div>
                     <StatusPill status={q.status} />
+                    <TriageBadges q={q} />
                     {["fresh_start", "junk_removal"].includes(q.source) && (
                       <span
                         data-testid={`quote-funnel-badge-${q.quote_id}`}
@@ -271,6 +293,15 @@ export default function AdminQuotes() {
                 </div>
               </div>
               <div className="mt-4 flex flex-wrap gap-2 border-t border-[#F3F4F6] pt-3">
+                {q.ai_triage?.is_spam && (
+                  <button
+                    data-testid={`quote-not-spam-${q.quote_id}`}
+                    onClick={() => notSpam(q.quote_id)}
+                    className="border border-[#030712] bg-[#030712] px-3 py-1.5 text-[11px] font-semibold text-white"
+                  >
+                    Not spam
+                  </button>
+                )}
                 {STATUS_OPTIONS.filter((o) => o.v !== q.status).map((o) => (
                   <button
                     key={o.v}

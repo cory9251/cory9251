@@ -666,6 +666,7 @@
         .then(function (res) {
           if (!res.ok) { var dt = res.d && res.d.detail; throw new Error(Array.isArray(dt) ? "Please check the form and try again." : (dt || "Something went wrong.")); }
           var reqId = res.d.request_id, token = res.d.upload_token;
+          if (reqId) { try { window.gtag && window.gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "carpet_cleaning", transport_type: "beacon" }); } catch (e) {} }
           var sent = 0, failed = 0, i = 0;
           function next() {
             if (!reqId || i >= S.photos.length) { return Promise.resolve(); }

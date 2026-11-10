@@ -35,8 +35,15 @@ CUSTOMER_BRAND = "HCOB Property Services"
 
 
 # ---- Admin bell notifications ----------------------------------------------
+def _alerts_suppressed() -> bool:
+    from lead_triage import SUPPRESS_ALERTS
+    return SUPPRESS_ALERTS.get()
+
+
 async def notify_admins(title: str, body: str = "", url: Optional[str] = None) -> int:
     """Drop an in-app bell notification for every admin user."""
+    if _alerts_suppressed():
+        return 0
     admin_ids = await db.users.distinct("user_id", {"role": "admin"})
     if not admin_ids:
         return 0
@@ -67,6 +74,8 @@ async def email_admins(
 ) -> bool:
     """Best-effort email to the owner's lead inbox (settings override → env).
     Logs failures, never raises — lead capture must not fail on email issues."""
+    if _alerts_suppressed():
+        return False
     try:
         creds = await _resolve_email_creds()
         s = await _get_settings_doc()

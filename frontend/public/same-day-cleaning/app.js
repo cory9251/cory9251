@@ -329,7 +329,7 @@
         $("done-eta").textContent = res.d.eta || "soon";
         qs("#sd-form").classList.add("hide"); $("done").classList.remove("hide");
         track("form_submit", res.d.tier || "", { tier: res.d.tier || "", files: files.length });
-        try { window.gtag && window.gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "same_day" }); } catch (e) {}
+        if (res.d.request_id) { try { window.gtag && window.gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "same_day", transport_type: "beacon" }); } catch (e) {} }
         $("quote").scrollIntoView({ behavior: "auto", block: "start" });
         $("done-title").setAttribute("tabindex", "-1"); $("done-title").focus({ preventScroll: true });
         var n = files.length;

@@ -149,6 +149,7 @@ from datetime import datetime, timezone, timedelta
 from typing import List, Optional, Literal, Dict
 
 import bcrypt
+from lead_triage import triage_quote, SUPPRESS_ALERTS
 import jwt
 import requests
 import resend
@@ -878,6 +879,7 @@ async def create_quote_request(payload: QuoteRequestIn, request: Request):
         "sms_error": None,
     }
     await db.quote_requests.insert_one(doc)
+    await triage_quote(doc)
 
     # CRM mirror (VA CRM FRD FR-1/FR-5): web-form request → unassigned CRM lead.
     try:
@@ -901,7 +903,9 @@ async def create_quote_request(payload: QuoteRequestIn, request: Request):
     ).strip()
     notify_sent = False
     notify_err = None
-    if email_creds and email_creds.get("api_key") and owner_email:
+    if SUPPRESS_ALERTS.get():
+        notify_err = "suppressed_spam"
+    elif email_creds and email_creds.get("api_key") and owner_email:
         try:
             subject, html = _format_quote_email(doc)
             await asyncio.to_thread(
@@ -920,7 +924,7 @@ async def create_quote_request(payload: QuoteRequestIn, request: Request):
         notify_err = "no_email_creds"
 
     # Automated confirmation to the CUSTOMER — text always, email when given.
-    ack = await send_lead_autoresponse(
+    ack = {"sms_sent": False, "sms_error": "suppressed_spam", "email_sent": False, "email_error": "suppressed_spam"} if SUPPRESS_ALERTS.get() else await send_lead_autoresponse(
         name=name, phone=phone, email=doc.get("email"), service=doc.get("service"),
     )
 
@@ -946,25 +950,38 @@ async def create_quote_request(payload: QuoteRequestIn, request: Request):
 @api.get("/admin/quote-requests")
 async def list_quote_requests(
     status: Optional[str] = Query(None),
+    spam: bool = Query(False),
+    sort: str = Query("newest", pattern="^(newest|urgency)$"),
     limit: int = Query(200, ge=1, le=1000),
     admin: dict = Depends(require_admin),
 ):
-    q = {}
-    if status:
+    not_spam = {"ai_triage.is_spam": {"$ne": True}}
+    q = {"ai_triage.is_spam": True} if spam else dict(not_spam)
+    if status and not spam:
         q["status"] = status
-    rows = (
-        await db.quote_requests.find(q, {"_id": 0, "ip": 0, "user_agent": 0})
-        .sort("created_at", -1)
-        .to_list(limit)
-    )
-    counts = {
-        "new": await db.quote_requests.count_documents({"status": "new"}),
-        "contacted": await db.quote_requests.count_documents({"status": "contacted"}),
-        "won": await db.quote_requests.count_documents({"status": "won"}),
-        "lost": await db.quote_requests.count_documents({"status": "lost"}),
-        "dismissed": await db.quote_requests.count_documents({"status": "dismissed"}),
-    }
+    order = [("ai_triage.urgency_score", -1), ("created_at", -1)] if sort == "urgency" else [("created_at", -1)]
+    rows = await db.quote_requests.find(q, {"_id": 0, "ip": 0, "user_agent": 0}).sort(order).to_list(limit)
+    counts = {st: await db.quote_requests.count_documents({"status": st, **not_spam})
+              for st in ("new", "contacted", "won", "lost", "dismissed")}
+    counts["spam"] = await db.quote_requests.count_documents({"ai_triage.is_spam": True})
     return {"items": rows, "counts": counts}
+
+
+@api.post("/admin/quote-requests/{quote_id}/not-spam")
+async def mark_quote_not_spam(quote_id: str, admin: dict = Depends(require_admin)):
+    res = await db.quote_requests.update_one(
+        {"quote_id": quote_id},
+        {"$set": {"ai_triage.is_spam": False, "ai_triage.overridden_by": admin.get("email"),
+                  "ai_triage.overridden_at": datetime.now(timezone.utc).isoformat()}})
+    if not res.matched_count:
+        raise HTTPException(404, "Quote request not found")
+    doc = await db.quote_requests.find_one({"quote_id": quote_id}, {"_id": 0})
+    try:
+        from routes.crm import create_lead_from_quote_request
+        await create_lead_from_quote_request(doc)
+    except Exception:
+        logger.exception("CRM mirror after not-spam failed (non-fatal)")
+    return {"ok": True}
 
 
 @api.patch("/admin/quote-requests/{quote_id}")

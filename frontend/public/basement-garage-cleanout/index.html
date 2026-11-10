@@ -668,6 +668,7 @@
         .then(function (res) {
           if (!res.ok) { throw new Error((res.d && res.d.detail) || "Something went wrong."); }
           var reqId = res.d.request_id, token = res.d.upload_token;
+          if (reqId) { try { window.gtag && window.gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "basement_garage", transport_type: "beacon" }); } catch (e) {} }
           var sent = 0, failed = 0, i = 0;
           function next() {
             if (!reqId || i >= S.photos.length) { return Promise.resolve(); }

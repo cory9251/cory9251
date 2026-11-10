@@ -153,8 +153,8 @@ def page(c):
     cfg = {"callback": c.get("callback"), "booking": bool(c.get("booking")), "eta": slug == "same-day-cleaning",
            "nophoto": c.get("nophoto")}
     has_photos = c.get("nophoto") is not None
-    # Quote funnels fire generate_lead on the form's successful submit instead of on this page's load.
-    lead_js = "" if c.get("lead_on_load") is False else f"""
+    # Every form fires generate_lead on its successful submit; thanks pages never fire it on load.
+    lead_js = "" if c.get("lead_on_load", False) is False else f"""
     (function () {{
       var k = 'hcob_lead_' + location.pathname + location.search;
       try {{ if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); }} catch (e) {{}}

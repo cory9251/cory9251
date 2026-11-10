@@ -19,6 +19,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
+from lead_triage import triage_quote
 from config import db, logger, APP_NAME, client_ip
 from auth_deps import require_admin
 from notifications import _public_base, email_admins, notify_admins
@@ -392,6 +393,7 @@ async def whc_quote(payload: QuoteIn, request: Request):
         "customer_email_sent": False, "customer_email_error": None,
     }
     await db.quote_requests.insert_one(qr_doc)
+    await triage_quote(qr_doc)
     await db.whole_house_requests.insert_one({
         "request_id": request_id, "quote_request_id": quote_id, "sid": payload.sid, "zip": z, "bucket": bucket,
         "property_type": payload.property_type, "bedrooms": payload.bedrooms, "fullness": payload.fullness,

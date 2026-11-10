@@ -19,6 +19,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from PIL import Image, ImageOps
 
+from lead_triage import triage_quote
 from config import db, logger, client_ip
 from auth_deps import require_admin
 from notifications import (
@@ -317,6 +318,7 @@ async def cleaning_book(payload: BookIn, request: Request):
         "customer_email_error": None,
     }
     await db.quote_requests.insert_one(doc)
+    await triage_quote(doc)
 
     try:
         from routes.crm import create_lead_from_quote_request
@@ -415,6 +417,7 @@ async def cleaning_callback(payload: CallbackIn, request: Request):
         "customer_email_sent": False, "customer_email_error": None,
     }
     await db.quote_requests.insert_one(doc)
+    await triage_quote(doc)
     try:
         from routes.crm import create_lead_from_quote_request
         await create_lead_from_quote_request(doc)

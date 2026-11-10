@@ -80,6 +80,9 @@ export default function QuoteRequestForm({ fixedService = null, eyebrow = "Reque
       const payload = { ...f, service: label };
       const { data } = await axios.post(`${apiBase}/api/public/quote-requests`, payload);
       const ref = data?.quote_id && data.quote_id !== "spam_ignored" ? `&ref=${encodeURIComponent(data.quote_id)}` : "";
+      if (ref) {
+        try { window.gtag?.("event", "generate_lead", { currency: "USD", value: 0, lead_type: `quote_form${thanksPath.replace(/\W+/g, "_")}`, transport_type: "beacon" }); } catch (e) { /* analytics optional */ }
+      }
       window.location.assign(`${thanksPath}?t=${Date.now().toString(36)}${ref}`);
     } catch (err) {
       const msg =

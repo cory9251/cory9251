@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
+from lead_triage import triage_quote
 from config import db, logger, APP_NAME, client_ip
 from auth_deps import require_admin
 from notifications import _public_base, email_admins, notify_admins
@@ -304,6 +305,7 @@ async def same_day_quote(payload: QuoteIn, request: Request):
         "customer_email_sent": False, "customer_email_error": None,
     }
     await db.quote_requests.insert_one(qr_doc)
+    await triage_quote(qr_doc)
     await db.same_day_requests.insert_one({
         "request_id": request_id, "quote_request_id": quote_id, "sid": payload.sid,
         "service": payload.service, "deadline": payload.deadline, "deadline_date": payload.deadline_date,

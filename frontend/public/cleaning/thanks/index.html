@@ -9,12 +9,6 @@
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'G-196EVDC1K2');
-    (function () {
-      var k = 'hcob_lead_' + location.pathname + location.search;
-      try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
-      var kind = new URLSearchParams(location.search).get('kind');
-      gtag('event', 'generate_lead', { currency: 'USD', value: 0, lead_source: 'cleaning_booking' + (kind ? '_' + kind : ''), form_path: location.pathname });
-    })();
   </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
