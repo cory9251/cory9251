@@ -690,7 +690,7 @@
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: em })
       }).then(function (r) { return r.json(); }).then(function (d) {
         m.classList.remove("hide", "err");
-        if (d.ok) { m.textContent = "Saved — your quote link is in your inbox shortly."; try { window.gtag && window.gtag("event", "generate_lead", { currency: "USD", value: 0, lead_type: "move_out_cleaning_quote_email", transport_type: "beacon" }); } catch (e) {} }
+        if (d.ok) { m.textContent = "Saved — your quote link is in your inbox shortly."; }
         else { m.classList.add("err"); m.textContent = d.detail || "Could not save."; }
       });
     });

@@ -757,8 +757,8 @@
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: body.name, phone: body.phone, email: body.email,
-            zip: $("zip").value.trim(), notes: body.notes || "Deep clean callback request",
-            quote_id: body.quote_id || null
+            zip: $("zip").value.trim(),
+            details: (body.notes || "Deep clean callback request") + (body.quote_id ? "\nQuote: " + body.quote_id : "")
           })
         }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
           .then(function (r) {

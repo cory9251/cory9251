@@ -45,7 +45,8 @@ async def _classify(doc: dict) -> dict:
         ),
         "spam": Noul(
             instructions="Is this NOT a genuine customer asking for cleaning, cleanout, junk removal or property work? "
-                         "Yes for sales pitches, SEO or marketing offers, job seekers, vendor solicitations, tests or gibberish."
+                         "Yes for sales pitches, SEO or marketing offers, job seekers, vendor solicitations or gibberish. A short or "
+                         "sparse request from a real person is still a genuine customer."
         ),
         **{f"hz_{k}": Noul(instructions=v) for k, v in HAZARDS.items()},
     }

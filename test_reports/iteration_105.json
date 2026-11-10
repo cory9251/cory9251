@@ -1,0 +1,38 @@
+{
+  "summary": "Iteration 105: tested (A) single generate_lead tracking across quote/booking/callback forms and (B) Jev lead triage (urgency, spam, hazards) with the admin spam filter, urgency sort and Not-spam override. All requested checks passed. A1: none of the 14 thank-you pages fired generate_lead on load (?t=x&ref=test), and every one still has the gtag script in <head>. A2: generate_lead fired exactly once, then redirected to the right /thanks/, for junk-removal (no photos), the cleaning callback, the deep-cleaning callback, the move-out callback (6+ bedrooms), the homepage React QuoteRequestForm (-> /thank-you/) and the property-managers form (-> /property-managers/thanks/). It fired 0 times on client-side validation errors and on mocked server errors (429 on the homepage form, 500 on junk-removal). A3: the estate checklist signup fired only estate_checklist_signup, never generate_lead. B1-B5: 14/14 pytest tests passed against live Jev, with real answers rather than fallbacks: urgency score 0-3 with a probability map, nouls in [0,1].",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/cleaning/callback (used by deep-cleaning/index.html do-callback)", "issue": "The deep-cleaning page sends `notes` and `quote_id`, but CallbackIn only accepts `details` (pydantic drops unknown fields). The customer's notes and the linked quote id are silently lost, and the stored message becomes '—\\nZIP: …'. Short messages also give Jev less context for triage."},
+      {"endpoint": "All public lead endpoints (rate limit via config.client_ip)", "issue": "client_ip trusts the first X-Forwarded-For value. A client can spoof it to get around the 5/hr per-IP limit; the tests did this on purpose with random XFF values."},
+      {"endpoint": "POST /api/auth/login", "issue": "No brute-force lockout: 6 wrong-password tries in a row all returned 401 with no lock or 429. Not part of this feature; flagged because the playbook checks for it."},
+      {"endpoint": "lead_triage spam noul", "issue": "Works as designed, but names starting with TEST_ push spam_probability to about 0.85-0.94 because the instructions say 'tests'. TEST_ callbacks with empty notes crossed 0.9 and were suppressed as spam. The same payloads with a realistic name scored 0.09-0.25. Real-name genuine leads were not affected in the probes."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "cleaning / move-out 'save quote to email'", "issue": "Saving the quote by email also fires generate_lead (lead_type cleaning_quote_email / move_out_cleaning_quote_email). If the same visitor saves and then books or requests a callback, one session sends 2 generate_lead events. Confirm this is intended, since the user's lead types were quotes, bookings and callbacks.", "affected_selectors": ["#save-btn"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_iter105_lead_triage.py", "/app/backend/tests/iter105_spam_probe.py", "/app/backend/tests/iter105_cleanup.py", "/app/test_reports/pytest/iter105.xml"],
+  "action_items": [
+    "deep-cleaning/index.html do-callback: send `details` instead of `notes` (or add notes/quote_id to CallbackIn)",
+    "Decide whether 'save quote to email' should count as generate_lead; it can double-count against a later booking",
+    "Optional hardening: take client_ip from the ingress-appended (last trusted) XFF hop, and add a login brute-force lockout"
+  ],
+  "critical_code_review_comments": [
+    "lead_triage.triage_quote runs inline after insert with a 4s timeout and a broad except. A unit test with a 1ms timeout confirmed it falls back to ai_classified false without raising.",
+    "The SUPPRESS_ALERTS ContextVar is set inside the awaited coroutine, so it applies to the rest of that request only (each request runs in its own task context). The CRM mirror, notify_admins, email_admins and the customer autoresponse were all verified to be gated.",
+    "Admin list: unclassified docs have no urgency_score and sort after scored ones in urgency order (verified). counts['spam'] counts every status, while the other counts exclude spam. Consistent.",
+    "The not-spam override re-runs create_lead_from_quote_request. A CRM lead was verified to be created after the override."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter105_lead_triage.py", "/app/backend/tests/iter105_spam_probe.py", "/app/backend/tests/iter105_cleanup.py"],
+  "success_rate": {"backend": "100% (14/14)", "frontend": "100% (A1 14/14 pages, A2 6/6 forms + 3 validation + 2 server-error, A3 pass, B4 pass)"},
+  "seed_data_creation": "Created TEST_ leads plus 'Linda Urgent TESTUI' for the UI badge check. All were deleted by quote_id (10 quote_requests, 8 va_leads, 2 junk_removal_requests, 12 notifications). The checklist signup may also have written a row to an estate checklist collection that the cleanup did not find (email test_ck_*@example.com). An earlier main-agent record 'TEST_jev spam' is still in the spam tab and was not touched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "dataLayer interceptor: guard against wrapping the same array twice (arr.__w flag), otherwise each push is counted several times. Store events in sessionStorage so the log survives the redirect. Use page.set_extra_http_headers({'X-Forwarded-For': random}) to avoid the per-IP 429. TEST_ names get flagged as spam by Jev (expected), which suppresses alerts for those test leads. Move-out callback opens via bed pill '6+' (#bed-pills .pill). Deep-clean callback needs zip + dc-see-quote first. GA /g/collect beacons were not seen in headless runs, so verification used the dataLayer only.",
+  "test_credentials": "admin@hcobcleaners.com / HcobAdmin2026! (from /app/memory/test_credentials.md). bcrypt $2b$ hash, httpOnly Secure session_token cookie, CORS uses an explicit origin with credentials."
+}
