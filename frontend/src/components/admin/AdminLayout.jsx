@@ -89,6 +89,7 @@ const groups = [
       { to: "/ops/service-area", label: "Service Area", icon: MapPin, end: false },
       { to: "/ops/same-day", label: "Same-Day", icon: Lightning, end: false },
       { to: "/ops/whole-house", label: "Whole House", icon: House, end: false },
+      { to: "/ops/black-friday", label: "Black Friday", icon: Lightning, end: false },
       { to: "/ops/homepage", label: "Homepage", icon: House, end: false },
       { to: "/ops/reports", label: "Reports", icon: ChartBar, end: false },
     ],

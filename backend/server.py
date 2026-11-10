@@ -1421,6 +1421,8 @@ from routes.same_day import router as same_day_router  # noqa: E402
 api.include_router(same_day_router)
 from routes.whole_house import router as whole_house_router  # noqa: E402
 api.include_router(whole_house_router)
+from routes.black_friday import router as black_friday_router  # noqa: E402
+api.include_router(black_friday_router)
 from routes.fresh_start_case_studies import router as fresh_start_cs_router  # noqa: E402
 api.include_router(fresh_start_cs_router)
 from routes.junk_removal import router as junk_removal_router  # noqa: E402
