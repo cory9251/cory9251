@@ -1,0 +1,37 @@
+{
+  "summary": "Tested the Black Friday landing page end to end: backend API (13/13 pytest pass) and the frontend at mobile 390/360 and desktop 1920 widths with Playwright. Every requested feature works. Section order and copy, a single H1, no nav and the logo-only header all check out. The countdown counts to a fixed deadline and the closed state with the waitlist works. All 8 CTAs open the modal and push the right dataLayer events (cta_click per CTA, form_start once, generate_lead once). The 4-step booking flow validates input, the progress bar goes 25/50/75/100%, and the lead is saved with utm_source, utm_campaign and fbclid. Step 4 shows the Calendly fallback. A simulated Calendly event_scheduled message marks the lead scheduled and redirects to the thank-you page. The sticky bar behaves correctly (hidden at top, shown after the hero, hidden while the modal is open, 56px, hidden on desktop). There is no horizontal scroll at 360px and the tap-target check found nothing visible under 48px. Both thank-you pages render, and purchase {value:749} fires once and not again on reload. No calendly, googletagmanager, gtag or GA4 (G-196EVDC1K2) script loads on any page. The admin page /ops/black-friday shows counts, leads and waitlist. axe found no violations on the page or the open modal. Only minor issues were found. Note: the container clock is Nov 10 2026, so the countdown reads about 20 days.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/black-friday/lead, /waitlist (rate limit)", "issue": "The rate limit can be bypassed. client_ip() uses the first X-Forwarded-For value, which the client controls. Confirmed: tests that sent random X-Forwarded-For headers through the public URL made more than 8 leads per hour from one machine. Use the IP the ingress appends (last hop) or a trusted header."},
+      {"endpoint": "POST /api/black-friday/lead/{id}/scheduled", "issue": "No auth or verification: anyone who knows a lead_id can mark it 'CALL BOOKED'. Risk is low because the id is random, but consider checking against a Calendly webhook once CALENDLY_URL is set."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/black-friday/ closed state", "issues": ["After close, the hero line '$1,497 through Cyber Monday', the price card ($1,497 BLACK FRIDAY PRICE) and the final heading 'CLAIM 1 OF 5 SPOTS BEFORE MONDAY NIGHT' are still visible. Confusing once the deal is over; consider marking them open-only (product decision)."]},
+      {"screen": "Modal step 4 fallback + thank-you pages", "issues": ["Phone/SMS links inside sentences are about 24px tall (under 48px) on mobile. Minor."]},
+      {"screen": "Booking modal a11y", "issues": ["aria-labelledby='bk-title' always points to the step 1 heading, so the dialog's name doesn't change on steps 2-4. Minor."]},
+      {"screen": "/black-friday/thank-you-deposit/", "issues": ["Body copy is the same as the booked page ('Check your email for the call details...'). Check it against the prompt's deposit-page copy."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_black_friday.py", "/app/test_reports/pytest/bf_results.xml"],
+  "action_items": [
+    "Make client_ip() for BF rate limiting use a trusted IP, not the first X-Forwarded-For value",
+    "Optional: hide the price and 'claim spots' copy in the closed state",
+    "Optional: give inline tel/sms links 48px tap areas; update the dialog's aria-labelledby on each step"
+  ],
+  "critical_code_review_comments": [
+    "routes/black_friday.py: GET /admin/leads uses to_list(1000) with no paging. Fine at this volume.",
+    "Waitlist upsert never updates created_at, so repeat sign-ups with the same email don't count toward the rate limit. Harmless.",
+    "bf.js: the Calendly postMessage handler checks the origin by hostname suffix (calendly.com). Good. Escape/Tab trap and focus return work."
+  ],
+  "updated_files": ["/app/backend/tests/test_black_friday.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "Test leads and waitlist entries were created with TEST_ names and deleted by their returned ids or exact emails afterwards. The main agent's 'Dana Test' lead was left alone.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Admin login is admin@hcobcleaners.com. API tests send a random X-Forwarded-For header to avoid the 8/hr rate limit. To mock the closed state, shift Date.now by an offset. A frozen Date (a class with a fixed now) hung Playwright's fill(). Static pages need a trailing slash. The container clock is Nov 2026."
+}

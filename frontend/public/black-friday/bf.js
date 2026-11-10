@@ -87,7 +87,8 @@
     [1, 2, 3, 4].forEach(function (i) { $("bk-" + i).classList.toggle("hidden", i !== n); });
     $("bk-bar").style.width = (n * 25) + "%";
     $("bk-stepn").textContent = "Step " + n + " of 4";
-    var h = qsa("h2", $("bk-" + n))[0]; if (h) setTimeout(function () { h.focus(); }, 30);
+    var h = qsa("h2", $("bk-" + n))[0];
+    if (h) { modal.setAttribute("aria-labelledby", h.id); setTimeout(function () { h.focus(); }, 30); }
   }
   function openModal(section) {
     if (document.body.classList.contains("bf-closed")) return;
