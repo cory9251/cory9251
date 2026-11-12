@@ -268,13 +268,13 @@ export default function AdminQuotes() {
                       {q.message}
                     </div>
                   )}
-                  {!!(q.photos || q.fs_photos || []).length && (
+                  {!![...(q.photos || []), ...(q.fs_photos || [])].length && (
                     <div className="mt-3" data-testid={`quote-photos-${q.quote_id}`}>
                       <span className="font-mono-label text-[10px] text-[#4B5563]">
-                        Client photos ({(q.photos || q.fs_photos).length})
+                        Client photos ({[...(q.photos || []), ...(q.fs_photos || [])].length})
                       </span>
                       <div className="mt-1 flex flex-wrap gap-1.5">
-                        {(q.photos || q.fs_photos).map((p) => (
+                        {[...(q.photos || []), ...(q.fs_photos || [])].map((p) => (
                           <a key={p} href={`${BACKEND_URL}/api/files/${p}`} target="_blank" rel="noreferrer">
                             <img
                               src={`${BACKEND_URL}/api/files/${p}`}
@@ -283,6 +283,19 @@ export default function AdminQuotes() {
                               loading="lazy"
                             />
                           </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {!!(q.videos || []).length && (
+                    <div className="mt-3" data-testid={`quote-videos-${q.quote_id}`}>
+                      <span className="font-mono-label text-[10px] text-[#4B5563]">Client videos ({q.videos.length})</span>
+                      <div className="mt-1 flex flex-wrap gap-2">
+                        {q.videos.map((v, i) => (
+                          <div key={v} className="w-56">
+                            <video src={`${BACKEND_URL}/api/files/${v}`} controls preload="metadata" playsInline className="h-32 w-56 border border-[#E5E7EB] bg-black" />
+                            <a href={`${BACKEND_URL}/api/files/${v}`} target="_blank" rel="noreferrer" className="text-[11px] font-semibold underline" data-testid={`quote-video-link-${q.quote_id}-${i}`}>Open / download video {i + 1}</a>
+                          </div>
                         ))}
                       </div>
                     </div>

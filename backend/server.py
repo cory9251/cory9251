@@ -1427,6 +1427,9 @@ from routes.fresh_start_case_studies import router as fresh_start_cs_router  # n
 api.include_router(fresh_start_cs_router)
 from routes.junk_removal import router as junk_removal_router  # noqa: E402
 api.include_router(junk_removal_router)
+from routes.funnel_video_uploads import junk_video_router, fresh_start_video_router  # noqa: E402
+api.include_router(junk_video_router)
+api.include_router(fresh_start_video_router)
 from routes.service_area import router as service_area_router  # noqa: E402
 api.include_router(service_area_router)
 from routes.site_config import router as site_config_router  # noqa: E402

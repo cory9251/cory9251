@@ -450,8 +450,8 @@
           <label class="fld">Photos <small>(optional, but the fastest way to an accurate number)</small></label>
           <div class="photo-box" data-testid="fs-photo-box">
             <p class="why">A few shots from the doorway of each room is plenty. Nothing needs to be moved or tidied first &mdash; the whole point is that we price it as it is.</p>
-            <input type="file" id="f-camera" accept="image/*" capture="environment" multiple class="hide" data-testid="fs-photo-camera" />
-            <input type="file" id="f-gallery" accept="image/*" multiple class="hide" data-testid="fs-photo-gallery" />
+            <input type="file" id="f-camera" accept="image/*,video/*" capture="environment" multiple class="hide" data-testid="fs-photo-camera" />
+            <input type="file" id="f-gallery" accept="image/*,video/*" multiple class="hide" data-testid="fs-photo-gallery" />
             <div class="photo-btns">
               <button type="button" class="btn" id="btn-camera" data-testid="fs-btn-camera">Take photos</button>
               <button type="button" class="btn forest" id="btn-gallery" data-testid="fs-btn-gallery">Choose from phone</button>
@@ -612,6 +612,7 @@
 
     // Photos — compress client-side (mobile data, proxy limits) then queue.
     function compress(file) {
+      if (window.hcobIsVideo && window.hcobIsVideo(file)) return Promise.resolve(file);
       return new Promise(function (resolve) {
         if (!/^image\//.test(file.type) && file.type) { resolve(file); return; }
         var url = URL.createObjectURL(file);
@@ -632,7 +633,7 @@
       var t = $("thumbs"); t.innerHTML = "";
       S.photos.forEach(function (p, i) {
         var d = document.createElement("div"); d.className = "thumb"; d.setAttribute("data-testid", "fs-thumb-" + (i + 1));
-        d.innerHTML = "<img src='" + p.url + "' alt='Photo " + (i + 1) + "' /><button type='button' aria-label='Remove photo' data-i='" + i + "'>&times;</button>" + (p.status ? "<div class='st'>" + p.status + "</div>" : "");
+        d.innerHTML = "" + (window.hcobIsVideo && window.hcobIsVideo(p.file) ? "<div class='vthumb' style='width:100%;height:100%;display:grid;place-items:center;background:#111;color:#fff;font:bold 12px Arial;text-align:center;padding:4px'>VIDEO<br>" + (p.file.size / 1048576).toFixed(0) + " MB</div>" : "<img src='" + p.url + "' alt='Photo " + (i + 1) + "' />") + "<button type='button' aria-label='Remove photo' data-i='" + i + "'>&times;</button>" + (p.status ? "<div class='st'>" + p.status + "</div>" : "");
         d.querySelector("button").addEventListener("click", function () { URL.revokeObjectURL(p.url); S.photos.splice(i, 1); renderThumbs(); });
         t.appendChild(d);
       });
@@ -659,6 +660,10 @@
 
     // Submit → create lead → upload photos one at a time (small requests, progress per photo).
     function uploadPhoto(reqId, token, p) {
+      if (window.hcobIsVideo && window.hcobIsVideo(p.file)) {
+        var pg = document.getElementById("f-progress");
+        return window.hcobSendVideo("/api/fresh-start", reqId, token, p.file, function (pct) { if (pg) pg.textContent = "Uploading video… " + pct + "%"; });
+      }
       var fd = new FormData();
       fd.append("token", token);
       fd.append("file", p.blob || p.file, (p.file.name || "photo").replace(/\.[^.]+$/, "") + ".jpg");
@@ -747,5 +752,6 @@
     })();
   })();
   </script>
+  <script src="/hcob-video-upload.js" defer></script>
 </body>
 </html>
