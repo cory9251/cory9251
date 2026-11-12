@@ -28,11 +28,11 @@
     <span class="closed-only">BLACK FRIDAY SPOTS ARE CLOSED</span>
   </div>
 
-  <header class="logo-row"><div class="wrap"><span class="logo" data-testid="bf-logo"><span class="h" aria-hidden="true">H</span>HCOB</span></div></header>
+  <header class="logo-row"><div class="wrap"><span class="logo" data-testid="bf-logo">HCOB</span></div></header>
 
   <main>
     <!-- EXPIRED / SOLD OUT -->
-    <section class="closed-banner closed-only" id="closed" aria-labelledby="closed-h" data-testid="bf-closed-banner">
+    <section class="closed-banner closed-only" id="closed" hidden aria-labelledby="closed-h" data-testid="bf-closed-banner">
       <div class="wrap">
         <h2 id="closed-h">Black Friday spots are closed. Join the waitlist.</h2>
         <form id="waitlist-form" novalidate data-testid="bf-waitlist-form">
@@ -195,7 +195,8 @@
         <h2>BUILT BY A BALTIMORE BUSINESS OWNER, NOT AN AGENCY</h2>
         <p>I'm Cory Clarke. I own HCOB Property Services here in Baltimore. This is the same setup I use to get calls for my own business. Now I'm building it for 5 other local owners.</p>
         <div class="video hidden" id="founder-video" data-testid="bf-founder-video"></div>
-        <figure class="shot hidden" id="google-shot" data-testid="bf-google-shot"></figure>
+        <figure class="founder-photo hidden" id="founder-photo" data-testid="bf-founder-photo"></figure>
+        <figure class="shot hidden" id="results-shot" data-testid="bf-results-shot"></figure>
         <div class="reviews hidden" id="reviews" data-testid="bf-reviews"></div>
         <p class="small">These are results from my own business. Yours will depend on your market, your budget and your follow-up.</p>
         <button type="button" class="btn js-cta" data-section="founder" data-testid="bf-cta-founder">CLAIM MY SPOT</button>
@@ -258,7 +259,7 @@
     </section>
   </main>
 
-  <footer class="tiny">HCOB Property Services · Baltimore, MD · Privacy note: "We only use your info to contact you about this offer."</footer>
+  <footer class="tiny">HCOB Property Services · Baltimore, MD · We only use your info to contact you about this offer.</footer>
 
   <button type="button" class="sticky js-cta" data-section="sticky_bar" aria-hidden="true" tabindex="-1" data-testid="bf-sticky">CLAIM MY SPOT · <span class="js-spots">5</span> LEFT</button>
 
@@ -266,7 +267,7 @@
   <div class="modal hidden" id="booking" role="dialog" aria-modal="true" aria-labelledby="bk-title" data-testid="bf-booking-modal">
     <div class="modal-inner">
       <div class="modal-top">
-        <span class="logo small-logo"><span class="h" aria-hidden="true">H</span>HCOB</span>
+        <span class="logo small-logo">HCOB</span>
         <button type="button" class="close" id="bk-close" aria-label="Close booking" data-testid="bf-booking-close">&times;</button>
       </div>
       <div class="progress" aria-hidden="true"><span id="bk-bar"></span></div>
@@ -311,7 +312,7 @@
         <h2 id="bk-title-4" tabindex="-1">Pick a time for your 15-minute call</h2>
         <div id="calendly-embed" class="calendly" data-testid="bf-calendly"></div>
         <div id="calendly-fallback" class="fallback hidden" data-testid="bf-calendly-fallback">
-          <p><b>Got it — you're on the list.</b> We'll text you shortly to pick a time for your 15-minute call.</p>
+          <p><b>Got it — you're on the list.</b> Check your email for your call details.</p>
           <p>Want to talk now? Call or text Cory: <a class="js-phone" href="tel:+14108709347">(410) 870-9347</a></p>
         </div>
       </div>

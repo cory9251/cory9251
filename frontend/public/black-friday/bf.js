@@ -31,12 +31,13 @@
     $("founder-video").innerHTML = '<video controls preload="none" playsinline' + (C.FOUNDER_VIDEO_POSTER ? ' poster="' + encodeURI(C.FOUNDER_VIDEO_POSTER) + '"' : "") + ' src="' + encodeURI(C.FOUNDER_VIDEO) + '" aria-label="45-second video from Cory Clarke"></video>';
     $("founder-video").classList.remove("hidden");
   }
-  if (C.GOOGLE_SCREENSHOT) { $("google-shot").innerHTML = '<img src="' + encodeURI(C.GOOGLE_SCREENSHOT) + '" alt="HCOB Property Services in Google search results" loading="lazy" decoding="async" />'; $("google-shot").classList.remove("hidden"); }
+  if (C.FOUNDER_PHOTO) { $("founder-photo").innerHTML = '<img src="' + encodeURI(C.FOUNDER_PHOTO) + '" alt="Cory Clarke, owner of HCOB Property Services" loading="lazy" decoding="async" />'; $("founder-photo").classList.remove("hidden"); }
+  if (C.RESULTS_SCREENSHOT) { $("results-shot").innerHTML = '<img src="' + encodeURI(C.RESULTS_SCREENSHOT) + '" alt="Results from HCOB Property Services\' own Google marketing" loading="lazy" decoding="async" />'; $("results-shot").classList.remove("hidden"); }
   var revs = (C.REVIEWS || []).filter(function (r) { return r && r.name && r.text; }).slice(0, 3);
   if (revs.length) {
     revs.forEach(function (r) {
       var b = document.createElement("blockquote"), p = document.createElement("p"), f = document.createElement("footer");
-      p.textContent = "\u201c" + r.text + "\u201d"; f.textContent = r.name + (r.date ? " \u00b7 " + r.date : "") + " \u00b7 Google review";
+      p.textContent = "\u201c" + r.text + "\u201d"; f.textContent = r.name + (r.date ? " \u00b7 " + r.date : "");
       b.appendChild(p); b.appendChild(f); $("reviews").appendChild(b);
     });
     $("reviews").classList.remove("hidden");
@@ -49,6 +50,7 @@
   function closeOffer() {
     if (document.body.classList.contains("bf-closed")) return;
     document.body.classList.add("bf-closed");
+    $("closed").hidden = false;
     closeModal();
   }
   function tick() {

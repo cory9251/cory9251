@@ -11,6 +11,7 @@ import asyncio
 from datetime import datetime, timezone, timedelta
 from typing import Optional
 
+import re
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from fastapi.responses import Response as FastAPIResponse
 from pydantic import BaseModel
@@ -319,12 +320,14 @@ async def set_availability(
 # download so a smuggled HTML/SVG can never execute in our origin.
 _INLINE_SAFE_TYPES = {
     "image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf",
+    "video/mp4", "video/quicktime", "video/webm", "video/3gpp", "video/x-m4v",
 }
 
 
 @router.get("/files/{path:path}")
 async def download_file(
     path: str,
+    request: Request,
     requester: dict = Depends(get_current_user),
 ):
     # Auth via httpOnly cookie (browser sends it automatically for <img src>)
@@ -366,4 +369,15 @@ async def download_file(
         media_type = "application/octet-stream"
         fname = (record.get("original_filename") or "download").replace('"', "").replace("\n", "")
         headers["Content-Disposition"] = f'attachment; filename="{fname}"'
+    headers["Accept-Ranges"] = "bytes"
+    rng = request.headers.get("range") or ""
+    m = re.match(r"bytes=(\d*)-(\d*)$", rng.strip())
+    if m and media_type.startswith("video/") and data:
+        size = len(data)
+        start = int(m.group(1)) if m.group(1) else max(0, size - int(m.group(2) or 0))
+        end = min(int(m.group(2)), size - 1) if (m.group(1) and m.group(2)) else size - 1
+        if start >= size or start > end:
+            return FastAPIResponse(status_code=416, headers={"Content-Range": f"bytes */{size}"})
+        headers["Content-Range"] = f"bytes {start}-{end}/{size}"
+        return FastAPIResponse(content=data[start:end + 1], status_code=206, media_type=media_type, headers=headers)
     return FastAPIResponse(content=data, media_type=media_type, headers=headers)

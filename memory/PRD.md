@@ -2690,3 +2690,9 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - Countdown to fixed DEADLINE; closed when past deadline or SPOTS_LEFT=0 → CTAs/timers/deposit/sticky hidden, waitlist form.
 - Backend routes/black_friday.py: POST /api/black-friday/lead (saved at step 3, separate black_friday_leads collection w/ UTMs+fbclid+gclid), /lead/{id}/scheduled, /waitlist, GET /admin/leads. Admin page /ops/black-friday.
 - Deposit payment provider must redirect to /black-friday/thank-you-deposit/ after payment.
+
+## 2026-11 — Video upload fix (all funnels) + Black Friday tweaks
+- Root causes: (1) admin /ops/quotes never rendered quote_requests.videos (Same-Day/Whole House videos were saved but invisible); (2) junk/basement/carpet/fresh-start/hoarding inputs were image-only and estate's backend rejected video.
+- Fix: all 6 pages accept image/*,video/*; videos go through /hcob-video-upload.js → new chunked endpoints /api/junk-removal/quote/{id}/upload/* and /api/fresh-start/quote/{id}/upload/* (routes/funnel_video_uploads.py using same_day.register_chunked_uploads). Admin shows "Client videos" with player + download, photos = photos+fs_photos. /api/files now serves video/* inline with HTTP Range (206) for iPhone playback.
+- Black Friday: DEPOSIT_URL = https://square.link/u/Awte9Leg; Calendly fallback copy "Check your email for your call details."; closed banner has `hidden` attr until deadline passed / SPOTS_LEFT=0; footer copy without "Privacy note:"/quotes; logo text "HCOB" once; founder slots FOUNDER_PHOTO, RESULTS_SCREENSHOT and 3 REVIEWS cards in config.js (hidden when empty). Photo + results screenshot not yet added (user: later).
+- Backlog: combined 12-file cap across photo+video endpoints not enforced; files endpoint loads whole video into memory.

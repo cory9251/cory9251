@@ -11,7 +11,9 @@ h3 { font-size:24px; line-height:1.05; margin:0 0 6px; }
 p { margin:0 0 14px; }
 :focus-visible { outline:3px solid var(--k); outline-offset:3px; }
 .dark :focus-visible, .modal :focus-visible { outline-color:var(--o); }
-.hidden { display:none !important; }
+.hidden, [hidden] { display:none !important; }
+.founder-photo { margin:18px 0; }
+.founder-photo img { width:100%; max-width:420px; height:auto; border-radius:4px; display:block; border:2px solid var(--k); }
 .hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
 section { padding:56px 0; }
 .light { background:var(--w); }
@@ -110,7 +112,7 @@ input[type=text], input[type=tel], input[type=email] { width:100%; min-height:52
 .closed-banner .err { color:#FFB4A9; }
 .ok-msg { font-weight:700; color:var(--o); }
 .closed-only { display:none; }
-body.bf-closed .closed-only { display:block; }
+body.bf-closed .closed-only:not([hidden]) { display:block; }
 body.bf-closed .topbar .closed-only { display:inline; }
 body.bf-closed .open-only, body.bf-closed .js-cta, body.bf-closed .countdown, body.bf-closed .js-deposit, body.bf-closed .sticky { display:none !important; }
 .modal { position:fixed; inset:0; z-index:100; background:var(--w); overflow-y:auto; -webkit-overflow-scrolling:touch; animation:fade .2s ease-out; }

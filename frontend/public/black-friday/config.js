@@ -6,7 +6,7 @@ window.BF_CONFIG = {
   SPOTS_LEFT: 5,
   DEADLINE: "2026-11-30T23:59:00-05:00",
   CALENDLY_URL: "[PASTE CALENDLY LINK]",
-  DEPOSIT_URL: "[PASTE PAYMENT LINK]",
+  DEPOSIT_URL: "https://square.link/u/Awte9Leg",
   PHONE: "(410) 870-9347",
   GTM_ID: "[PASTE GTM ID]",
   META_PIXEL_ID: "[PASTE PIXEL ID]",
@@ -15,11 +15,15 @@ window.BF_CONFIG = {
   HERO_IMAGE: "",          // real WebP photo of Cory at work, under 150KB, e.g. "/black-friday/img/cory.webp"
   FOUNDER_VIDEO: "",       // 45-second video file or URL (plays on tap only)
   FOUNDER_VIDEO_POSTER: "",
-  GOOGLE_SCREENSHOT: "",   // screenshot of HCOB's own Google results
+  FOUNDER_PHOTO: "",       // your photo for the founder section, e.g. "/black-friday/img/cory.webp"
+  RESULTS_SCREENSHOT: "",  // results screenshot (Google / Google Ads), e.g. "/black-friday/img/results.webp"
   THANKYOU_VIDEO: "",      // 60-second video from Cory on the thank-you pages
   THANKYOU_VIDEO_POSTER: "",
+  // 3 review cards — fill in name, date and text from real Google reviews. Empty cards stay hidden.
   REVIEWS: [
-    // { name: "", date: "", text: "" },   // paste up to 3 real Google reviews of HCOB
+    { name: "", date: "", text: "" },
+    { name: "", date: "", text: "" },
+    { name: "", date: "", text: "" }
   ]
 };
 
