@@ -2696,3 +2696,9 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - Fix: all 6 pages accept image/*,video/*; videos go through /hcob-video-upload.js → new chunked endpoints /api/junk-removal/quote/{id}/upload/* and /api/fresh-start/quote/{id}/upload/* (routes/funnel_video_uploads.py using same_day.register_chunked_uploads). Admin shows "Client videos" with player + download, photos = photos+fs_photos. /api/files now serves video/* inline with HTTP Range (206) for iPhone playback.
 - Black Friday: DEPOSIT_URL = https://square.link/u/Awte9Leg; Calendly fallback copy "Check your email for your call details."; closed banner has `hidden` attr until deadline passed / SPOTS_LEFT=0; footer copy without "Privacy note:"/quotes; logo text "HCOB" once; founder slots FOUNDER_PHOTO, RESULTS_SCREENSHOT and 3 REVIEWS cards in config.js (hidden when empty). Photo + results screenshot not yet added (user: later).
 - Backlog: combined 12-file cap across photo+video endpoints not enforced; files endpoint loads whole video into memory.
+
+## 2026-06 — Mobile tap & typing pass on quote forms (iteration_108, passed)
+- New shared `/hcob-forms-mobile.css` + `/hcob-forms-mobile.js` loaded on all 11 quote pages (patch script: `/app/memory/mobile_forms_patch.py`).
+- Option chips (fresh-start, hoarding, estate, junk, basement, carpet) converted from <div> to <button type=button aria-pressed>; pills/add-ons on cleaning/move-out/deep now buttons; .svc cards keyboard-focusable; keyboard focus kept after re-render; visible focus ring; 44px+ tap targets.
+- Correct phone/email/name/address/ZIP keyboards + autofill; labels linked with for=; checkbox text tappable; 22px checkboxes; sticky bottom bar hides while typing.
+- Resolved backlog item: keyboard accessibility on older funnel chips.

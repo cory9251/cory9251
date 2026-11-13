@@ -239,7 +239,7 @@
           </div>
           <div class="grp">
             <div class="lbl">Service ZIP code</div>
-            <input pattern="[0-9]*" autocomplete="postal-code" type="text" id="zip" inputmode="numeric" maxlength="5" placeholder="e.g. 21201" style="max-width:200px" data-testid="cl-zip" />
+            <input aria-label="ZIP code" pattern="[0-9]*" autocomplete="postal-code" type="text" id="zip" inputmode="numeric" maxlength="5" placeholder="e.g. 21201" style="max-width:200px" data-testid="cl-zip" />
           </div>
           <div class="msg err hide" id="calc-err" data-testid="cl-calc-error"></div>
           <div class="price-bar">
@@ -257,7 +257,7 @@
             <div class="fee-note" id="fee-note"></div>
             <p style="margin:8px 0 0"><button class="btn" id="go-book" data-testid="cl-go-book" style="width:100%">BOOK THIS CLEAN</button></p>
             <div class="save-row">
-              <input spellcheck="false" autocapitalize="off" inputmode="email" autocomplete="email" type="email" id="save-email" placeholder="Email me my quote (optional)" data-testid="cl-save-email" />
+              <input aria-label="Email me my quote" spellcheck="false" autocapitalize="off" inputmode="email" autocomplete="email" type="email" id="save-email" placeholder="Email me my quote (optional)" data-testid="cl-save-email" />
               <button id="save-btn" data-testid="cl-save-btn">SAVE</button>
             </div>
             <div class="msg hide" id="save-msg"></div>

@@ -1,0 +1,30 @@
+{
+  "summary": "Mobile (390x844) quote-forms test across the 11 static pages. Everything works: all 11 pages load with 0 console/page errors and no horizontal scroll. Chips on fresh-start/hoarding/estate/junk/basement/carpet are <button type=button> with aria-pressed kept in sync; mouse/tap/Enter/Space all toggle; single-select deselects the others and multi-select allows several; focus outline is a 3px solid #1d4ed8 :focus-visible ring; every visible chip/pill/addon is at least 44px tall; chip groups have role=group plus an aria-label. Cleaning/move-out/deep: bed and bath pills plus addons are <button>; keyboard Enter keeps focus on the re-rendered pill (cl-bed-3, mo-bed-3, dc-bed-3) and Tab then moves to the next pill; price recalculates ($219 -> $289 -> $333 -> $373 on cleaning; $200 -> $264 -> $304 -> $344 on deep; move-out $218.75 -> $288.75 -> $332.50). On /cleaning the .svc cards have role=button and tabindex=0, and both Enter and Space select them. Card/ACH pay pills toggle by click and by Enter. Labels with for= focus their inputs (b-phone). Checkbox labels toggle b-updates; checkboxes are 22x22. Input attributes are correct everywhere: tel+inputmode tel+autocomplete tel, email, name, postal-code+numeric. When an input is focused, hcob-kb-open is added and .sticky-cta/.sticky hides; both come back on blur. E2E submissions on mobile: fresh-start, hoarding, estate and junk-removal all went to /{slug}/thanks/?ref=... with POST 200. Same-day steps 1 -> 2 -> 3 advance and Whole-house steps 1 -> 4 advance. Cleaning and move-out booking reaches the booking form after the price shows. Found 3 minor accessibility gaps (listed below). No blocking bugs.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/same-day-cleaning/ step 3", "issues": ["Accessibility regression: hcob-forms-mobile.js labelGroups() only skips groups that already have aria-label, not aria-labelledby. So .chips[role=radiogroup][aria-labelledby=l-role] and [aria-labelledby=l-reach] get role changed from radiogroup to group, and a duplicate aria-label is added. Fix: in labelGroups add `if (g.hasAttribute('aria-labelledby') || g.hasAttribute('role')) return;`"]},
+      {"screen": "/cleaning/, /move-out-cleaning/, /deep-cleaning/", "issues": ["The pill/addon/svc groups (#bed-pills, #fbath-pills, #hbath-pills, #addon-grid, #freq-pills, #svc-grid) get role=group but NO aria-label. labelGroups looks for a previous LABEL/H3/H4/P, but these headings are <div class=lbl>. Fix: add DIV.lbl to the lookup, or add aria-labelledby/aria-label in the HTML.", "The ZIP input #zip and the email-quote input #save-email have no linked <label> (the label is a <div class=lbl>), so tapping the label text does not focus the field and screen readers announce no name. Add aria-label or turn it into <label for=zip>."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "hcob-forms-mobile.js labelGroups(): don't overwrite groups that already have role or aria-labelledby (same-day radiogroups become role=group)",
+    "labelGroups(): also accept DIV.lbl as the group label, so cleaning/move-out/deep pill groups get an aria-label",
+    "Link a label to #zip and #save-email on cleaning/move-out/deep (for= or aria-label)"
+  ],
+  "critical_code_review_comments": [
+    "hcob-forms-mobile.js MutationObserver watches the whole document (subtree childList plus class attributes) and runs a full scan() on every added node, including price re-renders and analytics script injection. That's fine at this page size but could be debounced with requestAnimationFrame.",
+    "Focus restore uses lastId from the last click. On iOS Safari a tapped <button> does not take focus, so activeElement is body. Any later unrelated DOM insertion (e.g. an analytics script) may then programmatically focus the last tapped pill until the next click elsewhere. This is harmless because of preventScroll, but you could clear lastId after the first restore or after a short timeout.",
+    "Estate-cleanout #f-address is really a ZIP field (label 'Property ZIP *'). It correctly got postal-code/numeric, but the id is misleading.",
+    "Booking date fields use the native <input type=date>. On mobile this is fine (and preferable) for this static-HTML stack."
+  ],
+  "updated_files": ["/app/test_reports/iteration_108.json"],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "100% of requested flows pass; 3 minor a11y gaps"},
+  "seed_data_creation": "Created 4 TEST_ leads (fs_264155a5af27, fs_96ef346b8b89, fs_f82dcd01a672 in fresh_start_requests; jr_9bdf8b0f5e8e in junk_removal_requests). All 4 deleted by request_id.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use wait_until=domcontentloaded. Set X-Forwarded-For per run to avoid rate limits. Junk-family pages require #f-sms consent and use #f-location; fresh-family use #f-address (estate's f-address is ZIP). Estate svc-chips start with junk_removal and deep_cleaning pre-selected ('on'). Cleaning needs #zip + .svc click before cl-see-price, then cl-go-book to show the booking form; move-out uses mo-see-price -> mo-go-book. WHC step 1 is ZIP only. Not tested: the playbook's Jev route/auth checks (out of scope: frontend-only mobile form request, no auth involved)."
+}

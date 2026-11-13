@@ -12,10 +12,10 @@
 
   function labelGroups() {
     document.querySelectorAll(".chips, .pills, .addons, .svc-grid").forEach(function (g) {
-      if (g.hasAttribute("aria-label")) return;
+      if (g.hasAttribute("aria-label") || g.hasAttribute("aria-labelledby") || g.hasAttribute("role")) return;
       g.setAttribute("role", "group");
       var p = g.previousElementSibling;
-      while (p && !/^(LABEL|H3|H4|P)$/.test(p.tagName)) p = p.previousElementSibling;
+      while (p && !/^(LABEL|H3|H4|P)$/.test(p.tagName) && !p.classList.contains("lbl")) p = p.previousElementSibling;
       if (p && p.textContent.trim()) g.setAttribute("aria-label", p.textContent.trim().replace(/\s+/g, " ").slice(0, 80));
     });
   }
