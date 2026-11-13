@@ -237,6 +237,7 @@
   </style>
   <link rel="stylesheet" href="/site-nav.css" />
   <script src="/site-nav.js" defer></script>
+  <link rel="stylesheet" href="/hcob-forms-mobile.css" />
 </head>
 <body>
   <header class="top">
@@ -443,7 +444,7 @@
             <div class="step-t">Where is the property?</div>
             <fieldset>
               <label class="fld" for="f-zip">ZIP code <small>(required)</small></label>
-              <input type="text" id="f-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" aria-describedby="zip-res e-zip" data-testid="whc-zip" />
+              <input pattern="[0-9]*" type="text" id="f-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" aria-describedby="zip-res e-zip" data-testid="whc-zip" />
               <div class="zip-res hide" id="zip-res" role="status" aria-live="polite" data-testid="whc-zip-result"></div>
               <div class="field-err hide" id="e-zip" data-testid="whc-err-zip"></div>
             </fieldset>
@@ -552,7 +553,7 @@
             </fieldset>
             <fieldset>
               <label class="fld" for="f-email">Email <small>(optional - some people would rather have it in writing)</small></label>
-              <input type="email" id="f-email" autocomplete="email" inputmode="email" maxlength="160" aria-describedby="e-email" data-testid="whc-email" />
+              <input spellcheck="false" autocapitalize="off" type="email" id="f-email" autocomplete="email" inputmode="email" maxlength="160" aria-describedby="e-email" data-testid="whc-email" />
               <div class="field-err hide" id="e-email" data-testid="whc-err-email"></div>
             </fieldset>
             <fieldset>
@@ -655,5 +656,6 @@
   </nav>
 
   <script src="/whole-house-cleanout/app.js" defer></script>
+  <script src="/hcob-forms-mobile.js" defer></script>
 </body>
 </html>

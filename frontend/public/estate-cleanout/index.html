@@ -268,6 +268,7 @@
   </style>
   <link rel="stylesheet" href="/site-nav.css" />
   <script src="/site-nav.js" defer></script>
+  <link rel="stylesheet" href="/hcob-forms-mobile.css" />
 </head>
 <body>
   <header class="top">
@@ -470,7 +471,7 @@
         </div>
         <form class="ck-form" id="ck-form" aria-labelledby="ck-title" data-testid="ec-checklist-form" novalidate>
           <label class="fld" for="ck-email">Email <small>(we send the PDF here)</small></label>
-          <input type="email" id="ck-email" maxlength="160" autocomplete="email" inputmode="email" required data-testid="ec-checklist-email" />
+          <input spellcheck="false" autocapitalize="off" type="email" id="ck-email" maxlength="160" autocomplete="email" inputmode="email" required data-testid="ec-checklist-email" />
           <label class="fld" for="ck-name">First name <small>(optional)</small></label>
           <input type="text" id="ck-name" maxlength="120" autocomplete="given-name" data-testid="ec-checklist-name" />
           <label class="fld" for="ck-role">Your role <small>(optional)</small></label>
@@ -604,13 +605,13 @@
         <div id="view-form">
           <input type="hidden" id="f-service" value="Estate cleanout" data-testid="ec-service-field" />
           <label class="fld" for="f-name">Your name *</label>
-          <input type="text" id="f-name" maxlength="120" autocomplete="name" data-testid="fs-name" />
+          <input autocapitalize="words" type="text" id="f-name" maxlength="120" autocomplete="name" data-testid="fs-name" />
           <label class="fld" for="f-phone">Phone *</label>
           <input type="tel" id="f-phone" maxlength="40" autocomplete="tel" inputmode="tel" data-testid="fs-phone" />
           <label class="fld" for="f-address">Property ZIP *</label>
           <input type="text" id="f-address" maxlength="300" autocomplete="postal-code" inputmode="numeric" data-testid="fs-address" />
           <label class="fld" for="f-email">Email <small>(optional)</small></label>
-          <input type="email" id="f-email" maxlength="160" autocomplete="email" inputmode="email" data-testid="fs-email" />
+          <input spellcheck="false" autocapitalize="off" type="email" id="f-email" maxlength="160" autocomplete="email" inputmode="email" data-testid="fs-email" />
 
           <label class="fld">Photos <small>(every room, closet, basement and garage)</small></label>
           <div class="photo-box" data-testid="fs-photo-box">
@@ -627,34 +628,34 @@
 
           <label class="fld">Your role <small>(optional)</small></label>
           <div class="chips" id="role-chips" data-testid="ec-role">
-            <div class="chip" data-v="Family member" data-testid="ec-role-family">Family member</div>
-            <div class="chip" data-v="Executor / personal representative" data-testid="ec-role-executor">Executor or personal representative</div>
-            <div class="chip" data-v="Attorney" data-testid="ec-role-attorney">Attorney</div>
-            <div class="chip" data-v="Realtor" data-testid="ec-role-realtor">Realtor</div>
-            <div class="chip" data-v="Other" data-testid="ec-role-other">Other</div>
+            <button type="button" class="chip" aria-pressed="false" data-v="Family member" data-testid="ec-role-family">Family member</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="Executor / personal representative" data-testid="ec-role-executor">Executor or personal representative</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="Attorney" data-testid="ec-role-attorney">Attorney</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="Realtor" data-testid="ec-role-realtor">Realtor</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="Other" data-testid="ec-role-other">Other</button>
           </div>
 
           <label class="fld">What you need <small>(pick any)</small></label>
           <div class="chips" id="svc-chips" data-testid="fs-services">
-            <div class="chip on" data-v="junk_removal" data-testid="fs-svc-junk_removal">Sort &amp; haul</div>
-            <div class="chip on" data-v="deep_cleaning" data-testid="fs-svc-deep_cleaning">Deep clean</div>
-            <div class="chip" data-v="carpet_odor" data-testid="fs-svc-carpet_odor">Carpet</div>
-            <div class="chip" data-v="paint_repairs" data-testid="fs-svc-paint_repairs">Paint/repairs</div>
-            <div class="chip" data-v="not_sure" data-testid="fs-svc-not_sure">Not sure</div>
+            <button type="button" class="chip on" aria-pressed="true" data-v="junk_removal" data-testid="fs-svc-junk_removal">Sort &amp; haul</button>
+            <button type="button" class="chip on" aria-pressed="true" data-v="deep_cleaning" data-testid="fs-svc-deep_cleaning">Deep clean</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="carpet_odor" data-testid="fs-svc-carpet_odor">Carpet</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="paint_repairs" data-testid="fs-svc-paint_repairs">Paint/repairs</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="not_sure" data-testid="fs-svc-not_sure">Not sure</button>
           </div>
 
           <label class="fld">Deadline <small>(optional)</small></label>
           <div class="chips" id="time-chips" data-testid="fs-timeline">
-            <div class="chip" data-v="asap" data-testid="fs-time-asap">Closing date coming up</div>
-            <div class="chip" data-v="two_weeks" data-testid="fs-time-two_weeks">Lease ends soon</div>
-            <div class="chip on" data-v="flexible" data-testid="fs-time-flexible">No rush</div>
+            <button type="button" class="chip" aria-pressed="false" data-v="asap" data-testid="fs-time-asap">Closing date coming up</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="two_weeks" data-testid="fs-time-two_weeks">Lease ends soon</button>
+            <button type="button" class="chip on" aria-pressed="true" data-v="flexible" data-testid="fs-time-flexible">No rush</button>
           </div>
 
           <label class="fld">Best way to reach you <small>(optional)</small></label>
           <div class="chips" id="contact-chips" data-testid="ec-contact">
-            <div class="chip" data-v="Call" data-testid="ec-contact-call">Call</div>
-            <div class="chip on" data-v="Text" data-testid="ec-contact-text">Text</div>
-            <div class="chip" data-v="Email" data-testid="ec-contact-email">Email</div>
+            <button type="button" class="chip" aria-pressed="false" data-v="Call" data-testid="ec-contact-call">Call</button>
+            <button type="button" class="chip on" aria-pressed="true" data-v="Text" data-testid="ec-contact-text">Text</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="Email" data-testid="ec-contact-email">Email</button>
           </div>
 
           <label class="fld" for="f-notes">Anything we should know? <small>(keep items, access, lockbox)</small></label>
@@ -839,5 +840,6 @@
   })();
   </script>
   <script src="/hcob-video-upload.js" defer></script>
+  <script src="/hcob-forms-mobile.js" defer></script>
 </body>
 </html>

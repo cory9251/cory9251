@@ -230,6 +230,7 @@
   </style>
   <link rel="stylesheet" href="/site-nav.css" />
   <script src="/site-nav.js" defer></script>
+  <link rel="stylesheet" href="/hcob-forms-mobile.css" />
 </head>
 <body>
   <header class="top">
@@ -468,7 +469,7 @@
             </fieldset>
             <fieldset>
               <label class="fld" for="f-email">Email <small>(optional)</small></label>
-              <input type="email" id="f-email" autocomplete="email" inputmode="email" maxlength="160" aria-describedby="e-email" data-testid="sd-email" />
+              <input spellcheck="false" autocapitalize="off" type="email" id="f-email" autocomplete="email" inputmode="email" maxlength="160" aria-describedby="e-email" data-testid="sd-email" />
               <div class="field-err hide" id="e-email" data-testid="sd-err-email"></div>
             </fieldset>
             <fieldset>
@@ -646,5 +647,6 @@
   </nav>
 
   <script src="/same-day-cleaning/app.js" defer></script>
+  <script src="/hcob-forms-mobile.js" defer></script>
 </body>
 </html>

@@ -213,6 +213,7 @@
   </style>
   <link rel="stylesheet" href="/site-nav.css" />
   <script src="/site-nav.js" defer></script>
+  <link rel="stylesheet" href="/hcob-forms-mobile.css" />
 </head>
 <body>
   <header class="top">
@@ -479,36 +480,36 @@
         <div id="view-form">
           <input type="hidden" id="f-service" value="Carpet cleaning" data-testid="cc-service-field" />
           <label class="fld" for="f-name">Your name *</label>
-          <input type="text" id="f-name" maxlength="120" autocomplete="name" data-testid="jr-name" />
+          <input autocapitalize="words" type="text" id="f-name" maxlength="120" autocomplete="name" data-testid="jr-name" />
           <label class="fld" for="f-phone">Phone *</label>
           <input type="tel" id="f-phone" maxlength="40" autocomplete="tel" inputmode="tel" data-testid="jr-phone" />
           <label class="fld" for="f-email">Email <small>(optional)</small></label>
-          <input type="email" id="f-email" maxlength="160" autocomplete="email" inputmode="email" data-testid="jr-email" />
+          <input spellcheck="false" autocapitalize="off" type="email" id="f-email" maxlength="160" autocomplete="email" inputmode="email" data-testid="jr-email" />
           <label class="fld" for="f-location">Address or ZIP * <small>(ZIP is enough for now)</small></label>
           <input type="text" id="f-location" maxlength="300" autocomplete="postal-code" data-testid="jr-location" />
 
           <label class="fld">Number of rooms</label>
           <div class="chips" id="room-chips" data-testid="cc-rooms">
-            <div class="chip" data-v="1" data-testid="cc-rooms-1">1</div>
-            <div class="chip" data-v="2" data-testid="cc-rooms-2">2</div>
-            <div class="chip on" data-v="3" data-testid="cc-rooms-3">3</div>
-            <div class="chip" data-v="4" data-testid="cc-rooms-4">4</div>
-            <div class="chip" data-v="5" data-testid="cc-rooms-5">5</div>
-            <div class="chip" data-v="6" data-testid="cc-rooms-6">6+</div>
+            <button type="button" class="chip" aria-pressed="false" data-v="1" data-testid="cc-rooms-1">1</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="2" data-testid="cc-rooms-2">2</button>
+            <button type="button" class="chip on" aria-pressed="true" data-v="3" data-testid="cc-rooms-3">3</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="4" data-testid="cc-rooms-4">4</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="5" data-testid="cc-rooms-5">5</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="6" data-testid="cc-rooms-6">6+</button>
           </div>
 
           <label class="fld">Stairs <small>(how many flights)</small></label>
           <div class="chips" id="stair-chips" data-testid="cc-stairs">
-            <div class="chip on" data-v="0" data-testid="cc-stairs-0">None</div>
-            <div class="chip" data-v="1" data-testid="cc-stairs-1">1</div>
-            <div class="chip" data-v="2" data-testid="cc-stairs-2">2</div>
-            <div class="chip" data-v="3" data-testid="cc-stairs-3">3+</div>
+            <button type="button" class="chip on" aria-pressed="true" data-v="0" data-testid="cc-stairs-0">None</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="1" data-testid="cc-stairs-1">1</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="2" data-testid="cc-stairs-2">2</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="3" data-testid="cc-stairs-3">3+</button>
           </div>
 
           <label class="fld">Pets or odor?</label>
           <div class="chips" id="pet-chips" data-testid="cc-pets">
-            <div class="chip on" data-v="no" data-testid="cc-pets-no">No</div>
-            <div class="chip" data-v="yes" data-testid="cc-pets-yes">Yes</div>
+            <button type="button" class="chip on" aria-pressed="true" data-v="no" data-testid="cc-pets-no">No</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="yes" data-testid="cc-pets-yes">Yes</button>
           </div>
 
           <div class="chk"><input type="checkbox" id="f-removal" data-testid="cc-removal" /><label for="f-removal">Also need carpet removal?</label></div>
@@ -704,5 +705,6 @@
   })();
   </script>
   <script src="/hcob-video-upload.js" defer></script>
+  <script src="/hcob-forms-mobile.js" defer></script>
 </body>
 </html>

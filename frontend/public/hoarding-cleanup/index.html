@@ -236,6 +236,7 @@
   </style>
   <link rel="stylesheet" href="/site-nav.css" />
   <script src="/site-nav.js" defer></script>
+  <link rel="stylesheet" href="/hcob-forms-mobile.css" />
 </head>
 <body>
   <header class="top">
@@ -491,11 +492,11 @@
         <div id="view-form">
           <input type="hidden" id="f-service" value="Hoarding cleanup" data-testid="hc-service-field" />
           <label class="fld" for="f-name">Your name *</label>
-          <input type="text" id="f-name" maxlength="120" autocomplete="name" data-testid="fs-name" />
+          <input autocapitalize="words" type="text" id="f-name" maxlength="120" autocomplete="name" data-testid="fs-name" />
           <label class="fld" for="f-phone">Phone *</label>
           <input type="tel" id="f-phone" maxlength="40" autocomplete="tel" inputmode="tel" data-testid="fs-phone" />
           <label class="fld" for="f-email">Email <small>(optional &mdash; we'll send your number here too)</small></label>
-          <input type="email" id="f-email" maxlength="160" autocomplete="email" inputmode="email" data-testid="fs-email" />
+          <input spellcheck="false" autocapitalize="off" type="email" id="f-email" maxlength="160" autocomplete="email" inputmode="email" data-testid="fs-email" />
           <label class="fld" for="f-address">Property address <small>(optional for now)</small></label>
           <input type="text" id="f-address" maxlength="300" autocomplete="street-address" data-testid="fs-address" />
 
@@ -514,18 +515,18 @@
 
           <label class="fld">Which services? <small>(pick any)</small></label>
           <div class="chips" id="svc-chips" data-testid="fs-services">
-            <div class="chip on" data-v="junk_removal" data-testid="fs-svc-junk_removal">Junk &amp; clutter removal</div>
-            <div class="chip on" data-v="deep_cleaning" data-testid="fs-svc-deep_cleaning">Deep cleaning</div>
-            <div class="chip" data-v="carpet_odor" data-testid="fs-svc-carpet_odor">Carpet &amp; odor treatment</div>
-            <div class="chip" data-v="not_sure" data-testid="fs-svc-not_sure">Not sure yet</div>
+            <button type="button" class="chip on" aria-pressed="true" data-v="junk_removal" data-testid="fs-svc-junk_removal">Junk &amp; clutter removal</button>
+            <button type="button" class="chip on" aria-pressed="true" data-v="deep_cleaning" data-testid="fs-svc-deep_cleaning">Deep cleaning</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="carpet_odor" data-testid="fs-svc-carpet_odor">Carpet &amp; odor treatment</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="not_sure" data-testid="fs-svc-not_sure">Not sure yet</button>
           </div>
 
           <label class="fld">Roughly how much are we looking at?</label>
           <div class="chips" id="vol-chips" data-testid="fs-volume">
-            <div class="chip" data-v="room_or_two" data-testid="fs-vol-room_or_two">A room or two</div>
-            <div class="chip" data-v="most_of_home" data-testid="fs-vol-most_of_home">Most of the home</div>
-            <div class="chip" data-v="whole_home" data-testid="fs-vol-whole_home">The whole home</div>
-            <div class="chip" data-v="not_sure" data-testid="fs-vol-not_sure">Not sure</div>
+            <button type="button" class="chip" aria-pressed="false" data-v="room_or_two" data-testid="fs-vol-room_or_two">A room or two</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="most_of_home" data-testid="fs-vol-most_of_home">Most of the home</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="whole_home" data-testid="fs-vol-whole_home">The whole home</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="not_sure" data-testid="fs-vol-not_sure">Not sure</button>
           </div>
 
           <label class="fld" for="f-notes">Anything we should know? <small>(optional)</small></label>
@@ -533,10 +534,10 @@
 
           <label class="fld">Timeline</label>
           <div class="chips" id="time-chips" data-testid="fs-timeline">
-            <div class="chip" data-v="asap" data-testid="fs-time-asap">ASAP</div>
-            <div class="chip" data-v="two_weeks" data-testid="fs-time-two_weeks">Within 2 weeks</div>
-            <div class="chip" data-v="this_month" data-testid="fs-time-this_month">This month</div>
-            <div class="chip on" data-v="flexible" data-testid="fs-time-flexible">Flexible</div>
+            <button type="button" class="chip" aria-pressed="false" data-v="asap" data-testid="fs-time-asap">ASAP</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="two_weeks" data-testid="fs-time-two_weeks">Within 2 weeks</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="this_month" data-testid="fs-time-this_month">This month</button>
+            <button type="button" class="chip on" aria-pressed="true" data-v="flexible" data-testid="fs-time-flexible">Flexible</button>
           </div>
 
           <div class="chk"><input type="checkbox" id="f-sms" data-testid="fs-sms-consent" /><label for="f-sms">Yes, HCOB Property Services (HCOB Network) may text me about this quote at the number above. Message &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our <a href="/sms-terms.html" target="_blank" rel="noopener">SMS Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. Optional.</label></div>
@@ -707,5 +708,6 @@
   })();
   </script>
   <script src="/hcob-video-upload.js" defer></script>
+  <script src="/hcob-forms-mobile.js" defer></script>
 </body>
 </html>

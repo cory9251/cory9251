@@ -175,6 +175,7 @@
   </style>
   <link rel="stylesheet" href="/site-nav.css" />
   <script src="/site-nav.js" defer></script>
+  <link rel="stylesheet" href="/hcob-forms-mobile.css" />
 </head>
 <body>
   <header class="top">
@@ -465,7 +466,7 @@
 
         <div class="grp">
           <div class="lbl">ZIP code</div>
-          <input type="text" id="zip" inputmode="numeric" maxlength="5" placeholder="21201" data-testid="dc-zip" />
+          <input pattern="[0-9]*" autocomplete="postal-code" type="text" id="zip" inputmode="numeric" maxlength="5" placeholder="21201" data-testid="dc-zip" />
           <div class="msg err hide" id="zip-err">We serve Maryland. Enter a valid MD ZIP or call <a class="tel" href="tel:+14108709347">410-870-9347</a>.</div>
         </div>
 
@@ -482,17 +483,17 @@
             <div style="font-size:13px;color:var(--mut);margin-top:4px" id="quote-line"></div>
           </div>
 
-          <label class="fld">Full name</label>
-          <input type="text" id="b-name" data-testid="dc-b-name" />
-          <label class="fld">Email</label>
-          <input type="email" id="b-email" data-testid="dc-b-email" />
-          <label class="fld">Phone</label>
-          <input type="tel" id="b-phone" data-testid="dc-b-phone" />
-          <label class="fld">Service address</label>
-          <input type="text" id="b-addr" placeholder="Street, city, MD, ZIP" data-testid="dc-b-addr" />
-          <label class="fld">Preferred date (we'll confirm)</label>
+          <label class="fld" for="b-name">Full name</label>
+          <input autocapitalize="words" autocomplete="name" type="text" id="b-name" data-testid="dc-b-name" />
+          <label class="fld" for="b-email">Email</label>
+          <input spellcheck="false" autocapitalize="off" inputmode="email" autocomplete="email" type="email" id="b-email" data-testid="dc-b-email" />
+          <label class="fld" for="b-phone">Phone</label>
+          <input inputmode="tel" autocomplete="tel" type="tel" id="b-phone" data-testid="dc-b-phone" />
+          <label class="fld" for="b-addr">Service address</label>
+          <input autocomplete="street-address" type="text" id="b-addr" placeholder="Street, city, MD, ZIP" data-testid="dc-b-addr" />
+          <label class="fld" for="b-date">Preferred date (we'll confirm)</label>
           <input type="date" id="b-date" data-testid="dc-b-date" />
-          <label class="fld">Anything the cleaner should know?</label>
+          <label class="fld" for="b-notes">Anything the cleaner should know?</label>
           <textarea id="b-notes" placeholder="Access, pets, priorities, anything on the list you don't want touched…" data-testid="dc-b-notes"></textarea>
 
           <label class="chk">
@@ -601,7 +602,7 @@
         var host = $(hostId); host.innerHTML = "";
         for (var i = from; i <= to; i++) {
           (function (v) {
-            var p = document.createElement("div");
+            var p = document.createElement("button"); p.type = "button";
             p.className = "pill" + (S[key] === v ? " on" : "");
             p.textContent = v;
             p.setAttribute("data-testid", "dc-" + key + "-" + v);
@@ -615,7 +616,7 @@
         var host = $("addon-grid"); host.innerHTML = "";
         DEEP_ADDONS.forEach(function (a) {
           if (!CFG || !CFG.addons || !(a in CFG.addons)) return;
-          var d = document.createElement("div");
+          var d = document.createElement("button"); d.type = "button";
           d.className = "addon" + (S.addons.indexOf(a) >= 0 ? " on" : "");
           d.setAttribute("data-testid", "dc-addon-" + a);
           d.innerHTML = "<b>" + ADDON_LABELS[a] + "</b><span class='p'>+" + money(CFG.addons[a]) + "</span>";
@@ -769,5 +770,6 @@
       });
     })();
   </script>
+  <script src="/hcob-forms-mobile.js" defer></script>
 </body>
 </html>

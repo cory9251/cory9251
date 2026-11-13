@@ -203,6 +203,7 @@
   </style>
   <link rel="stylesheet" href="/site-nav.css" />
   <script src="/site-nav.js" defer></script>
+  <link rel="stylesheet" href="/hcob-forms-mobile.css" />
 </head>
 <body>
   <header class="top">
@@ -395,7 +396,7 @@
           </div>
           <div class="grp">
             <div class="lbl">3 &middot; Service ZIP code</div>
-            <input type="text" id="zip" inputmode="numeric" maxlength="5" placeholder="e.g. 21201" style="max-width:200px" data-testid="mo-zip" />
+            <input pattern="[0-9]*" autocomplete="postal-code" type="text" id="zip" inputmode="numeric" maxlength="5" placeholder="e.g. 21201" style="max-width:200px" data-testid="mo-zip" />
           </div>
           <div class="msg err hide" id="calc-err" data-testid="mo-calc-error"></div>
           <div class="price-bar">
@@ -412,7 +413,7 @@
             <div class="fee-note" id="fee-note"></div>
             <p style="margin:8px 0 0"><button class="btn" id="go-book" data-testid="mo-go-book" style="width:100%">BOOK THIS CLEAN</button></p>
             <div class="save-row">
-              <input type="email" id="save-email" placeholder="Email me my quote (optional)" data-testid="mo-save-email" />
+              <input spellcheck="false" autocapitalize="off" inputmode="email" autocomplete="email" type="email" id="save-email" placeholder="Email me my quote (optional)" data-testid="mo-save-email" />
               <button id="save-btn" data-testid="mo-save-btn">SAVE</button>
             </div>
             <div class="msg hide" id="save-msg"></div>
@@ -425,13 +426,13 @@
           <h3 style="font-size:20px;margin-top:6px">Pick your date. Lock it in.</h3>
           <div style="font-size:14px;color:var(--mut)" id="book-summary"></div>
           <label class="fld" for="b-name">Full name *</label>
-          <input type="text" id="b-name" maxlength="120" data-testid="mo-book-name" />
+          <input autocapitalize="words" autocomplete="name" type="text" id="b-name" maxlength="120" data-testid="mo-book-name" />
           <label class="fld" for="b-phone">Phone *</label>
-          <input type="tel" id="b-phone" maxlength="40" data-testid="mo-book-phone" />
+          <input inputmode="tel" autocomplete="tel" type="tel" id="b-phone" maxlength="40" data-testid="mo-book-phone" />
           <label class="fld" for="b-email">Email *</label>
-          <input type="email" id="b-email" maxlength="160" data-testid="mo-book-email" />
+          <input spellcheck="false" autocapitalize="off" inputmode="email" autocomplete="email" type="email" id="b-email" maxlength="160" data-testid="mo-book-email" />
           <label class="fld" for="b-address">Service address *</label>
-          <input type="text" id="b-address" maxlength="300" data-testid="mo-book-address" />
+          <input autocomplete="street-address" type="text" id="b-address" maxlength="300" data-testid="mo-book-address" />
           <label class="fld" for="b-date">Preferred date *</label>
           <input type="date" id="b-date" data-testid="mo-book-date" />
           <label class="fld" for="b-access">Access instructions (optional)</label>
@@ -440,11 +441,11 @@
           <textarea id="b-notes" maxlength="1000" placeholder="Anything left behind to haul? Building rules, elevator reservation, parking?" data-testid="mo-book-notes"></textarea>
           <label class="fld">Payment method</label>
           <div class="pills">
-            <div class="pill pay on" data-pay="card" data-testid="mo-pay-card">Card<small id="card-fee-small"></small></div>
-            <div class="pill pay" data-pay="ach" data-testid="mo-pay-ach">ACH<small>no fee</small></div>
+            <button type="button" class="pill pay on" aria-pressed="true" data-pay="card" data-testid="mo-pay-card">Card<small id="card-fee-small"></small></button>
+            <button type="button" class="pill pay" aria-pressed="false" data-pay="ach" data-testid="mo-pay-ach">ACH<small>no fee</small></button>
           </div>
-          <div class="chk"><input type="checkbox" id="b-updates" checked data-testid="mo-book-updates" /><span>Email me updates about this booking (confirmation, arrival, changes).</span></div>
-          <div class="chk"><input type="checkbox" id="b-marketing" data-testid="mo-book-marketing" /><span>Also email me occasional offers and tips from HCOB Property Services. (Optional)</span></div>
+          <div class="chk"><input type="checkbox" id="b-updates" checked data-testid="mo-book-updates" /><label for="b-updates">Email me updates about this booking (confirmation, arrival, changes).</label></div>
+          <div class="chk"><input type="checkbox" id="b-marketing" data-testid="mo-book-marketing" /><label for="b-marketing">Also email me occasional offers and tips from HCOB Property Services. (Optional)</label></div>
           <input type="text" id="b-website" style="display:none" tabindex="-1" autocomplete="off" />
           <div class="msg err hide" id="book-err" data-testid="mo-book-error"></div>
           <p style="margin:20px 0 0"><button class="btn" id="book-submit" data-testid="mo-book-submit" style="width:100%">CONFIRM MY BOOKING</button></p>
@@ -469,11 +470,11 @@
           <h3 style="font-size:20px;margin-top:6px" id="cb-title">Let's price this one together.</h3>
           <p style="font-size:13.5px;color:var(--mut)" id="cb-sub">This job needs a quick conversation instead of an instant price. Leave your info and we'll call you back &mdash; or call <a class="tel" href="tel:4108709347">410-870-9347</a> now.</p>
           <label class="fld" for="cb-name">Name *</label>
-          <input type="text" id="cb-name" maxlength="120" data-testid="mo-cb-name" />
+          <input autocapitalize="words" autocomplete="name" type="text" id="cb-name" maxlength="120" data-testid="mo-cb-name" />
           <label class="fld" for="cb-phone">Phone *</label>
-          <input type="tel" id="cb-phone" maxlength="40" data-testid="mo-cb-phone" />
+          <input inputmode="tel" autocomplete="tel" type="tel" id="cb-phone" maxlength="40" data-testid="mo-cb-phone" />
           <label class="fld" for="cb-email">Email (optional)</label>
-          <input type="email" id="cb-email" maxlength="160" />
+          <input spellcheck="false" autocapitalize="off" inputmode="email" autocomplete="email" type="email" id="cb-email" maxlength="160" />
           <label class="fld" for="cb-details">Tell us about the space (optional)</label>
           <textarea id="cb-details" maxlength="1500"></textarea>
           <input type="text" id="cb-website" style="display:none" tabindex="-1" autocomplete="off" />
@@ -615,7 +616,7 @@
     function pills(elId, values, cur, onPick) {
       var el = $(elId); el.innerHTML = "";
       values.forEach(function (v) {
-        var d = document.createElement("div");
+        var d = document.createElement("button"); d.type = "button";
         d.className = "pill" + (v === cur ? " on" : "");
         d.setAttribute("data-testid", "mo-" + elId.replace("-pills", "") + "-" + String(v).replace("+", "plus"));
         d.textContent = v;
@@ -769,5 +770,6 @@
     render();
   })();
   </script>
+  <script src="/hcob-forms-mobile.js" defer></script>
 </body>
 </html>

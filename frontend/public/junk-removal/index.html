@@ -214,6 +214,7 @@
   </style>
   <link rel="stylesheet" href="/site-nav.css" />
   <script src="/site-nav.js" defer></script>
+  <link rel="stylesheet" href="/hcob-forms-mobile.css" />
 </head>
 <body>
   <header class="top">
@@ -445,40 +446,40 @@
           </div>
 
           <label class="fld" for="f-name">Your name *</label>
-          <input type="text" id="f-name" maxlength="120" autocomplete="name" data-testid="jr-name" />
+          <input autocapitalize="words" type="text" id="f-name" maxlength="120" autocomplete="name" data-testid="jr-name" />
           <label class="fld" for="f-phone">Phone *</label>
           <input type="tel" id="f-phone" maxlength="40" autocomplete="tel" inputmode="tel" data-testid="jr-phone" />
           <label class="fld" for="f-email">Email <small>(optional)</small></label>
-          <input type="email" id="f-email" maxlength="160" autocomplete="email" inputmode="email" data-testid="jr-email" />
+          <input spellcheck="false" autocapitalize="off" type="email" id="f-email" maxlength="160" autocomplete="email" inputmode="email" data-testid="jr-email" />
           <label class="fld" for="f-location">ZIP or address * <small>(ZIP is enough for now)</small></label>
           <input type="text" id="f-location" maxlength="300" autocomplete="postal-code" data-testid="jr-location" />
 
           <label class="fld">What needs to go? <small>(pick any)</small></label>
           <div class="chips" id="item-chips" data-testid="jr-items">
-            <div class="chip" data-v="furniture" data-testid="jr-item-furniture">Furniture</div>
-            <div class="chip" data-v="appliances" data-testid="jr-item-appliances">Appliances</div>
-            <div class="chip" data-v="garage_basement_attic" data-testid="jr-item-garage_basement_attic">Garage, basement or attic</div>
-            <div class="chip" data-v="yard_debris" data-testid="jr-item-yard_debris">Yard debris</div>
-            <div class="chip" data-v="construction_debris" data-testid="jr-item-construction_debris">Construction debris</div>
-            <div class="chip" data-v="whole_property" data-testid="jr-item-whole_property">Whole property</div>
-            <div class="chip" data-v="other" data-testid="jr-item-other">Other</div>
+            <button type="button" class="chip" aria-pressed="false" data-v="furniture" data-testid="jr-item-furniture">Furniture</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="appliances" data-testid="jr-item-appliances">Appliances</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="garage_basement_attic" data-testid="jr-item-garage_basement_attic">Garage, basement or attic</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="yard_debris" data-testid="jr-item-yard_debris">Yard debris</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="construction_debris" data-testid="jr-item-construction_debris">Construction debris</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="whole_property" data-testid="jr-item-whole_property">Whole property</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="other" data-testid="jr-item-other">Other</button>
           </div>
 
           <label class="fld">Roughly how much?</label>
           <div class="chips" id="vol-chips" data-testid="jr-volume">
-            <div class="chip" data-v="few_items" data-testid="jr-vol-few_items">A few items</div>
-            <div class="chip" data-v="half_truck" data-testid="jr-vol-half_truck">About half a truckload</div>
-            <div class="chip" data-v="full_truck" data-testid="jr-vol-full_truck">A full truckload</div>
-            <div class="chip" data-v="more" data-testid="jr-vol-more">More than that</div>
-            <div class="chip" data-v="not_sure" data-testid="jr-vol-not_sure">Not sure</div>
+            <button type="button" class="chip" aria-pressed="false" data-v="few_items" data-testid="jr-vol-few_items">A few items</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="half_truck" data-testid="jr-vol-half_truck">About half a truckload</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="full_truck" data-testid="jr-vol-full_truck">A full truckload</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="more" data-testid="jr-vol-more">More than that</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="not_sure" data-testid="jr-vol-not_sure">Not sure</button>
           </div>
 
           <label class="fld">How soon?</label>
           <div class="chips" id="time-chips" data-testid="jr-timeline">
-            <div class="chip" data-v="asap" data-testid="jr-time-asap">ASAP</div>
-            <div class="chip" data-v="this_week" data-testid="jr-time-this_week">This week</div>
-            <div class="chip" data-v="two_weeks" data-testid="jr-time-two_weeks">Within 2 weeks</div>
-            <div class="chip on" data-v="flexible" data-testid="jr-time-flexible">Flexible</div>
+            <button type="button" class="chip" aria-pressed="false" data-v="asap" data-testid="jr-time-asap">ASAP</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="this_week" data-testid="jr-time-this_week">This week</button>
+            <button type="button" class="chip" aria-pressed="false" data-v="two_weeks" data-testid="jr-time-two_weeks">Within 2 weeks</button>
+            <button type="button" class="chip on" aria-pressed="true" data-v="flexible" data-testid="jr-time-flexible">Flexible</button>
           </div>
 
           <label class="fld" for="f-access">Access notes <small>(optional)</small></label>
@@ -721,5 +722,6 @@
   })();
   </script>
   <script src="/hcob-video-upload.js" defer></script>
+  <script src="/hcob-forms-mobile.js" defer></script>
 </body>
 </html>
