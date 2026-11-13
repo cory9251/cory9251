@@ -47,6 +47,8 @@ export const NAV_GROUPS = [
 ];
 
 export const UTILITY_LINKS = [
+  { href: "/resources", label: "Resources", testid: "nav-util-resources" },
+  { href: "/blog", label: "Blog", testid: "nav-util-blog" },
   { href: "/service-area", label: "Service Area", testid: "nav-util-service-area" },
   { href: "/#how-it-works", label: "How It Works", testid: "nav-util-how-it-works" },
   { href: "/digital", label: "Digital Services", testid: "nav-services-digital" },

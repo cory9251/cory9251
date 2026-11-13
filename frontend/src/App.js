@@ -41,6 +41,9 @@ import AdminServiceArea from "@/pages/admin/AdminServiceArea";
 import AdminSameDay from "@/pages/admin/AdminSameDay";
 import AdminWholeHouse from "@/pages/admin/AdminWholeHouse";
 import AdminBlackFriday from "@/pages/admin/AdminBlackFriday";
+import AdminBlog from "@/pages/admin/AdminBlog";
+import AdminBlogEditor from "@/pages/admin/AdminBlogEditor";
+import BlogShell from "@/pages/BlogShell";
 import AdminHomepage from "@/pages/admin/AdminHomepage";
 import AdminVAOverview from "@/pages/admin/AdminVAOverview";
 import AdminVAAnalytics from "@/pages/admin/AdminVAAnalytics";
@@ -137,6 +140,11 @@ function RouterShell() {
       <Route path="/c/:token" element={<CustomerChat />} />
       <Route path="/customers" element={<Navigate to="/" replace />} />
       <Route path="/services" element={<Navigate to="/" replace />} />
+      <Route path="/blog/*" element={<BlogShell />} />
+      <Route path="/blog" element={<BlogShell />} />
+      <Route path="/resources/*" element={<BlogShell />} />
+      <Route path="/resources" element={<BlogShell />} />
+      <Route path="/admin/blog" element={<Navigate to="/ops/blog" replace />} />
       <Route path="/vas" element={<VAsLanding />} />
       <Route path="/digital" element={<DigitalServices />} />
       <Route path="/service-area" element={<ServiceArea />} />
@@ -187,6 +195,8 @@ function RouterShell() {
         <Route path="same-day" element={<AdminSameDay />} />
         <Route path="whole-house" element={<AdminWholeHouse />} />
         <Route path="black-friday" element={<AdminBlackFriday />} />
+        <Route path="blog" element={<AdminBlog />} />
+        <Route path="blog/:postId" element={<AdminBlogEditor />} />
         <Route path="homepage" element={<AdminHomepage />} />
         <Route path="reports" element={<AdminReports />} />
         <Route path="email-blast" element={<AdminEmailBlast />} />

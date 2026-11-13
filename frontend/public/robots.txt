@@ -11,12 +11,15 @@ Allow: /deep-cleaning
 Allow: /digital
 Allow: /vas
 Allow: /work
+Allow: /blog
+Allow: /resources
 
 # Private / authenticated / operational areas — do not index.
 Disallow: /ops/
 Disallow: /admin/
 Allow: /api/site/
 Allow: /api/fresh-start/
+Allow: /api/blog/
 Disallow: /api/
 Disallow: /auth/
 Disallow: /login
@@ -37,3 +40,4 @@ User-agent: Google-Extended
 Allow: /
 
 Sitemap: https://hcobnetwork.com/sitemap.xml
+Sitemap: https://hcobnetwork.com/api/blog/sitemap.xml

@@ -79,7 +79,32 @@ async function main() {
   }
 }
 
+// Blog + Family Resource Center: pull every live page from the API and write it as static HTML.
+async function blog() {
+  const base = process.env.REACT_APP_BACKEND_URL;
+  if (!base) throw new Error("REACT_APP_BACKEND_URL not set");
+  const res = await fetch(`${base}/api/blog/export`, { signal: AbortSignal.timeout(30000) });
+  if (!res.ok) throw new Error(`export returned ${res.status}`);
+  const { files, sitemap } = await res.json();
+  for (const f of files) {
+    const out = path.join(BUILD, f.path);
+    if (!out.startsWith(BUILD + path.sep)) continue;
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, f.content);
+  }
+  const smPath = path.join(BUILD, "sitemap.xml");
+  if (fs.existsSync(smPath)) {
+    let sm = fs.readFileSync(smPath, "utf8");
+    const add = sitemap.filter((u) => !sm.includes(`<loc>${u.loc}</loc>`))
+      .map((u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n  </url>\n`).join("");
+    sm = sm.replace("</urlset>", `${add}</urlset>`);
+    fs.writeFileSync(smPath, sm);
+  }
+  console.log(`[prerender] blog: ${files.length} files written`);
+}
+
 main().catch((err) => {
   console.warn(`[prerender] skipped — routes stay client-rendered. Reason: ${err && err.message ? err.message : err}`);
-  process.exit(0);
-});
+}).then(() => blog()).catch((err) => {
+  console.warn(`[prerender] blog skipped — pages stay API-rendered. Reason: ${err && err.message ? err.message : err}`);
+}).finally(() => process.exit(0));

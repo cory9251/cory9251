@@ -72,6 +72,7 @@ motor==3.3.1
 multidict==6.7.1
 mypy==2.1.0
 mypy_extensions==1.1.0
+nh3==0.3.7
 numpy==2.4.6
 oauthlib==3.3.1
 openai==1.99.9

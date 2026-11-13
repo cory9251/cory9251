@@ -102,4 +102,21 @@
   </url>
 
 
+  <!-- Family Resource Center + blog -->
+  <url>
+    <loc>https://hcobnetwork.com/resources</loc>
+    <lastmod>2026-11-13</lastmod>
+  </url>
+  <url>
+    <loc>https://hcobnetwork.com/blog</loc>
+    <lastmod>2026-11-13</lastmod>
+  </url>
+  <url>
+    <loc>https://hcobnetwork.com/resources/hoarding-help</loc>
+    <lastmod>2026-11-13</lastmod>
+  </url>
+  <url>
+    <loc>https://hcobnetwork.com/resources/estate-cleanout-guide</loc>
+    <lastmod>2026-11-13</lastmod>
+  </url>
 </urlset>

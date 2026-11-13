@@ -267,3 +267,15 @@ body {
   border-radius: 2px;
 }
 
+
+.blog-editor-content { min-height: 420px; padding: 18px 20px; font-size: 16px; line-height: 1.7; outline: none; color: #1f2937; }
+.blog-editor-content > * + * { margin-top: 0.8em; }
+.blog-editor-content h2 { font-size: 22px; font-weight: 900; margin-top: 1.4em; }
+.blog-editor-content h3 { font-size: 18px; font-weight: 800; margin-top: 1.2em; }
+.blog-editor-content ul { list-style: disc; padding-left: 1.4em; }
+.blog-editor-content ol { list-style: decimal; padding-left: 1.4em; }
+.blog-editor-content a { color: #8F3F0E; text-decoration: underline; }
+.blog-editor-content blockquote { border-left: 4px solid #EE7623; padding-left: 12px; color: #4A5A72; }
+.blog-editor-content img { max-width: 100%; height: auto; }
+.blog-editor-content img.ProseMirror-selectednode { outline: 3px solid #1d4ed8; }
+.blog-editor-content p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #9CA3AF; float: left; height: 0; pointer-events: none; }

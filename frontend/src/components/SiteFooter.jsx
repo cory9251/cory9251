@@ -47,6 +47,9 @@ export const SiteFooter = ({ quoteHref = "#quote" }) => (
               Serving all of Maryland
             </a>
           </div>
+          <a href="/resources" className="inline-flex min-h-[32px] items-center font-bold text-[#F5F4F0]/80 underline underline-offset-2 hover:text-[#F5F4F0]" data-testid="footer-resources-link">
+            Family Resource Center
+          </a>{" "}
           <a href="https://hcobnetwork.com" className="inline-flex min-h-[32px] items-center font-bold text-[#F5F4F0]/80 hover:text-[#F5F4F0]" data-testid="footer-nap-website">
             hcobnetwork.com
           </a>

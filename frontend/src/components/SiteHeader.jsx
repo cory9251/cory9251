@@ -12,6 +12,7 @@ export const PHONE_HREF = "tel:+14108709347";
 const TOP_LINKS = [
   { href: "/service-area", label: "Service Area", testid: "nav-service-area" },
   { href: "/property-managers", label: "For Property Managers", testid: "nav-property-managers" },
+  { href: "/resources", label: "Resources", testid: "nav-resources" },
 ];
 
 // Full site header (brand, Services dropdown, Service Area, page anchors, call). Shared by / and /service-area.

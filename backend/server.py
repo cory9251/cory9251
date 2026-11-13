@@ -1423,6 +1423,9 @@ from routes.whole_house import router as whole_house_router  # noqa: E402
 api.include_router(whole_house_router)
 from routes.black_friday import router as black_friday_router  # noqa: E402
 api.include_router(black_friday_router)
+from routes.blog import public_router as blog_public_router, admin_router as blog_admin_router, seed_blog  # noqa: E402
+api.include_router(blog_public_router)
+api.include_router(blog_admin_router)
 from routes.fresh_start_case_studies import router as fresh_start_cs_router  # noqa: E402
 api.include_router(fresh_start_cs_router)
 from routes.junk_removal import router as junk_removal_router  # noqa: E402
@@ -1483,6 +1486,7 @@ async def on_startup():
     await seed_accounts_and_templates()
     await seed_badges()
     await seed_service_catalog()
+    await seed_blog()
     # Questionnaire v2 (FRD Addendum A): trade checklists + roster migration
     import asyncio as _asyncio
     from routes.trades import seed_trade_definitions
