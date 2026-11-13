@@ -1,0 +1,44 @@
+{
+  "summary": "Tested the Blog + Family Resource Center suite from end to end. Backend: 14/14 pytest pass (public pages, sitemap, RSS, export, latest, version short-circuit, admin list/filters, markdown, slug-check, image upload as WebP 1600px plus 1200x630 OG, and the full spec ACCEPTANCE flow: create with FAQ+CTA, meta blocker, publish, raw HTML has article text + Article/BreadcrumbList/FAQPage, appears in sitemap and RSS, slug change gives 301, revisions restore, unpublish gives 410 and removal from sitemap, duplicate, delete, schedule ET->UTC, unpublish with replacement gives 301). Raw curl on /resources/hoarding-help/: 1 h1, title and meta match the spec exactly, canonical/OG/JSON-LD correct, breadcrumb, 'Updated November 2026 · 3 min read', CTA box, FAQ, related (only live pages), small print, footer strip + 'Send Photos for a Private Quote' -> /hoarding-cleanup. Static snapshot data-v matches the API version on all 5 pages. Frontend (Playwright): hub/article/blog index at desktop and 390px with no horizontal scroll; empty-state message on the blog; the unpublished URL shows 'couldn't find' with noindex; category page works; Helpful guides box on all 3 service pages; nav and footer Resources/Blog links present; homepage nav has Resources + Blog. Admin: /admin/blog redirects to /ops/blog; list shows 8 posts and the columns; search, status and category filters work; Blog appears in the sidebar under Growth; New Post opens the editor; auto-slug drops stop words; duplicate-slug warning; H2 toolbar with no H1; Markdown import gives H2; link picker inserts /resources/hoarding-help; CTA and FAQ; SEO counters; SERP desktop/mobile; schema shows 3 types; featured upload gives /api/blog/media/*.webp; alt-text blocker; social preview; live score; Publish disabled while blockers exist; Save draft and Submit for review; Preview iframe with mobile at 390px; History restore; Publish now puts the post live via BlogShell and lists it on the static /blog/ (blog.js refresh); slug change in the UI client-redirects from the old URL; Unpublish shows 'This article has been removed'; Duplicate; Delete with confirm; Add category. All test data cleaned up.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "blog_seo.analyze (_slug_has)", "issue": "'Focus keyword in slug' fails whenever the keyword has a stop word of 3+ letters ('the','for','and','how','you','its','with','from','your','does','what'), because auto_slug removes them but _slug_has still requires them. Verified: keyword 'hoarding help for families' with slug 'hoarding-help-families' gives kw_slug=False. It also uses substring matching ('one' matches inside 'someone'). Fix: filter the same STOP set in _slug_has and match against slug.split('-')."},
+      {"endpoint": "PUT /api/admin/blog/{id} with autosave=true", "issue": "Autosave skips the publish blockers. A SCHEDULED post can be autosaved with an empty meta description (verified: 200, still scheduled, meta=''), and it then auto-publishes at publish_at with no meta. The editor autosaves every non-published status, including scheduled. Fix: re-run the blockers on autosave when status is scheduled (or revert it to draft), or have _promote_due skip/flag posts that have blockers."},
+      {"endpoint": "POST /api/admin/blog/upload-image", "issue": "The quality loop stops at q=40 and never downscales, so high-detail images can exceed 200KB (white-noise 3000x2000 PNG -> 535KB WebP). Normal photos pass. Fix: after q hits 40, step the width down (e.g. 1400/1200) until under 200KB."},
+      {"endpoint": "categories / media", "issue": "There is no endpoint to rename or delete categories (I removed my test category with a direct $pull). Uploaded media is never garbage-collected (orphan blobs stay in storage after a post is deleted or its image replaced)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "SEO of newly published or auto-published posts", "issue": "Only the posts present at build time are in raw HTML (static snapshots / prerender). A post auto-published weekly (first on Nov 19) is served via the React BlogShell, so its raw HTML is an empty div until the next deploy/prerender. Static /blog/ and /resources/ snapshots go stale and depend on blog.js document.write. Removed or unknown pages return HTTP 200 (soft 404); 410/301 exist only in the API JSON. Consider a server-side route or redeploy hook for real 410/301 and raw HTML.", "affected_selectors": ["[data-testid='blog-shell-loading']"]}
+    ],
+    "design_issues": [
+      {"screen": "Article/hub/blog footer at 390px", "issues": ["Footer inline links (phone, Family Resource Center, Blog, Service Area) are about 15px tall and breadcrumb links 27px, below the 44px tap target; mobile nav menu items are 43px"]},
+      {"screen": "Admin /ops/blog list", "issues": ["Spec lists Preview, Unpublish and Delete buttons on the list rows; only Edit/Duplicate/View exist (these actions are available inside the editor)", "Add category, the body image alt text and Edit alt text use window.prompt instead of a shadcn Dialog", "Import Markdown replaces the whole body without a confirm step (the warning text is shown)"]},
+      {"screen": "Editor publish card", "issues": ["After clicking it, 'Submit for review' renders bright blue (#00f-like focus/active style), which is off-palette with the other outline buttons"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter109_blog.py", "/app/test_reports/pytest/iter109_blog.xml"],
+  "action_items": [
+    "Fix blog_seo._slug_has to ignore the same STOP words auto_slug removes and to match whole slug segments",
+    "Enforce publish blockers for scheduled posts on autosave and/or in _promote_due",
+    "Add a downscale fallback in _process_image so the WebP is always under 200KB",
+    "(Optional) Add row actions Preview/Unpublish/Delete in the AdminBlog list per spec; replace window.prompt with Dialogs; add category delete/rename",
+    "(SEO) Plan for raw HTML and real HTTP 410/301 status of posts that auto-publish after deploy (e.g. a rebuild trigger or server-rendered route)",
+    "(Minor) Raise footer/breadcrumb link tap targets to 44px on mobile"
+  ],
+  "critical_code_review_comments": [
+    "routes/blog.py: _promote_due runs a find on every public read; fine at this scale.",
+    "admin_delete only writes blog_gone when the post was published or is a redirect target, which is correct; unpublish of a never-published draft still writes a blog_gone record (harmless, since publishing clears it).",
+    "Redirect chains: after a slug change followed by unpublish, old->new is a 301 and new is a 410, a 2-hop chain (acceptable).",
+    "AdminBlogEditor autosave PUTs straight to the live document for review/scheduled posts (no separate draft), which combined with the skipped blockers causes the issue above."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter109_blog.py"],
+  "success_rate": {"backend": "100% (14/14), with 3 minor logic issues found by probes", "frontend": "~97% (all flows pass; minor design/spec gaps)"},
+  "seed_data_creation": "None kept. TEST_ posts were created and deleted by id. I also removed my own blog_gone and blog_redirects rows for /blog/test-* paths and $pulled the 'TEST_Cat UI' category. A few uploaded test images remain as orphan blobs in blog_media (there is no delete API). The 8 seeded posts are untouched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && REACT_APP_BACKEND_URL=... python -m pytest tests/test_iter109_blog.py -p no:xdist -o addopts=''. Its tests leave blog_gone/blog_redirects rows for /blog/test-* paths (clean up by exact path). Editor testids: blog-title-input, blog-slug-input, blog-body-editor, blog-tb-*, blog-publish-btn, blog-update-btn, blog-unpublish-btn/confirm, blog-delete-btn/confirm. Use wait_until='domcontentloaded'. Date in the container is Nov 2026; the first scheduled post goes live Nov 19 2026."
+}

@@ -312,6 +312,40 @@ async def admin_add_category(payload: CategoryIn, _=Depends(require_admin)):
     return {"categories": cats}
 
 
+class CategoryRename(BaseModel):
+    old: str = Field(min_length=1, max_length=60)
+    new: str = Field(min_length=2, max_length=60)
+
+
+@admin_router.put("/categories")
+async def admin_rename_category(payload: CategoryRename, _=Depends(require_admin)):
+    cats = await _categories()
+    if payload.old not in cats:
+        raise HTTPException(404, "Category not found")
+    new = payload.new.strip()
+    if new.lower() in {c.lower() for c in cats if c != payload.old}:
+        raise HTTPException(400, "That category already exists")
+    cats = [new if c == payload.old else c for c in cats]
+    await db.blog_settings.update_one({"_id": "main"}, {"$set": {"categories": cats}}, upsert=True)
+    await db.blog_posts.update_many({"category": payload.old}, {"$set": {"category": new}})
+    return {"categories": cats}
+
+
+@admin_router.delete("/categories")
+async def admin_delete_category(name: str, _=Depends(require_admin)):
+    cats = await _categories()
+    if name not in cats:
+        raise HTTPException(404, "Category not found")
+    n = await db.blog_posts.count_documents({"category": name})
+    if n:
+        raise HTTPException(400, f"{n} post(s) still use this category. Move them first.")
+    if len(cats) <= 1:
+        raise HTTPException(400, "Keep at least one category")
+    cats = [c for c in cats if c != name]
+    await db.blog_settings.update_one({"_id": "main"}, {"$set": {"categories": cats}}, upsert=True)
+    return {"categories": cats}
+
+
 @admin_router.get("/slug-check")
 async def admin_slug_check(slug: str, type: str = "post", exclude: Optional[str] = None, _=Depends(require_admin)):
     s = R.slugify(slug)
@@ -374,9 +408,12 @@ def _process_image(raw: bytes):
     while True:
         buf = io.BytesIO()
         im.save(buf, "WEBP", quality=q, method=6)
-        if buf.tell() < 200_000 or q <= 40:
+        if buf.tell() < 200_000 or im.width <= 640:
             break
-        q -= 7
+        if q > 46:
+            q -= 7
+        else:
+            im = im.resize((int(im.width * 0.85), int(im.height * 0.85)), Image.LANCZOS)
     og = io.BytesIO()
     ImageOps.fit(im, (1200, 630), Image.LANCZOS).save(og, "JPEG", quality=80, optimize=True)
     return buf.getvalue(), og.getvalue(), im.size
@@ -460,6 +497,10 @@ async def admin_update(post_id: str, payload: PostIn, _=Depends(require_admin)):
     if await db.blog_posts.find_one({"slug": d["slug"], "type": d["type"], "post_id": {"$ne": post_id}}) or (d["type"] == "post" and d["slug"] == "category"):
         raise HTTPException(400, "That slug is already used by another page")
     status = cur["status"] if payload.autosave else payload.status
+    if payload.autosave and status in ("scheduled", "published"):
+        blk = analyze(dict(cur, **d), set())["blockers"]
+        if blk:
+            raise HTTPException(400, "Not auto-saved: " + "; ".join(blk))
     if status not in STATUSES:
         raise HTTPException(400, "Invalid status")
     now = _now()

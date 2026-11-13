@@ -2702,3 +2702,11 @@ Terminal off-ramps: `void`, `self_fulfilled`
 - Option chips (fresh-start, hoarding, estate, junk, basement, carpet) converted from <div> to <button type=button aria-pressed>; pills/add-ons on cleaning/move-out/deep now buttons; .svc cards keyboard-focusable; keyboard focus kept after re-render; visible focus ring; 44px+ tap targets.
 - Correct phone/email/name/address/ZIP keyboards + autofill; labels linked with for=; checkbox text tappable; 22px checkboxes; sticky bottom bar hides while typing.
 - Resolved backlog item: keyboard accessibility on older funnel chips.
+
+## 2026-06 — Blog suite + Family Resource Center (iteration_109, passed; minor fixes applied after)
+- Backend: `routes/blog.py` (public `/api/blog/*`: page, latest, sitemap.xml, rss.xml, export, media; admin `/api/admin/blog/*`: CRUD, analyze, preview, markdown, upload-image, slug-check, link-targets, categories add/rename/delete, revisions, unpublish/delete with 410/301). Renderer `blog_render.py`, checklist `blog_seo.py`, content `blog_seed.py` (seeded once; 2 guides published, 6 posts scheduled weekly 9am ET from +7 days).
+- Delivery: static snapshots in `frontend/public/{resources,blog}` (regen: `python3 /app/memory/build_blog_snapshot.py`), build-time prerender pulls `/api/blog/export` into build/ + sitemap; React `BlogShell` route renders anything newer; `blog-assets/blog.js` self-refreshes stale static pages. Robots lists `/api/blog/sitemap.xml`.
+- Limitation: pages published between deploys are JS-rendered until the next deploy; 410/301 are client-side on the static host (real codes only in the API).
+- Admin UI: `/ops/blog` list + `/ops/blog/:id` editor (Tiptap, Content/SEO/Social tabs, live SEO score, preview, autosave drafts, history). `/admin/blog` redirects. No Editor role (user dropped Mechie).
+- "Helpful guides" box on hoarding/estate/whole-house pages (`blog-assets/guides.js`); Resources + Blog links in static + React nav, footer link.
+- Backlog: media garbage collection for replaced/deleted images; redeploy weekly so newly published posts get raw HTML.

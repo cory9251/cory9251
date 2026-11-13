@@ -12,7 +12,7 @@ export const STATUS_STYLE = {
 };
 const fmt = (iso) => (iso ? new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" }) + " ET" : "");
 
-function RemoveDialog({ mode, open, onClose, onDone, postId }) {
+export function RemoveDialog({ mode, open, onClose, onDone, postId }) {
   const [rep, setRep] = useState("");
   const go = async () => {
     try {
@@ -132,5 +132,25 @@ export function RelatedPicker({ value, self, onChange }) {
         ))}
       </div>
     </Field>
+  );
+}
+
+export function PromptDialog({ open, title, label, initial = "", required, onClose, onSubmit, testid = "blog-prompt" }) {
+  const [v, setV] = useState(initial);
+  useEffect(() => { if (open) setV(initial); }, [open, initial]);
+  const ok = !required || v.trim();
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-md" data-testid={`${testid}-dialog`}>
+        <DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader>
+        <form onSubmit={(e) => { e.preventDefault(); if (ok) onSubmit(v.trim()); }} className="space-y-3">
+          <Field label={label}><Input autoFocus value={v} onChange={(e) => setV(e.target.value)} data-testid={`${testid}-input`} /></Field>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={!ok} data-testid={`${testid}-save`}>Save</Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

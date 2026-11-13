@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { PromptDialog } from "@/components/admin/blog/BlogPublish";
 
 const Btn = ({ on, onClick, title, children, testid }) => (
   <button type="button" title={title} aria-label={title} data-testid={testid} onMouseDown={(e) => e.preventDefault()} onClick={onClick}
@@ -68,7 +69,7 @@ function MarkdownDialog({ open, onClose, onConvert }) {
         <DialogHeader><DialogTitle>Import Markdown</DialogTitle></DialogHeader>
         <p className="text-xs text-[#6B7280]">Paste Markdown. ## becomes H2, ### becomes H3; a single # is turned into H2. This replaces the current body.</p>
         <Textarea rows={14} value={md} onChange={(e) => setMd(e.target.value)} className="font-mono text-xs" data-testid="blog-markdown-input" />
-        <Button onClick={go} disabled={!md.trim() || busy} data-testid="blog-markdown-convert">{busy ? "Converting…" : "Convert"}</Button>
+        <Button onClick={go} disabled={!md.trim() || busy} data-testid="blog-markdown-convert">{busy ? "Converting…" : "Convert and replace body"}</Button>
       </DialogContent>
     </Dialog>
   );
@@ -77,6 +78,7 @@ function MarkdownDialog({ open, onClose, onConvert }) {
 export function BlogBodyEditor({ value, onChange, onUploadImage }) {
   const [linkOpen, setLinkOpen] = useState(false);
   const [mdOpen, setMdOpen] = useState(false);
+  const [altAsk, setAltAsk] = useState(null);
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [2, 3] }, code: false, codeBlock: false, strike: false, link: false, underline: false }),
@@ -100,17 +102,13 @@ export function BlogBodyEditor({ value, onChange, onUploadImage }) {
     input.type = "file"; input.accept = "image/*";
     input.onchange = async () => {
       const f = input.files?.[0]; if (!f) return;
-      const alt = window.prompt("Describe this image for people who can't see it (alt text, required):", "");
-      if (!alt || !alt.trim()) { toast.error("Alt text is required for every image"); return; }
-      const up = await onUploadImage(f);
-      if (up) c().setImage({ src: up.url, alt: alt.trim() }).run();
+      setAltAsk({ initial: "", onSubmit: async (alt) => { setAltAsk(null); const up = await onUploadImage(f); if (up) c().setImage({ src: up.url, alt }).run(); } });
     };
     input.click();
   };
   const setAlt = () => {
     const cur = editor.getAttributes("image");
-    const alt = window.prompt("Alt text for the selected image:", cur.alt || "");
-    if (alt !== null) c().updateAttributes("image", { alt: alt.trim() }).run();
+    setAltAsk({ initial: cur.alt || "", onSubmit: (alt) => { setAltAsk(null); c().updateAttributes("image", { alt }).run(); } });
   };
   return (
     <div className="border border-[#030712] bg-white">
@@ -131,6 +129,8 @@ export function BlogBodyEditor({ value, onChange, onUploadImage }) {
       <EditorContent editor={editor} />
       <LinkDialog open={linkOpen} initial={editor.getAttributes("link").href} onClose={() => setLinkOpen(false)}
         onPick={(href) => { setLinkOpen(false); if (!href) c().extendMarkRange("link").unsetLink().run(); else c().extendMarkRange("link").setLink({ href }).run(); }} />
+      <PromptDialog open={!!altAsk} title="Image alt text" label="Describe what the image shows (required)" required initial={altAsk?.initial || ""}
+        onClose={() => setAltAsk(null)} onSubmit={(v) => altAsk?.onSubmit(v)} testid="blog-image-alt" />
       <MarkdownDialog open={mdOpen} onClose={() => setMdOpen(false)} onConvert={(html) => { setMdOpen(false); editor.commands.setContent(html); onChange(html); }} />
     </div>
   );

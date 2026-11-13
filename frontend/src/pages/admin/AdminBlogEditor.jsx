@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useParams, Link as RLink } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams, Link as RLink } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowLeft, Eye, ClockCounterClockwise } from "@phosphor-icons/react";
 import { api, getErr } from "@/lib/api";
@@ -26,7 +26,8 @@ export default function AdminBlogEditor() {
   const [slugOk, setSlugOk] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState(null);
-  const [preview, setPreview] = useState(false);
+  const [search] = useSearchParams();
+  const [preview, setPreview] = useState(search.get("preview") === "1");
   const [revs, setRevs] = useState(false);
   const slugTouched = useRef(false);
   const pRef = useRef(null);
@@ -75,7 +76,7 @@ export default function AdminBlogEditor() {
   }, [postId]);
 
   useEffect(() => {
-    const t = setInterval(() => { const cur = pRef.current; if (cur && dirty && cur.status !== "published") save(cur.status, { autosave: true }); }, 30000);
+    const t = setInterval(() => { const cur = pRef.current; if (cur && dirty && (cur.status === "draft" || cur.status === "review")) save(cur.status, { autosave: true }); }, 30000);
     return () => clearInterval(t);
   }, [dirty, save]);
 
@@ -94,7 +95,7 @@ export default function AdminBlogEditor() {
     <div className="p-4 md:p-6" data-testid="admin-blog-editor">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <RLink to="/ops/blog" className="inline-flex items-center gap-1 text-xs font-bold" data-testid="blog-editor-back"><ArrowLeft size={14} /> All posts</RLink>
-        <span className="text-xs text-[#6B7280]" data-testid="blog-editor-save-state">{saving ? "Saving…" : dirty ? "Unsaved changes" : savedAt ? `Saved ${savedAt.toLocaleTimeString()}` : "Up to date"}{p.status !== "published" && " · auto-saves every 30s"}</span>
+        <span className="text-xs text-[#6B7280]" data-testid="blog-editor-save-state">{saving ? "Saving…" : dirty ? "Unsaved changes" : savedAt ? `Saved ${savedAt.toLocaleTimeString()}` : "Up to date"}{(p.status === "draft" || p.status === "review") && " · auto-saves every 30s"}</span>
         <div className="ml-auto flex gap-2">
           <Button variant="outline" size="sm" onClick={() => setRevs(true)} data-testid="blog-editor-revisions"><ClockCounterClockwise size={14} className="mr-1" /> History</Button>
           <Button variant="outline" size="sm" onClick={() => setPreview(true)} data-testid="blog-editor-preview"><Eye size={14} className="mr-1" /> Preview</Button>

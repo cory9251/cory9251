@@ -5,12 +5,38 @@ import { Plus, MagnifyingGlass, ArrowSquareOut } from "@phosphor-icons/react";
 import { api, getErr } from "@/lib/api";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { STATUS_STYLE } from "@/components/admin/blog/BlogPublish";
+import { STATUS_STYLE, RemoveDialog, PromptDialog } from "@/components/admin/blog/BlogPublish";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+function CategoriesDialog({ open, onClose, cats, onChanged }) {
+  const [ask, setAsk] = useState(null);
+  const run = async (fn, msg) => { try { await fn(); toast.success(msg); onChanged(); } catch (e) { toast.error(getErr(e)); } };
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-md" data-testid="blog-categories-dialog">
+        <DialogHeader><DialogTitle>Categories</DialogTitle></DialogHeader>
+        <ul className="divide-y divide-[#E5E7EB] text-sm">
+          {cats.map((c) => (
+            <li key={c} className="flex items-center justify-between gap-2 py-2" data-testid={`blog-category-row-${c}`}>
+              <span className="font-bold">{c}</span>
+              <span className="flex gap-3 text-xs">
+                <button type="button" className="underline" onClick={() => setAsk({ title: "Rename category", initial: c, submit: (v) => run(() => api.put("/admin/blog/categories", { old: c, new: v }), "Category renamed") })} data-testid={`blog-category-rename-${c}`}>Rename</button>
+                <button type="button" className="text-[#B91C1C] underline" onClick={() => run(() => api.delete("/admin/blog/categories", { params: { name: c } }), "Category removed")} data-testid={`blog-category-delete-${c}`}>Delete</button>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <Button variant="outline" onClick={() => setAsk({ title: "New category", initial: "", submit: (v) => run(() => api.post("/admin/blog/categories", { name: v }), "Category added") })} data-testid="blog-category-add">Add category</Button>
+        <PromptDialog open={!!ask} title={ask?.title} label="Category name" required initial={ask?.initial || ""} onClose={() => setAsk(null)} onSubmit={(v) => { const a = ask; setAsk(null); a.submit(v); }} testid="blog-category" />
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 const d = (iso) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—");
 const scoreTone = (s) => (s >= 80 ? "text-[#15803D]" : s >= 55 ? "text-[#B45309]" : "text-[#B91C1C]");
 
-function PostRow({ p, onOpen, onDuplicate }) {
+function PostRow({ p, onOpen, onDuplicate, onRemove, onPreview }) {
   return (
     <tr className="border-t border-[#E5E7EB] hover:bg-[#F9FAFB]" data-testid={`blog-row-${p.slug}`}>
       <td className="p-2">
@@ -26,7 +52,10 @@ function PostRow({ p, onOpen, onDuplicate }) {
       <td className="whitespace-nowrap p-2 text-xs">
         <button type="button" onClick={onOpen} className="mr-2 font-bold underline">Edit</button>
         <button type="button" onClick={onDuplicate} className="mr-2 underline" data-testid={`blog-row-duplicate-${p.slug}`}>Duplicate</button>
-        {p.status === "published" && <a href={p.path} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline">View <ArrowSquareOut size={11} /></a>}
+        <button type="button" onClick={onPreview} className="mr-2 underline" data-testid={`blog-row-preview-${p.slug}`}>Preview</button>
+        {p.status === "published" && <a href={p.path} target="_blank" rel="noreferrer" className="mr-2 inline-flex items-center gap-0.5 underline">View <ArrowSquareOut size={11} /></a>}
+        {p.status === "published" && <button type="button" onClick={() => onRemove("unpublish")} className="mr-2 underline" data-testid={`blog-row-unpublish-${p.slug}`}>Unpublish</button>}
+        <button type="button" onClick={() => onRemove("delete")} className="text-[#B91C1C] underline" data-testid={`blog-row-delete-${p.slug}`}>Delete</button>
       </td>
     </tr>
   );
@@ -43,11 +72,8 @@ export default function AdminBlog() {
     catch (e) { toast.error(getErr(e)); }
   };
   const dup = async (id) => { try { const r = await api.post(`/admin/blog/${id}/duplicate`); nav(`/ops/blog/${r.data.post_id}`); } catch (e) { toast.error(getErr(e)); } };
-  const addCat = async () => {
-    const name = window.prompt("New category name");
-    if (!name) return;
-    try { await api.post("/admin/blog/categories", { name }); toast.success("Category added"); load(); } catch (e) { toast.error(getErr(e)); }
-  };
+  const [catsOpen, setCatsOpen] = useState(false);
+  const [remove, setRemove] = useState(null);
   const sel = "h-10 border border-[#E5E7EB] bg-white px-2 text-sm";
   return (
     <div className="space-y-4 p-4 md:p-6" data-testid="admin-blog">
@@ -61,7 +87,7 @@ export default function AdminBlog() {
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={addCat} data-testid="blog-add-category">Add category</Button>
+          <Button variant="outline" onClick={() => setCatsOpen(true)} data-testid="blog-add-category">Categories</Button>
           <Button onClick={create} className="bg-[#030712]" data-testid="blog-new-post"><Plus size={14} className="mr-1" /> New Post</Button>
         </div>
       </div>
@@ -81,11 +107,13 @@ export default function AdminBlog() {
           </tr></thead>
           <tbody>
             {!data ? <tr><td colSpan={8} className="p-4 text-[#6B7280]">Loading…</td></tr>
-              : data.items.length ? data.items.map((p) => <PostRow key={p.post_id} p={p} onOpen={() => nav(`/ops/blog/${p.post_id}`)} onDuplicate={() => dup(p.post_id)} />)
+              : data.items.length ? data.items.map((p) => <PostRow key={p.post_id} p={p} onOpen={() => nav(`/ops/blog/${p.post_id}`)} onDuplicate={() => dup(p.post_id)} onPreview={() => nav(`/ops/blog/${p.post_id}?preview=1`)} onRemove={(mode) => setRemove({ mode, id: p.post_id })} />)
               : <tr><td colSpan={8} className="p-4 text-[#6B7280]">No posts match.</td></tr>}
           </tbody>
         </table>
       </div>
+      <CategoriesDialog open={catsOpen} onClose={() => setCatsOpen(false)} cats={data?.categories || []} onChanged={load} />
+      <RemoveDialog mode={remove?.mode} open={!!remove} postId={remove?.id} onClose={() => setRemove(null)} onDone={() => { setRemove(null); load(); }} />
     </div>
   );
 }

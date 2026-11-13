@@ -8,9 +8,13 @@ def _has(text, kw):
     return bool(kw) and kw.lower() in (text or "").lower()
 
 
+STOP = {"a", "an", "the", "and", "or", "of", "to", "in", "on", "for", "with", "at", "by", "is", "it", "your", "you", "how", "what", "do", "does", "be", "from", "its"}
+
+
 def _slug_has(slug, kw):
-    words = [w for w in re.split(r"[^a-z0-9]+", (kw or "").lower()) if len(w) > 2]
-    return bool(words) and all(w in (slug or "") for w in words)
+    words = [w for w in re.split(r"[^a-z0-9]+", (kw or "").lower()) if w and w not in STOP]
+    parts = set((slug or "").split("-"))
+    return bool(words) and all(w in parts or (w.endswith("s") and w[:-1] in parts) or (w + "s") in parts for w in words)
 
 
 def analyze(p: dict, other_focus: set) -> dict:
